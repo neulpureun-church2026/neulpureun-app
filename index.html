@@ -6,6 +6,11 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="늘푸른교회">
+<script>
+window.__errs=[];function __showErr(m){try{window.__errs.push(m);let d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#fde8e6;color:#a3271b;border:1px solid #e8b4ae;border-radius:12px;padding:10px 12px;font:13px/1.4 sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';d.innerHTML='<b>⚠ 앱 오류 (이 화면을 캡처해서 보내 주세요)</b><br><button onclick="try{localStorage.removeItem(\'npc-test1\')}catch(e){};location.reload()" style="margin:6px 0;padding:6px 10px;border-radius:8px;border:0;background:#a3271b;color:#fff">초기화하고 다시 열기</button><div id=errTxt></div>';(document.body||document.documentElement).appendChild(d)}document.getElementById('errTxt').textContent=window.__errs.slice(-5).join('\n')}catch(_){}}
+window.addEventListener('error',e=>{if(!window.__started){try{if(!sessionStorage.getItem('npcR')){sessionStorage.setItem('npcR','1');localStorage.removeItem('npc-test1');location.reload();return}}catch(_){}}__showErr((e.message||'오류')+' @'+(e.lineno||'')+':'+(e.colno||''))});
+window.addEventListener('unhandledrejection',e=>__showErr('비동기: '+((e.reason&&(e.reason.message||e.reason))||'')));
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
@@ -90,7 +95,9 @@ table.duty tr.past td{opacity:.5}table.duty tr.next td{background:#fbefd6;color:
 .ph-card.live{display:flex;align-items:center;gap:10px;background:#fff1f0;border:1px solid #f3c3bf;color:#7a1f17;text-decoration:none}.ph-card.live .dot{width:12px;height:12px;border-radius:50%;background:#d93025;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
 .serm-open{all:unset;cursor:pointer;flex:1;display:block}.serm-open:focus-visible{outline:2px solid #244D3D;border-radius:6px}
 .cm-act{display:flex;gap:14px}.lnk.liked{color:#c0392b;font-weight:700}.cm-rep{margin:8px 0 0 10px;padding:8px 0 0 10px;border-left:3px solid #e3ebe6}.cm-rep p{margin:4px 0}
-.seg button{white-space:nowrap}.unr{color:#e0a800;font-weight:800;font-size:11px}#mText{white-space:pre-line}.leave{text-align:center;margin:14px 0 6px}.lnk.danger{color:#c0392b}.slot{display:flex;justify-content:space-between;width:100%;border:1px solid #e3e8e5;background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:5px;font-size:13px;cursor:pointer}.slot.on{border-color:#244D3D;background:#e9f3ee}.swsum{background:#fff8e1;border-radius:10px;padding:8px;text-align:center;font-size:13px}.linkbox{background:#f1f5f2;border:1px dashed #b9c8bf;border-radius:8px;padding:6px 8px;font-family:monospace;font-size:12px;word-break:break-all;margin:6px 0}.jrow{padding:8px 0;border-bottom:1px solid #eef1ef}.mt{font-size:12px}.mt.ok{color:#1e7b4a}.mt.bad,.mt.no{color:#c07a00}.pcjoin{max-width:560px}.stkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px;text-align:center}.stk{font-size:11px;border-radius:6px;padding:3px 0;background:#f3f6f4;color:#8a978f}.stk.on{background:#fff4c7}.stk.sun{color:#c0392b}.stk.td{outline:2px solid #244D3D}.chat-box{height:330px;overflow:auto;background:#eef3f0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}.bub{max-width:78%;background:#fff;border-radius:14px 14px 14px 4px;padding:7px 10px;font-size:14px;align-self:flex-start;box-shadow:0 1px 1px rgba(0,0,0,.05)}.bub.me{align-self:flex-end;background:#fdeb8f;border-radius:14px 14px 4px 14px}.bub .bt{text-align:right;margin-top:2px;font-size:10px}.chat-in{display:flex;gap:6px;margin-top:8px;align-items:center}.chat-in .ph-in{margin:0;flex:1}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid #cfd8d3;background:#fff;border-radius:14px;padding:4px 9px;font-size:12px;cursor:pointer}.chip.on{background:#244D3D;color:#fff;border-color:#244D3D}
+.seg button{white-space:nowrap}.unr{color:#e0a800;font-weight:800;font-size:11px}#mText{white-space:pre-line}
+body:not(.isadm) .who{display:none!important}
+.logoutP{text-align:center;margin:18px 0 6px}.leave{text-align:center;margin:14px 0 6px}.lnk.danger{color:#c0392b}.slot{display:flex;justify-content:space-between;width:100%;border:1px solid #e3e8e5;background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:5px;font-size:13px;cursor:pointer}.slot.on{border-color:#244D3D;background:#e9f3ee}.swsum{background:#fff8e1;border-radius:10px;padding:8px;text-align:center;font-size:13px}.linkbox{background:#f1f5f2;border:1px dashed #b9c8bf;border-radius:8px;padding:6px 8px;font-family:monospace;font-size:12px;word-break:break-all;margin:6px 0}.jrow{padding:8px 0;border-bottom:1px solid #eef1ef}.mt{font-size:12px}.mt.ok{color:#1e7b4a}.mt.bad,.mt.no{color:#c07a00}.pcjoin{max-width:560px}.stkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px;text-align:center}.stk{font-size:11px;border-radius:6px;padding:3px 0;background:#f3f6f4;color:#8a978f}.stk.on{background:#fff4c7}.stk.sun{color:#c0392b}.stk.td{outline:2px solid #244D3D}.chat-box{height:330px;overflow:auto;background:#eef3f0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}.bub{max-width:78%;background:#fff;border-radius:14px 14px 14px 4px;padding:7px 10px;font-size:14px;align-self:flex-start;box-shadow:0 1px 1px rgba(0,0,0,.05)}.bub.me{align-self:flex-end;background:#fdeb8f;border-radius:14px 14px 4px 14px}.bub .bt{text-align:right;margin-top:2px;font-size:10px}.chat-in{display:flex;gap:6px;margin-top:8px;align-items:center}.chat-in .ph-in{margin:0;flex:1}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid #cfd8d3;background:#fff;border-radius:14px;padding:4px 9px;font-size:12px;cursor:pointer}.chip.on{background:#244D3D;color:#fff;border-color:#244D3D}
 .ph-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#fff;border-bottom:1px solid #e3e8e5;font-size:17px}
 .ph-body{flex:1;overflow:auto;padding:14px 14px 20px}
 .ph-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#fff;border-top:1px solid #e3e8e5}
@@ -259,7 +266,7 @@ function realMembers(){return POOL.filter(n=>!EXCLUDE.includes(n)).map((n,i)=>({
 const COUPLES=[['김병규','김진숙'],['여영신','최성희'],['최용','심명희'],['김은미','최윤환'],['김형숙','최성환'],['장미','유관영'],['황성현','김민순'],['김은주','조제실'],['여영호','이민경'],['손주식','안강남']];
 function realFamilies(){const rm=realMembers(),id=n=>(rm.find(m=>m.name===n)||{}).id;return COUPLES.filter(c=>id(c[0])&&id(c[1])).map((c,i)=>({id:'fam'+(i+1),name:c.join('·')+' 가정',members:[{mid:id(c[0]),rel:'부부'},{mid:id(c[1]),rel:'부부'}]}))}
 function seed(){const ls=lastSunday();return{
- user:'u1',view:'home',
+ user:'u7',view:'app',
  members:realMembers().concat([
   {id:'m1',no:9001,birth:'12-09',lunar:false,name:'예시 성도1',phone:'010-****-1234',pos:'예시',dept:'예시',status:'예시'},
   {id:'m2',no:9002,birth:'12-21',lunar:true,name:'예시 성도2',phone:'010-****-5678',pos:'예시',dept:'예시',status:'예시'},
@@ -294,7 +301,8 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
  const keepRender=()=>{const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0,wy=window.scrollY;render();const pb2=document.getElementById('phBody');if(pb2)pb2.scrollTop=y;window.scrollTo(0,wy);last=JSON.stringify(pack())};
  const take=R=>{if(busy()){pending=R;return}if(apply(R))keepRender()};
  document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy()){const R=pending;pending=null;take(R)}},50));
- async function load(){syncBadge('wait');const{data,error}=await sb.from('app_state').select('data').eq('id',ROW).maybeSingle();if(error){syncBadge('err',error.message);return}
+ async function load(){const to=setTimeout(()=>{if(!ready)syncBadge('err','서버 응답이 늦어요 · 새로고침해 주세요')},12000);try{await load0()}catch(e){syncBadge('err',e.message);__showErr('서버 불러오기 오류: '+e.message)}}
+ async function load0(){syncBadge('wait');const{data,error}=await sb.from('app_state').select('data').eq('id',ROW).maybeSingle();if(error){syncBadge('err',error.message);return}
   if(data&&data.data&&Object.keys(data.data).length){apply(data.data);keepRender()}else{await up(true)}ready=true;syncBadge('ok')}
  async function up(force){const p=pack(),j=JSON.stringify(p);if(!force&&j===last)return;const{error}=await sb.from('app_state').upsert({id:ROW,data:p,by:ME,updated_at:new Date().toISOString()});if(error){syncBadge('err',error.message);setTimeout(()=>up(),5000);return}last=j;if(window._sbErr){window._sbErr=0;syncBadge('ok')}}
  sb.channel('npc').on('postgres_changes',{event:'*',schema:'public',table:'app_state',filter:'id=eq.'+ROW},m=>{const n=m.new;if(!n||n.by===ME)return;last=JSON.stringify(n.data);take(n.data)}).subscribe();
@@ -304,7 +312,12 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
 function syncBadge(st,msg){let b=document.getElementById('syncBadge');if(!b){b=document.createElement('div');b.id='syncBadge';document.body.appendChild(b)}
  const M={off:['⚪ 서버 설정 전 · 이 기기에만 저장','#eee','#555'],wait:['🟡 서버 연결 중…','#fff6d6','#7a5b00'],save:['🟡 저장 중…','#fff6d6','#7a5b00'],ok:['🟢 서버 연결됨 · 모두에게 공유','#e6f6ec','#1f6b4a'],err:['🔴 서버 오류 · '+(msg||''),'#fde8e6','#a3271b']}[st];
  window._sbErr=st==='err'?1:0;clearTimeout(window._sbT);if(st==='ok')window._sbT=setTimeout(()=>{b.style.display='none'},4000);b.textContent=M[0];b.style.cssText=`position:fixed;right:10px;bottom:10px;z-index:9999;font-size:12px;padding:6px 10px;border-radius:999px;background:${M[1]};color:${M[2]};box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:sans-serif`}
-function me(){return USERS.find(u=>u.id===S.user)}
+function me(){return USERS.find(u=>u.id===S.user)||(S.accounts||[]).find(u=>u.id===S.user)||USERS.find(u=>u.id==='u7')}
+const ROLE_OPTS=[['member','성도'],['staff','행정 봉사자'],['finance','재정 담당'],['approver','지출 승인권자'],['auditor','감사 담당'],['pastor','목사·운영 관리자']];
+function allUsers(){return USERS.concat(S.accounts||[])}
+function isAdmDev(){try{return localStorage.getItem('npc-admin')==='1'}catch(_){return false}}
+function loginAs(name,mid){S.accounts=S.accounts||[];const base=String(name||'').trim();const st=USERS.find(u=>!['guest','member'].includes(u.role)&&u.id!=='u0'&&u.name.split(' ')[0]===base);if(st){S.user=st.id;return}
+ let acc=S.accounts.find(x=>(mid&&x.mid===mid)||x.base===base);if(!acc){const m=mid?S.members.find(x=>x.id===mid):S.members.find(x=>x.name===base&&x.status!=='예시');const pos=m&&m.pos&&!/성도|예시/.test(m.pos)?' '+m.pos:'';acc={id:'a'+Math.random().toString(36).slice(2,8),base,name:base+pos,role:'member',label:'성도',mid:m?m.id:null};S.accounts.push(acc)}S.user=acc.id}
 function can(view){return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
 function log(a){S.log.unshift({t:new Date().toLocaleString('ko-KR'),who:me().name,a})}
 function post(o){S.txns.push({id:uid(),date:o.date,kind:'income',src:'헌금 '+o.type,amount:o.amount,entries:[[o.method,o.amount]],ref:o.id})}
@@ -344,7 +357,7 @@ V.members=()=>{S.families=S.families||[];const tab=S.mTab||'list',edit=['pastor'
  const tb=tabBar('mt',tab,[['list','전체 명단'],['family','가족별'],['group','모임·목장'],['join','앱 입장']]);
  if(tab==='family')return tb+famView(edit);
  if(tab==='group')return tb+grpView(edit);
- if(tab==='join')return tb+`<div class="pcjoin">${joinAdmin()}</div>`;
+ if(tab==='join')return tb+`<div class="pcjoin">${joinAdmin()}${acctAdmin()}</div>`;
  const q=(S.q||'').trim();const list=S.members.filter(m=>!q||m.name.includes(q)||m.dept.includes(q)||m.pos.includes(q)||((famOf(m.id)||{}).name||'').includes(q)).slice().sort((a,b)=>posRank(a.pos)-posRank(b.pos)||a.name.localeCompare(b.name,'ko'));
  const dup=n=>S.members.filter(m=>m.name===n).length>1;
  const counts=POS_ORDER.map(p=>[p,S.members.filter(m=>m.pos===p).length]).filter(x=>x[1]);
@@ -934,6 +947,7 @@ function loginScreen(){const a=A(),r=(S.joinReqs||[]).find(x=>x.id===a.myReq);
  return `<div style="text-align:center;margin:26px 0 14px"><div style="font-size:42px">⛪</div><h3 style="margin:6px 0;color:#244D3D">늘푸른교회</h3><p class="tiny">처음 한 번만 확인하면 됩니다</p></div>
  <div class="ph-card"><b>교회 링크로 들어오기</b><input class="ph-in" id="lgName" placeholder="이름 (예: 홍길동)"><input class="ph-in" id="lgLast" inputmode="numeric" maxlength="4" placeholder="휴대폰 뒷번호 4자리"><button class="btn" id="lgGo" style="width:100%">입장 요청</button><p class="tiny">관리자가 확인하면 바로 들어오실 수 있어요.</p></div>
  <div class="ph-card"><b>개인 초대 링크를 받으셨나요?</b><input class="ph-in" id="lgCode" placeholder="초대 코드 6자리 (예: AB12CD)" style="text-transform:uppercase"><button class="btn ghost" id="lgInv" style="width:100%">초대로 바로 들어가기</button><p class="tiny">실제로는 받은 링크를 누르기만 하면 바로 들어와집니다. 시제품이라 코드를 입력해 봅니다.</p></div>`}
+function acctAdmin(){const L=S.accounts||[];return `<div class="ph-card"><b>👥 앱 사용자 권한 ${L.length}명</b><p class="tiny">승인되어 들어온 분들입니다. 권한을 바꾸면 그분 앱에 바로 반영돼요.</p>${L.map(u=>`<div class="row-between jrow"><span><b>${esc(u.name)}</b></span><select class="ph-in" style="width:auto;margin:0" data-acr="${u.id}">${ROLE_OPTS.map(o=>`<option value="${o[0]}" ${u.role===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')||'<p class="tiny">아직 없습니다.</p>'}</div>`}
 function joinAdmin(){S.joinReqs=S.joinReqs||[];S.invites=S.invites||[];const pend=S.joinReqs.filter(x=>x.status==='대기'),okN=pend.filter(x=>matchReq(x)[0]==='ok').length;const pool=S.members.filter(m=>m.status!=='예시').sort((a,b)=>a.name.localeCompare(b.name,'ko'));
  return `<div class="ph-card"><b>🔗 교회 공통 링크</b><div class="linkbox">${CHURCH_LINK}</div><button class="btn sm" data-copy="${CHURCH_LINK}">복사</button> <span class="tiny">단톡방·주보 QR에 올리세요</span></div>
  <div class="ph-card"><div class="row-between"><b>👋 입장 승인 대기 ${pend.length}명</b>${okN?`<button class="btn sm" id="jAll">✓ 일치 ${okN}명 모두 승인</button>`:''}</div>
@@ -993,7 +1007,7 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
   <p class="tiny" id="rmPrev"></p>`:'<p class="tiny">방을 만든 뒤 방 안에서 \'성도 초대\'로 한 분씩 부릅니다. 만든 사람이 방장이 됩니다.</p>'}
   <button class="btn" id="rmGo" style="width:100%;margin-top:8px">방 만들기</button></div>`}
  if(sub==='att')return `<div class="sec-h">${back}<b>📍 주일 출석</b><span></span></div>${attAdmin()}`;
- if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${joinAdmin()}`;
+ if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${joinAdmin()}${acctAdmin()}`;
  if(sub==='todo')return `<div class="sec-h">${back}<b>✅ 처리할 일 ${todo.length}건</b><span></span></div>${todo.map(t=>`<div class="ph-card"><div><span class="pill">${t[0]} ${t[1]}</span></div><p>${esc(t[2])}</p>${t[3]}</div>`).join('')||'<div class="ph-card"><p class="tiny">처리할 일이 없습니다. 👍</p></div>'}`;
  const tiles=[['live','🔴',S.live?'방송 중':'방송 시작','유튜브 링크'],['notice','📢','공지 쓰기','전체·방별 공지'],['room','🚪','방 만들기','직분별·초대'],['att','📍','출석 현황','주일·새벽'],['join','👋',`입장 승인${(S.joinReqs||[]).filter(x=>x.status==='대기').length?' '+(S.joinReqs||[]).filter(x=>x.status==='대기').length:''}`,'링크·초대'],['todo','✅',`처리할 일${todo.length?' '+todo.length:''}`,'요청 승인'],
   ...(['pastor','staff'].includes(r)?[['event','📅','일정 올리기','교회 일정']]:[]),
@@ -1005,7 +1019,8 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
  <div class="sec-h"><b>이번 주 한눈에</b></div><div class="ph-card tiny">새가족 ${S.members.filter(m=>m.status==='새신자').length}명 · 기도 요청 ${(S.preqs||[]).filter(x=>x.status==='접수').length}건 · 교대 요청 ${(S.swaps||[]).filter(x=>x.status==='요청').length}건 · 이번 주 일정 ${S.events.filter(e=>e.date>=today()&&e.date<=new Date(Date.parse(today())+7*864e5).toISOString().slice(0,10)).length}개</div>
  <p class="tiny">헌금 입력·재정·결산처럼 숫자가 많은 일은 PC에서 하도록 했습니다.</p>`}
 
-document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.ph-head b');if(!h)return;document.querySelector('.app').classList.toggle('showtop')});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.acr)return;const u=(S.accounts||[]).find(x=>x.id===el.dataset.acr);if(!u)return;u.role=el.value;u.label=(ROLE_OPTS.find(o=>o[0]===el.value)||[,''])[1];log('권한 변경: '+u.name+' → '+u.label);save();render()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#logoutBtn')){confirmBox('로그아웃','이 휴대폰에서 로그아웃할까요?\n다시 들어올 때는 이름과 뒷번호로 입장 요청을 합니다.',()=>{S.user='u7';const a=A();a.myReq=null;a.loggedAs=null;a.tab='home';save();render()},'로그아웃');return}const h=e.target.closest&&e.target.closest('.ph-head b');if(!h||!isAdmDev())return;document.querySelector('.app').classList.toggle('showtop')});
 window._dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._dp=e;try{render()}catch(_){}});
 window.addEventListener('appinstalled',()=>{window._dp=null;try{localStorage.setItem('npc-inst','1');render()}catch(_){}});
 function INST(){const st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;let done=false;try{done=localStorage.getItem('npc-inst')==='1'}catch(_){}return (st||done)?'':'<button class="instBtn" id="instBtn">📲 아이콘</button>'}
@@ -1015,7 +1030,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const t=ios?'아이폰: 아래 가운데 공유 버튼(□↑) → [홈 화면에 추가] → [추가]를 누르세요.\n(사파리에서만 됩니다)':sam?'삼성 인터넷: 오른쪽 아래 ≡ → [현재 페이지 추가] → [홈 화면]을 누르세요.':/Android/.test(ua)?'크롬: 오른쪽 위 ⋮ → [홈 화면에 추가] 또는 [앱 설치]를 누르세요.':'PC: 주소창 오른쪽의 설치 아이콘(⊕) 또는 ⋯ → [앱] → [이 사이트를 앱으로 설치]를 누르세요.';
  alertMsg('📲 홈 화면에 아이콘 만들기\n\n'+t)});
 function appShell(inner){const a=A(),tabs=[['home','홈','⌂'],['bible','성경','📖'],['qt','큐티·공부','✎'],['share','나눔','❤'],['group','모임','◉']].concat(!['member','guest'].includes(me().role)?[['admin','관리','⚙']]:canLive()?[['admin','방송','🔴']]:[]);
- return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}<button class="myroom" id="myRoomBtn" aria-expanded="${!!a.myOpen}">🏠 나의 방 ▾</button> <span class="bell" aria-hidden="true">🔔</span></span></div>${a.myOpen?myRoomSheet():''}<div class="ph-body" id="phBody">${inner}</div>
+ return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}<button class="myroom" id="myRoomBtn" aria-expanded="${!!a.myOpen}">🏠 나의 방 ▾</button> <span class="bell" aria-hidden="true">🔔</span></span></div>${a.myOpen?myRoomSheet():''}<div class="ph-body" id="phBody">${inner}${a.tab==='home'&&!A().serm&&!A().sub?`<p class="logoutP"><span class="tiny">${esc(me().name)} 님으로 로그인됨</span><br><button class="lnk" id="logoutBtn">로그아웃 (다른 사람으로 들어가기)</button></p>`:''}</div>
  <nav class="ph-tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${a.tab===t[0]?'on':''}"><span aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join('')}</nav></div>`}
 V.app=()=>{const a=A();const t=a.tab;const isMember=['member','guest'].includes(me().role);if(me().role==='guest')return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b></div><div class="ph-body" id="phBody">${loginScreen()}</div></div>`;
  const pre=isMember?'':'<p class="demo">성도들이 휴대폰에서 보는 화면입니다. 오른쪽 위에서 \'한사랑 성도\'로 바꾸면 성도 시점으로만 보입니다.</p>';
@@ -1169,9 +1184,9 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  on('svSave',()=>{svcs().forEach(v=>{const st=document.querySelector(`[data-svst="${v.id}"]`).value,b=parseInt(document.querySelector(`[data-svb="${v.id}"]`).value,10),af=parseInt(document.querySelector(`[data-sva="${v.id}"]`).value,10);if(st)v.start=st;if(b>=0)v.before=b;if(af>=0)v.after=af});log('출석 시간 변경');alertMsg('출석 체크 시간을 저장했습니다.');re()});
  on('attManGo',()=>{const n=$('attMan').value,sid=$('attManSvc').value;if(!n)return;attSet(today(),sid,n,{in:Date.now(),manual:true});log('수동 출석: '+n);re()});
  on('lgGo',()=>{const n=$('lgName').value.trim(),l=$('lgLast').value.trim();if(!n||!/^\d{4}$/.test(l)){alertMsg('이름과 휴대폰 뒷번호 4자리를 넣어 주세요.');return}S.joinReqs=S.joinReqs||[];const r={id:uid(),name:n,last4:l,status:'대기',date:today()};S.joinReqs.push(r);a.myReq=r.id;log('앱 입장 요청: '+n);re()});
- on('lgInv',()=>{const c=$('lgCode').value.trim().toUpperCase(),v=(S.invites||[]).find(x=>x.code===c);if(!v){alertMsg('초대 코드를 다시 확인해 주세요.');return}if(v.used){alertMsg('이미 사용된 초대 링크입니다. 관리자에게 새 링크를 받아 주세요.');return}v.used=true;a.loggedAs=mName(v.mid);log('초대 링크 입장: '+a.loggedAs);re()});
+ on('lgInv',()=>{const c=$('lgCode').value.trim().toUpperCase(),v=(S.invites||[]).find(x=>x.code===c);if(!v){alertMsg('초대 코드를 다시 확인해 주세요.');return}if(v.used){alertMsg('이미 사용된 초대 링크입니다. 관리자에게 새 링크를 받아 주세요.');return}v.used=true;const nm=mName(v.mid);loginAs(nm,v.mid);a.loggedAs=null;a.tab='home';S.view='app';log('초대 링크 입장: '+nm);re()});
  on('lgReset',()=>{a.myReq=null;a.loggedAs=null;re()});
- on('lgEnter',()=>{const r=S.joinReqs.find(x=>x.id===a.myReq);a.loggedAs=r.name;re()});
+ on('lgEnter',()=>{const r=S.joinReqs.find(x=>x.id===a.myReq);loginAs(r.name);a.myReq=null;a.loggedAs=null;a.tab='home';S.view='app';log('앱 로그인: '+r.name);re()});
  const jApprove=x=>{x.status='승인';const mm=matchReq(x)[2];log('앱 입장 승인: '+x.name)};
  on('jAll',()=>{const L=S.joinReqs.filter(x=>x.status==='대기'&&matchReq(x)[0]==='ok');confirmBox('모두 승인',`명단과 일치하는 ${L.length}명을 한 번에 승인합니다.\n⚠ 표시된 분은 따로 확인해 주세요.`,()=>{L.forEach(jApprove);re()},'모두 승인')});
  document.querySelectorAll('[data-jok]').forEach(b=>b.onclick=()=>{const x=S.joinReqs.find(y=>y.id===b.dataset.jok);if(matchReq(x)[0]!=='ok')confirmBox('확인 후 승인',`${x.name}님은 ${matchReq(x)[1]}입니다. 본인이 맞는지 확인하셨나요?`,()=>{jApprove(x);re()},'맞아요, 승인');else{jApprove(x);re()}});
@@ -1220,7 +1235,7 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
  <div class="card sec scroll"><h3>감사 로그</h3><table><tr><th>시각</th><th>사용자</th><th>작업</th></tr>${S.log.slice(0,20).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.who)}</td><td>${esc(l.a)}</td></tr>`).join('')||'<tr><td colspan="3">아직 기록이 없습니다.</td></tr>'}</table></div>
  <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
 
-function render(){if(innerWidth<=600)S.view='app';const v=S.view;const m=MENUS.find(x=>x[0]===v);
+function render(){if(innerWidth<=600)S.view='app';const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>!['member','guest'].includes(me().role)||x[2].includes('member')).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${x[2].includes(me().role)?'':'lock'}">${x[1]}${x[2].includes(me().role)?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
@@ -1284,16 +1299,19 @@ function bind(){
  on('reset',()=>confirmBox('초기화','입력한 내용을 모두 지우고 처음 가상 데이터로 돌아갑니다.',()=>{S=seed();S.offerings.filter(o=>o.status==='확정').forEach(o=>post(o));S.expenses.filter(e=>e.status==='지급').forEach(e=>postExp(e));S.view='settings';render()}));
 }
 function alertMsg(t){$('mTitle').textContent='확인해 주세요';$('mText').textContent=t;$('modal').classList.add('on');$('mNo').style.display='none';$('mYes').onclick=()=>{$('modal').classList.remove('on');$('mNo').style.display=''};$('mYes').focus()}
-$('role').innerHTML=USERS.map(u=>`<option value="${u.id}">${u.name} · ${u.label}</option>`).join('');$('role').value=S.user;
+window.fillRole=()=>{const r=$('role');if(!r)return;const h=allUsers().map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(u.label||'')}</option>`).join('');if(r._h!==h){r.innerHTML=h;r._h=h}r.value=S.user};fillRole();
 $('role').onchange=e=>{S.user=e.target.value;flash='';if(['member','guest'].includes(me().role)||innerWidth<=600)S.view='app';render()};
 $('repClose').onclick=()=>$('report').classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').classList.remove('on')});
 $('menuBtn').onclick=()=>$('side').classList.toggle('open');
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(MENUS.some(m=>m[0]===v))go(v)});
+try{const q=new URLSearchParams(location.search);if(q.get('admin')==='npc2026'){localStorage.setItem('npc-admin','1');S.user='u0';history.replaceState(null,'',location.pathname+'#app')}
+ if(q.get('logout')==='1'){localStorage.removeItem('npc-admin');S.user='u7';history.replaceState(null,'',location.pathname+'#app')}
+ if(localStorage.getItem('npc-acct')!=='2'){localStorage.setItem('npc-acct','2');if(!isAdmDev())S.user='u7'}}catch(_){}
 {const v=location.hash.slice(1);if(MENUS.some(m=>m[0]===v))S.view=v}
 if(['member','guest'].includes(me().role)||innerWidth<=600)S.view='app';
 document.getElementById('nav').addEventListener('click',e=>{const l=e.target.closest('a[href^="#"]');if(!l)return;const v=l.getAttribute('href').slice(1);if(MENUS.some(m=>m[0]===v)){e.preventDefault();if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);go(v)}});
-render();
+try{render();window.__started=true;try{sessionStorage.removeItem('npcR')}catch(_){}}catch(e){try{if(!sessionStorage.getItem('npcR')){sessionStorage.setItem('npcR','1');localStorage.removeItem('npc-test1');location.reload()}else __showErr('시작 오류: '+e.message)}catch(_){__showErr('시작 오류: '+e.message)}}
 }
 </script>
 </body>
