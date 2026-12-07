@@ -208,7 +208,7 @@ const USERS=[
  {id:'u4',name:'여영신 안수집사',role:'auditor',label:'감사 담당'},
  {id:'u5',name:'이금복 안수집사',role:'staff',label:'행정 봉사자'},
  {id:'u6',name:'장미 집사',role:'member',label:'성도 (휴대폰)'},
- {id:'u0',name:'운영 관리자',role:'pastor',label:'목사님과 같은 권한 (초기 운영)'},
+ {id:'u0',name:'운영 관리자',role:'pastor',label:'운영 관리자 (재정·헌금 제외)'},
  {id:'u7',name:'처음 설치한 분',role:'guest',label:'로그인 전 (처음 설치)'}];
 const MENUS=[
  ['app','📱 성도 앱',['pastor','finance','approver','auditor','staff','member','guest']],
@@ -334,7 +334,10 @@ function isAdmDev(){try{return localStorage.getItem('npc-admin')==='1'}catch(_){
 function loginAs(name,mid){S.accounts=S.accounts||[];const base=String(name||'').trim().replace(/\s*(담임)?\s*목사(님)?$/,'');const st=USERS.find(u=>!['guest','member'].includes(u.role)&&u.id!=='u0'&&u.name.split(' ')[0]===base);if(st){S.user=st.id;return}
  let acc=S.accounts.find(x=>(mid&&x.mid===mid)||x.base===base);if(!acc){const m=mid?S.members.find(x=>x.id===mid):S.members.find(x=>x.name===base&&x.status!=='예시');const pos=m&&m.pos&&!/성도|예시/.test(m.pos)?' '+m.pos:'';acc={id:'a'+Math.random().toString(36).slice(2,8),base,name:base+pos,role:'member',label:'성도',mid:m?m.id:null};S.accounts.push(acc)}if(FIN_NAMES.includes(base)&&acc.role==='member'){acc.role='finance';acc.label='재정·예산·회계 담당'}S.user=acc.id}
 const FIN_NAMES=['최용','여영호'];
-function can(view){return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
+const MONEY=['offerings','finance','budget','receipts'];
+// 돈 관련 화면: 담임목사님과 재정 담당만. 운영 관리자(u0)는 권한과 상관없이 못 봄
+function moneyOK(){return ['pastor','finance'].includes(me().role)&&S.user!=='u0'}
+function can(view){if(MONEY.includes(view))return moneyOK();return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
 function log(a){S.log.unshift({t:new Date().toLocaleString('ko-KR'),who:me().name,a})}
 function post(o){S.txns.push({id:uid(),date:o.date,kind:'income',src:'헌금 '+o.type,amount:o.amount,entries:[[o.method,o.amount]],ref:o.id})}
 function postExp(e){S.txns.push({id:uid(),date:e.date,kind:'expense',src:e.cat+' · '+e.payee,amount:e.amount,entries:[['bank',-e.amount]],ref:e.id})}
@@ -347,7 +350,7 @@ function confirmBox(title,text,yes,yl){$('mYes').textContent=yl||'확인';$('mTi
 const $=id=>document.getElementById(id);
 
 const V={};
-V.home=()=>{const r=me().role,fin=['pastor','finance'].includes(r);
+V.home=()=>{const r=me().role,fin=moneyOK();
  const pend=S.expenses.filter(e=>e.status==='작성').length;
  return `<div class="grid">
  ${(()=>{const mo=new Date().getMonth()+1,a=bdList(mo);return `<div class="card stat"><div class="l">${mo}월 생일</div><div class="v">${a.length}명</div><div class="s">${a.map(m=>esc(m.name)+' '+bdTxt(m).replace(/^\d+월 /,'')).join(', ')||'입력된 생일 없음'}</div></div>`})()}<div class="card stat"><div class="l">등록 성도</div><div class="v">${S.members.filter(m=>m.status!=='소천').length}명</div><div class="s">새신자 ${S.members.filter(m=>m.status==='새신자').length}명 포함</div></div>
@@ -1182,7 +1185,7 @@ function loginScreen(){const a=A(),r=(S.joinReqs||[]).find(x=>x.id===a.myReq);
  return `<div style="text-align:center;margin:26px 0 14px"><div style="font-size:42px">⛪</div><h3 style="margin:6px 0;color:#244D3D">늘푸른교회</h3><p class="tiny">처음 한 번만 확인하면 됩니다</p></div>
  <div class="ph-card"><b>교회 링크로 들어오기</b><input class="ph-in" id="lgName" placeholder="이름 (예: 홍길동)"><input class="ph-in" id="lgLast" inputmode="numeric" maxlength="4" placeholder="휴대폰 뒷번호 4자리"><button class="btn" id="lgGo" style="width:100%">입장 요청</button><p class="tiny">관리자가 확인하면 바로 들어오실 수 있어요.</p></div>
  <div class="ph-card"><b>개인 초대 링크를 받으셨나요?</b><input class="ph-in" id="lgCode" value="${esc((()=>{try{return sessionStorage.getItem('npc-inv')||''}catch(_){return ''}})())}" placeholder="초대 코드 6자리 (예: AB12CD)" style="text-transform:uppercase"><button class="btn ghost" id="lgInv" style="width:100%">초대로 바로 들어가기</button><p class="tiny">초대 링크로 열었다면 코드가 이미 들어가 있어요. 버튼만 누르세요.</p></div>`}
-function acctAdmin(){const L=S.accounts||[];return `<div class="ph-card"><b>👥 앱 사용자 권한 ${L.length}명</b><p class="tiny">승인되어 들어온 분들입니다. 권한을 바꾸면 그분 앱에 바로 반영돼요.</p>${L.map(u=>`<div class="row-between jrow"><span><b>${esc(u.name)}</b></span><select class="ph-in" style="width:auto;margin:0" data-acr="${u.id}">${ROLE_OPTS.map(o=>`<option value="${o[0]}" ${u.role===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')||'<p class="tiny">아직 없습니다.</p>'}</div>`}
+function acctAdmin(){const L=S.accounts||[];return `<div class="ph-card"><b>👥 앱 사용자 권한 ${L.length}명</b><p class="tiny">승인되어 들어온 분들입니다. 권한을 바꾸면 그분 앱에 바로 반영돼요.</p>${L.map(u=>`<div class="row-between jrow"><span><b>${esc(u.name)}</b></span><select class="ph-in" style="width:auto;margin:0" data-acr="${u.id}">${ROLE_OPTS.filter(o=>moneyOK()||!['finance','pastor'].includes(o[0])||u.role===o[0]).map(o=>`<option value="${o[0]}" ${u.role===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')||'<p class="tiny">아직 없습니다.</p>'}</div>`}
 function joinAdmin(){S.joinReqs=S.joinReqs||[];S.invites=S.invites||[];const pend=S.joinReqs.filter(x=>x.status==='대기'),okN=pend.filter(x=>matchReq(x)[0]==='ok').length;const pool=S.members.filter(m=>m.status!=='예시').sort((a,b)=>a.name.localeCompare(b.name,'ko'));
  return `<div class="ph-card"><b>🔗 교회 공통 링크</b><div class="linkbox">${CHURCH_LINK}</div><button class="btn sm" data-copy="${CHURCH_LINK}">복사</button> <span class="tiny">단톡방·주보 QR에 올리세요</span></div>
  <div class="ph-card"><div class="row-between"><b>👋 입장 승인 대기 ${pend.length}명</b>${okN?`<button class="btn sm" id="jAll">✓ 일치 ${okN}명 모두 승인</button>`:''}</div>
@@ -1216,7 +1219,7 @@ function attAdmin(){const k=today(),ss=svcs();
 function admTodo(){const r=me().role,out=[];
  if(['pastor','staff'].includes(r))(S.swaps||[]).filter(x=>x.status==='요청').forEach(x=>out.push(['🔁','봉사 교대',`${x.date.slice(5).replace('-','/')} ${x.role}: ${x.from} ${x.swapDate?'↔ '+x.to+' ('+x.swapDate.slice(5).replace('-','/')+')':'→ '+x.to}${x.reason?' ('+x.reason+')':''}`,`<button class="btn sm" data-aswok="${x.id}">승인</button> <button class="btn sm ghost" data-aswno="${x.id}">거절</button>`]));
  if(r==='pastor')(S.preqs||[]).filter(x=>x.status==='접수').forEach(x=>out.push(['🙏',x.kind+' 요청',`${x.by}: ${x.text}${x.when?' · '+x.when:''}`,`<button class="btn sm" data-apr="${x.id}|기도 중">기도할게요</button> <button class="btn sm ghost" data-apr="${x.id}|연락함">연락함</button>`]));
- if(['finance','pastor'].includes(r))(S.rreqs||[]).filter(x=>x.status==='신청').forEach(x=>out.push(['🧾','기부금 영수증',`${x.name} · ${x.year}년분`,`<button class="btn sm" data-arr="${x.id}">접수</button>`]));
+ if(moneyOK())(S.rreqs||[]).filter(x=>x.status==='신청').forEach(x=>out.push(['🧾','기부금 영수증',`${x.name} · ${x.year}년분`,`<button class="btn sm" data-arr="${x.id}">접수</button>`]));
  if(['pastor','staff'].includes(r)&&(S.joinReqs||[]).some(x=>x.status==='대기'))out.push(['👋','입장 승인',`승인 기다리는 성도 ${(S.joinReqs||[]).filter(x=>x.status==='대기').length}명`,`<button class="btn sm" data-adm="join">승인하러 가기</button>`]);
  if(['pastor','staff'].includes(r))S.members.filter(m=>m.status==='새신자').forEach(m=>out.push(['👋','새가족',`${m.name} · ${m.joined||'최근 등록'}`,`<button class="btn sm" data-anew="${m.id}">환영 인사 보내기</button>`]));
  return out}
@@ -1495,7 +1498,7 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
 function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모'],['fin2',2002,'여영호','집사']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
 function render(){if(innerWidth<=600)S.view='app';if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
- $('nav').innerHTML=MENUS.filter(x=>!['member','guest'].includes(me().role)||x[2].includes('member')).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${x[2].includes(me().role)?'':'lock'}">${x[1]}${x[2].includes(me().role)?'':' <small>🔒</small>'}</a>`).join('');
+ $('nav').innerHTML=MENUS.filter(x=>(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
  $('main').innerHTML='<p class="demo">테스트 서버입니다. 가짜 자료로 시험해 주세요 (실제 헌금·개인정보 입력 금지).</p>'+(can(v)?V[v]():`<div class="msg bad">${esc(me().label)} 권한으로는 '${m[1]}' 화면을 볼 수 없습니다 (403). 오른쪽 위에서 다른 역할로 바꿔 보세요.</div>`);
  flash='';bind();if(S.view==='app'&&can('app')){bindApp();bindApp2();bindPastor();bindSub()}bindAdmin2();bindUpload();bindUpd();if(S.view==='members'&&can('members')){bindMembers();if(S.mTab==='join')bindApp()}save()}
@@ -1557,7 +1560,7 @@ function bind(){
  on('reset',()=>confirmBox('초기화','입력한 내용을 모두 지우고 처음 가상 데이터로 돌아갑니다.',()=>{S=seed();S.offerings.filter(o=>o.status==='확정').forEach(o=>post(o));S.expenses.filter(e=>e.status==='지급').forEach(e=>postExp(e));S.view='settings';render()}));
 }
 function alertMsg(t){$('mTitle').textContent='확인해 주세요';$('mText').textContent=t;$('modal').classList.add('on');$('mNo').style.display='none';$('mYes').onclick=()=>{$('modal').classList.remove('on');$('mNo').style.display=''};$('mYes').focus()}
-window.fillRole=()=>{const r=$('role');if(!r)return;const h=allUsers().map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(u.label||'')}</option>`).join('');if(r._h!==h){r.innerHTML=h;r._h=h}r.value=S.user};fillRole();
+window.fillRole=()=>{const r=$('role');if(!r)return;const h=allUsers().filter(u=>u.id===S.user||!(['pastor','finance'].includes(u.role)&&u.id!=='u0')).map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(u.label||'')}</option>`).join('');if(r._h!==h){r.innerHTML=h;r._h=h}r.value=S.user};fillRole();
 $('role').onchange=e=>{S.user=e.target.value;flash='';if(['member','guest'].includes(me().role)||innerWidth<=600)S.view='app';render()};
 $('repClose').onclick=()=>$('report').classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').classList.remove('on')});
