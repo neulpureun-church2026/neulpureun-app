@@ -209,7 +209,8 @@ const USERS=[
  {id:'u5',name:'이금복 안수집사',role:'staff',label:'행정 봉사자'},
  {id:'u6',name:'장미 집사',role:'member',label:'성도 (휴대폰)'},
  {id:'u0',name:'운영 관리자',role:'pastor',label:'운영 관리자 (재정·헌금 제외)'},
- {id:'u7',name:'처음 설치한 분',role:'guest',label:'로그인 전 (처음 설치)'}];
+ {id:'u7',name:'처음 설치한 분',role:'guest',label:'로그인 전 (처음 설치)'},
+ {id:'u8',name:'방송실',role:'member',label:'방송 송출 전용'}];
 const MENUS=[
  ['app','📱 성도 앱',['pastor','finance','approver','auditor','staff','member','guest']],
  ['home','홈',['pastor','finance','approver','auditor','staff']],
@@ -1139,7 +1140,7 @@ function myRoomSheet(){const rs=myRooms(),iv=grps().filter(g=>(g.invites||[]).in
  ${rs.length?'':'<p class="tiny" style="padding:6px">아직 들어간 방이 없습니다. 목자·팀장이 초대하면 여기에 생깁니다.</p>'}</div>`}
 const liveTeam=()=>grps().find(g=>g.id==='team5');
 const livers=()=>{const t=liveTeam(),L=new Set(S.livePerm||[]);if(t&&t.leader)L.add(t.leader);return [...L]};
-const canLive=()=>!['member','guest'].includes(me().role)||livers().includes(myMid());
+const canLive=()=>!['member','guest'].includes(me().role)||S.user==='u8'||livers().includes(myMid());
 const sKey=s=>s[4]||s[1]+'|'+s[3];
 const cList=k=>{S.scom=S.scom||{};return S.scom[k]=S.scom[k]||[]};
 const cCount=k=>{const l=(S.scom||{})[k]||[],d=l.filter(x=>x.kind==='결단').length,c=l.filter(x=>x.kind==='댓글').length;return d+c?` · 🙏 결단 ${d} · 💬 ${c}`:' · 결단·댓글 남기기'};
@@ -1234,7 +1235,7 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
  if(sub==='event')return `<div class="sec-h">${back}<b>📅 교회 일정 올리기</b><span></span></div><div class="ph-card">
   <input class="ph-in" type="date" id="aeDate" value="${today()}"><input class="ph-in" id="aeTitle" placeholder="일정 이름 (예: 성탄 칸타타)"><input class="ph-in" id="aeWho" placeholder="담당·장소 (선택)">
   <button class="btn" id="aeGo" style="width:100%;margin-top:10px">올리기</button><p class="tiny">PC 일정표와 성도 홈 '다가오는 일정'에 같이 들어갑니다.</p></div>`;
- if(sub==='live')return `<div class="sec-h">${onlyLive?'<span></span>':back}<b>🔴 예배 방송</b><span></span></div>${onlyLive?'<p class="tiny">방송 담당 권한으로 이 화면만 보입니다.</p>':''}${S.live?`<div class="ph-card"><b>방송 중: ${esc(S.live.title)}</b><div class="tiny">${esc(S.live.start)} 시작 · 성도 홈 맨 위에 빨간 배너가 떠 있습니다.</div><button class="btn" id="lvEnd" style="width:100%;margin-top:10px">방송 끝내기</button><p class="tiny">끝내면 배너가 내려가고 '최근 설교'에 자동으로 남습니다.</p></div>`:`<div class="ph-card">
+ if(sub==='live')return `<div class="sec-h">${onlyLive?'<span></span>':back}<b>🔴 예배 방송</b><span></span></div>${onlyLive?`<p class="tiny">${S.user==='u8'?'방송실 전용 화면입니다. 방송 링크를 붙여 넣고 시작을 누르면 성도들에게 알림이 갑니다.':'방송 담당 권한으로 이 화면만 보입니다.'}</p>`:`<div class="ph-card"><b>🎥 방송실 PC 전용 링크</b><div class="linkbox">${CHURCH_LINK}?booth=npc-live</div><button class="btn sm" data-copy="${CHURCH_LINK}?booth=npc-live">복사</button><p class="tiny">방송실 PC에서 이 링크를 한 번 열면 '방송실' 계정으로 들어가 방송 알림만 할 수 있어요. 성도 관리·재정은 보이지 않아요.</p></div>`}${S.live?`<div class="ph-card"><b>방송 중: ${esc(S.live.title)}</b><div class="tiny">${esc(S.live.start)} 시작 · 성도 홈 맨 위에 빨간 배너가 떠 있습니다.</div><button class="btn" id="lvEnd" style="width:100%;margin-top:10px">방송 끝내기</button><p class="tiny">끝내면 배너가 내려가고 '최근 설교'에 자동으로 남습니다.</p></div>`:`<div class="ph-card">
   <input class="ph-in" id="lvUrl" placeholder="유튜브 방송 링크 붙여넣기"><input class="ph-in" id="lvTitle" value="${new Date().getHours()<12?'주일예배':'주일 오후예배'} 실황">
   <button class="btn" id="lvGo" style="width:100%;margin-top:10px">방송 시작 알리기</button><p class="tiny">밴드에 올리던 유튜브 링크를 여기에 붙여 넣으면 됩니다. 성도 홈 맨 위에 '지금 예배 방송 중'이 뜨고 누르면 유튜브 앱으로 바로 열립니다.</p></div>`}`;
  if(sub==='room'){const rr=a.rmode||'rule';return `<div class="sec-h">${back}<b>🚪 새 방 만들기</b><span></span></div><div class="ph-card">
@@ -1283,11 +1284,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const t=ios?'아이폰: 아래 가운데 공유 버튼(□↑) → [홈 화면에 추가] → [추가]를 누르세요.\n(사파리에서만 됩니다)':sam?'삼성 인터넷: 오른쪽 아래 ≡ → [현재 페이지 추가] → [홈 화면]을 누르세요.':/Android/.test(ua)?'크롬: 오른쪽 위 ⋮ → [홈 화면에 추가] 또는 [앱 설치]를 누르세요.':'엣지: 오른쪽 위 ⋯ → [앱] → [이 사이트를 앱으로 설치] → [설치]\n크롬: 주소창 오른쪽 끝 설치 아이콘(⊕) → [설치]\n\n설치 창에서 [바탕 화면 바로 가기 만들기]에 체크하면 바탕화면에 아이콘이 생겨요.';
  alertMsg((/Android|iPhone|iPad/.test(ua)?'📲 홈 화면에 아이콘 만들기':'🖥 바탕화면에 아이콘 만들기')+'\n\n'+t)});
 function appShell(inner){const a=A(),tabs=[['home','홈','⌂'],['bible','성경','📖'],['qt','큐티·공부','✎'],['share','나눔','❤'],['group','모임','◉']].concat(!['member','guest'].includes(me().role)?[['admin','관리','⚙']]:canLive()?[['admin','방송','🔴']]:[]);
- return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}<button class="myroom" id="myRoomBtn" aria-expanded="${!!a.myOpen}">🏠 나의 방 ▾</button> <span class="bell" aria-hidden="true">🔔</span></span></div>${a.myOpen?myRoomSheet():''}<div class="ph-body" id="phBody">${inner}${a.tab==='home'&&!A().serm&&!A().sub?`<p class="logoutP"><span class="tiny">${esc(me().name)} 님으로 로그인됨</span><br><button class="lnk" id="logoutBtn">로그아웃 (다른 사람으로 들어가기)</button></p>`:''}</div>
+ return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${innerWidth<=600?INST():''}<button class="myroom" id="myRoomBtn" aria-expanded="${!!a.myOpen}">🏠 나의 방 ▾</button> <span class="bell" aria-hidden="true">🔔</span></span></div>${a.myOpen?myRoomSheet():''}<div class="ph-body" id="phBody">${inner}${a.tab==='home'&&!A().serm&&!A().sub?`<p class="logoutP"><span class="tiny">${esc(me().name)} 님으로 로그인됨</span><br><button class="lnk" id="logoutBtn">로그아웃 (다른 사람으로 들어가기)</button></p>`:''}</div>
  <nav class="ph-tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${a.tab===t[0]?'on':''}"><span aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join('')}</nav></div>`}
 V.app=()=>{const a=A();const t=a.tab;const isMember=['member','guest'].includes(me().role);if(me().role==='guest'){try{const ic=sessionStorage.getItem('npc-inv');const v=ic&&(S.invites||[]).find(x=>x.code===ic&&!x.used);if(v){v.used=true;const nm=mName(v.mid);loginAs(nm,v.mid);sessionStorage.removeItem('npc-inv');A().tab='home';log('초대 링크 입장: '+nm);setTimeout(()=>{save();render();alertMsg(nm+'님, 환영합니다! 초대 링크로 바로 들어왔어요.')},0)}}catch(_){}}
  if(me().role==='guest'){const rq=(S.joinReqs||[]).find(x=>x.id===A().myReq);if(rq&&rq.status==='승인'){loginAs(rq.name);A().myReq=null;A().loggedAs=null;A().tab='home';setTimeout(()=>{save();render()},0)}}
- if(me().role==='guest')return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}</span></div><div class="ph-body" id="phBody">${inAppWarn()}${loginScreen()}</div></div>`;
+ if(me().role==='guest')return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${innerWidth<=600?INST():''}</span></div><div class="ph-body" id="phBody">${inAppWarn()}${loginScreen()}</div></div>`;
  const pre=isMember?'':'<p class="demo">성도들이 휴대폰에서 보는 화면입니다. 오른쪽 위에서 \'한사랑 성도\'로 바꾸면 성도 시점으로만 보입니다.</p>';
  const body=t==='bible'?appBible():t==='qt'?appQt():t==='share'?appShare():t==='group'?appGroup():t==='admin'&&canLive()?appAdmin():appHome();
  return pre+appShell(body)};
@@ -1569,6 +1570,7 @@ window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(MENU
 try{const n=localStorage.getItem('npc-admname');if(n){const u=USERS.find(x=>x.id==='u0');u.name=n;u.label='운영 관리자'}}catch(_){}
 try{const q=new URLSearchParams(location.search);if(q.get('admin')==='npc2026'){localStorage.setItem('npc-admin','1');S.user='u0';history.replaceState(null,'',location.pathname+'#app')}
  if(q.get('inv')){sessionStorage.setItem('npc-inv',q.get('inv').toUpperCase());history.replaceState(null,'',location.pathname+'#app')}
+ if(q.get('booth')==='npc-live'){localStorage.setItem('npc-acct','2');S.user='u8';const a=A();a.tab='admin';a.adm='live';history.replaceState(null,'',location.pathname+'#app')}
  if(q.get('logout')==='1'){localStorage.removeItem('npc-admin');S.user='u7';history.replaceState(null,'',location.pathname+'#app')}
  if(localStorage.getItem('npc-acct')!=='2'){localStorage.setItem('npc-acct','2');if(!isAdmDev())S.user='u7'}}catch(_){}
 {const v=location.hash.slice(1);if(MENUS.some(m=>m[0]===v))S.view=v}
