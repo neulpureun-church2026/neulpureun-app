@@ -96,6 +96,7 @@ table.duty tr.past td{opacity:.5}table.duty tr.next td{background:#fbefd6;color:
 .serm-open{all:unset;cursor:pointer;flex:1;display:block}.serm-open:focus-visible{outline:2px solid #244D3D;border-radius:6px}
 .cm-act{display:flex;gap:14px}.lnk.liked{color:#c0392b;font-weight:700}.cm-rep{margin:8px 0 0 10px;padding:8px 0 0 10px;border-left:3px solid #e3ebe6}.cm-rep p{margin:4px 0}
 .seg button{white-space:nowrap}.unr{color:#e0a800;font-weight:800;font-size:11px}#mText{white-space:pre-line}
+.chip.bd{background:#fde7ef!important;color:#a3264f!important}
 body:not(.isadm) .who{display:none!important}
 .logoutP{text-align:center;margin:18px 0 6px}.leave{text-align:center;margin:14px 0 6px}.lnk.danger{color:#c0392b}.slot{display:flex;justify-content:space-between;width:100%;border:1px solid #e3e8e5;background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:5px;font-size:13px;cursor:pointer}.slot.on{border-color:#244D3D;background:#e9f3ee}.swsum{background:#fff8e1;border-radius:10px;padding:8px;text-align:center;font-size:13px}.linkbox{background:#f1f5f2;border:1px dashed #b9c8bf;border-radius:8px;padding:6px 8px;font-family:monospace;font-size:12px;word-break:break-all;margin:6px 0}.jrow{padding:8px 0;border-bottom:1px solid #eef1ef}.mt{font-size:12px}.mt.ok{color:#1e7b4a}.mt.bad,.mt.no{color:#c07a00}.pcjoin{max-width:560px}.stkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px;text-align:center}.stk{font-size:11px;border-radius:6px;padding:3px 0;background:#f3f6f4;color:#8a978f}.stk.on{background:#fff4c7}.stk.sun{color:#c0392b}.stk.td{outline:2px solid #244D3D}.chat-box{height:330px;overflow:auto;background:#eef3f0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}.bub{max-width:78%;background:#fff;border-radius:14px 14px 14px 4px;padding:7px 10px;font-size:14px;align-self:flex-start;box-shadow:0 1px 1px rgba(0,0,0,.05)}.bub.me{align-self:flex-end;background:#fdeb8f;border-radius:14px 14px 4px 14px}.bub .bt{text-align:right;margin-top:2px;font-size:10px}.chat-in{display:flex;gap:6px;margin-top:8px;align-items:center}.chat-in .ph-in{margin:0;flex:1}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid #cfd8d3;background:#fff;border-radius:14px;padding:4px 9px;font-size:12px;cursor:pointer}.chip.on{background:#244D3D;color:#fff;border-color:#244D3D}
 .ph-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#fff;border-bottom:1px solid #e3e8e5;font-size:17px}
@@ -354,7 +355,7 @@ V.home=()=>{const r=me().role,fin=['pastor','finance','approver','auditor'].incl
  <div class="card stat"><div class="l">계좌 잔액</div><div class="v">${won(bal('bank')+bal('cash'))}</div><div class="s">통장 ${won(bal('bank'))} · 현금 ${won(bal('cash'))}</div></div>
  <div class="card stat"><div class="l">승인 대기 지출</div><div class="v">${pend}건</div><div class="s"><a href="#finance">재정에서 보기</a></div></div>`:''}
  ${(S.swaps||[]).some(x=>x.status==='요청')?`<div class="card stat"><div class="l">봉사 교대 요청</div><div class="v">${S.swaps.filter(x=>x.status==='요청').length}건</div><div class="s"><a href="#events">일정·봉사에서 처리</a></div></div>`:''}<div class="card stat"><div class="l">이번 주 주보</div><div class="v">${S.bulletin.status}</div><div class="s">${S.bulletin.date} 주일</div></div></div>
- <div class="card sec"><h3>다가오는 일정 · ${nextSunday()} 봉사</h3><table>${S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).sort((a,b)=>a.date<b.date?-1:1).slice(0,5).map(e=>`<tr><td>${e.date}</td><td>${esc(e.title)}</td><td>${esc(e.who)}</td></tr>`).join('')}</table>
+ <div class="card sec"><h3>다가오는 일정 · ${nextSunday()} 봉사</h3><table>${evList().filter(e=>e.kind!=='봉사'&&e.date>=today()).sort((a,b)=>a.date<b.date?-1:1).slice(0,5).map(e=>`<tr><td>${e.date}</td><td>${esc(e.title)}</td><td>${esc(e.who)}</td></tr>`).join('')}</table>
  <p style="margin:10px 0 0">${Object.entries(S.duty.plan[nextSunday()]||{}).map(x=>`<span class="pill">${x[0]} ${esc(x[1])}</span>`).join(' ')}</p></div>
  <p class="demo" style="margin-top:14px">개인별 헌금액은 홈에 표시하지 않습니다. 오른쪽 위 '로그인'을 바꾸면 역할별로 보이는 화면이 달라집니다.</p>`};
 
@@ -803,15 +804,27 @@ V.events=()=>{const tab=S.eTab||'month';const tb=tabBar('et',tab,[['month','월�
  const form=`<div class="card" style="margin-bottom:14px"><h3>일정 추가</h3><div class="form"><label>날짜<input type="date" id="vDate" value="${nextSunday()}"></label><label>제목<input id="vTitle" placeholder="예: 구역 예배"></label><label>담당<input id="vWho"></label><button class="btn" id="vAdd">추가</button></div></div>`;
  const rb=`<button class="btn ghost sm" id="repBtn" style="margin-bottom:12px">${tab==='duty'?'봉사표':tab==='year'?'연간 일정':'이번 달 일정'} 보고서로 보기 (전체 공지용)</button>`;
  if(tab==='duty')return tb+rb+dutyYear();if(tab==='year')return tb+rb+form+evYear();return tb+rb+form+evMonth()};
-const evOf=d=>S.events.filter(e=>e.date===d&&e.kind!=='봉사');
+
+// 🎂 생일 → 달력 자동 표시 (음력은 그해 양력 날짜로 바꿔서)
+const _lunFmt=(()=>{try{return new Intl.DateTimeFormat('ko-KR-u-ca-chinese',{month:'numeric',day:'numeric'})}catch(_){return null}})();
+const _lunCache={};
+function lunarToSolar(y,mm,dd){const k=y+'-'+mm+'-'+dd;if(k in _lunCache)return _lunCache[k];let r=null;if(_lunFmt){const d=new Date(y,0,1);for(let i=0;i<400&&!r;i++){const pr=_lunFmt.formatToParts(d);const m=Number((pr.find(x=>x.type==='month')||{}).value),dy=Number((pr.find(x=>x.type==='day')||{}).value),leap=/윤|bis/.test((pr.find(x=>x.type==='month')||{}).value||'')||pr.some(x=>x.type==='relatedYear'&&false);if(m===mm&&dy===dd&&!leap&&d.getFullYear()===y)r=d.toISOString?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:null;d.setDate(d.getDate()+1)}}return _lunCache[k]=r}
+let _bdC={k:'',v:[]};
+function bdEvents(){if(S.showBd===false)return [];const ms=(S.members||[]).filter(m=>m.birth&&m.status!=='예시');const k=ms.map(m=>m.id+m.birth+(m.lunar?1:0)+m.name).join('|');if(_bdC.k===k)return _bdC.v;const Y=Number(today().slice(0,4)),out=[];
+ [Y-1,Y,Y+1].forEach(y=>ms.forEach(m=>{const mm=Number(m.birth.slice(0,2)),dd=Number(m.birth.slice(3,5));if(!mm||!dd)return;const d=m.lunar?lunarToSolar(y,mm,dd):`${y}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;if(d)out.push({id:'bd'+m.id+y,date:d,title:`🎂 ${m.name} 생일${m.lunar?' (음)':''}`,who:'',kind:'생일',src:'birth'})}));
+ _bdC={k,v:out};return out}
+function evList(){return S.events.concat(bdEvents())}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='showBd'){S.showBd=e.target.checked;save();render()}});
+const evOf=d=>evList().filter(e=>e.date===d&&e.kind!=='봉사');
 function evMonth(){const m=S.eMonth||ym,y=Number(m.slice(0,4)),mo=Number(m.slice(5))-1;const first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate();
  const cells=[];for(let i=0;i<first.getDay();i++)cells.push('<div class="empty"></div>');
  for(let d=1;d<=days;d++){const s=m+'-'+String(d).padStart(2,'0'),wd=(first.getDay()+d-1)%7,du=(S.duty.plan[s]||{});
-  cells.push(`<div class="${wd===0?'sun':''} ${s===today()?'today':''}"><span class="dn">${d}</span>${evOf(s).map(e=>`<span class="chip">${esc(e.title)}</span>`).join('')}${wd===0&&Object.keys(du).length?`<span class="chip duty">봉사 ${Object.values(du).filter(Boolean).length}명</span>`:''}</div>`)}
+  cells.push(`<div class="${wd===0?'sun':''} ${s===today()?'today':''}"><span class="dn">${d}</span>${evOf(s).map(e=>`<span class="chip${e.kind==='생일'?' bd':''}">${esc(e.title)}</span>`).join('')}${wd===0&&Object.keys(du).length?`<span class="chip duty">봉사 ${Object.values(du).filter(Boolean).length}명</span>`:''}</div>`)}
  return `<div class="form" style="margin-bottom:12px"><button class="btn ghost" id="eMPrev">◀</button><label style="flex:0 1 200px">월<input type="month" id="eMonth" value="${m}"></label><button class="btn ghost" id="eMNext">▶</button></div>
+ <label class="tiny" style="display:inline-flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="showBd" ${S.showBd===false?'':'checked'}> 🎂 생일 함께 보기 (성도 명단의 생일이 자동으로 들어가요)</label>
  <div class="cal">${['일','월','화','수','목','금','토'].map(h=>`<div class="h">${h}</div>`).join('')}${cells.join('')}</div>`}
 function evYear(){const y=(S.eMonth||ym).slice(0,4);
- return `<div class="ygrid">${Array.from({length:12},(_,i)=>{const m=y+'-'+String(i+1).padStart(2,'0');const l=S.events.filter(e=>e.date.startsWith(m)&&e.kind!=='봉사').sort((a,b)=>a.date<b.date?-1:1);
+ return `<div class="ygrid">${Array.from({length:12},(_,i)=>{const m=y+'-'+String(i+1).padStart(2,'0');const l=evList().filter(e=>e.date.startsWith(m)&&e.kind!=='봉사').sort((a,b)=>a.date<b.date?-1:1);
   return `<div class="card"><h3><button class="link" data-em="${m}">${i+1}월</button></h3>${l.map(e=>`<div class="yrow"><span>${Number(e.date.slice(8))}일</span>${esc(e.title)}</div>`).join('')||'<div class="demo">일정 없음</div>'}</div>`}).join('')}</div>`}
 function dutyYear(){const plan=S.duty.plan,roles=S.duty.roles,dates=Object.keys(plan).sort(),edit=['pastor','staff'].includes(me().role);
  const cnt={};dates.forEach(d=>NAME_ROLES.forEach(r=>nmList(plan[d][r]).forEach(n=>cnt[n]=(cnt[n]||0)+1)));const ns=nextSunday();
@@ -1275,7 +1288,7 @@ V.app=()=>{const a=A();const t=a.tab;const isMember=['member','guest'].includes(
  const body=t==='bible'?appBible():t==='qt'?appQt():t==='share'?appShare():t==='group'?appGroup():t==='admin'&&canLive()?appAdmin():appHome();
  return pre+appShell(body)};
 function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();const a=A(),B=bible(),d=Math.floor(Date.now()/864e5)%DAILY.length,[b,c,v]=(S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[d];const nm=me().name.replace(/ (성도|목사|안수집사|집사)$/,'');
- const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
+ const ev=evList().filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
  const myDuty=Object.entries(S.duty.plan).filter(([dt,row])=>dt>=today()&&NAME_ROLES.some(r=>nmList(row[r]).includes(nm))).sort()[0];const wkD=Object.keys(S.duty.plan).filter(x=>x>=today()).sort()[0];
  return `${liveBanner()}${attCard()}${a.install?'':`<div class="ph-card install"><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div class="tiny">안드로이드: 메뉴(⋮) → 홈 화면에 추가 · 아이폰: 사파리 공유 버튼 → 홈 화면에 추가</div><button class="lnk" id="instOk">알겠어요</button></div>`}
  <h2 class="hello">${greet()},<br>${esc(nm)}님</h2>
@@ -1341,7 +1354,7 @@ function appGroup(){const a=A(),canPost=['pastor','staff'].includes(me().role);
   ${albumCard(g.id)}
   ${leaveBox(g)}
   ${g.posts.map(p=>`<div class="ph-card"><b>${p[2]?'<span class="pill w">📌 공지</span> ':''}${esc(p[0])}</b><p>${esc(p[1])}</p><span class="tiny">읽음 ${9+p[1].length%7}</span></div>`).join('')||'<p class="tiny">아직 글이 없습니다.</p>'}`}
- const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).sort((x,y)=>x.date<y.date?-1:1).slice(0,6);
+ const ev=evList().filter(e=>e.kind!=='봉사'&&e.date>=today()).sort((x,y)=>x.date<y.date?-1:1).slice(0,6);
  return `<h2 class="ttl">모임</h2>
  ${(()=>{const mid=myMid(),all=seeAllG();return GCATS.map(([c,lab])=>{const gs=grps().filter(g=>g.cat===c&&canSeeG(g));return gs.length?`${c!=='전체'?`<div class="sec-h"><b>${lab}</b></div>`:''}${gs.map(g=>`<button class="ph-card grp" data-grp="${g.id}"><b>${esc(g.name)} ${g.members.includes(mid)||g.leader===mid?'<span class="pill ok">내 모임</span>':''}${g.leader===mid?' <span class="pill w">'+gLead(g.cat)+'</span>':''}</b><span class="tiny">${gCount(g)}명${g.leader?' · '+gLead(g.cat)+' '+esc(mName(g.leader)):''} · 📌 ${esc(g.pin)}</span></button>`).join('')}`:''}).join('')})()}
  ${(()=>{const iv=grps().filter(g=>(g.invites||[]).includes(myMid()));return iv.map(g=>`<div class="ph-card pin"><b>📩 ${esc(g.name)} 초대</b><div class="tiny">${g.leader?esc(mName(g.leader))+' '+gLead(g.cat)+'님이 ':''}초대했습니다.</div><button class="btn sm" data-inv="${g.id}|y">수락</button> <button class="btn sm ghost" data-inv="${g.id}|n">거절</button></div>`).join('')})()}
