@@ -214,10 +214,10 @@ const MENUS=[
  ['app','📱 성도 앱',['pastor','finance','approver','auditor','staff','member','guest']],
  ['home','홈',['pastor','finance','approver','auditor','staff']],
  ['members','성도',['pastor','finance','staff']],
- ['offerings','헌금',['pastor','finance','auditor']],
- ['finance','재정',['pastor','finance','approver','auditor']],
- ['budget','예산·결산',['pastor','finance','approver','auditor']],
- ['receipts','기부금 영수증',['pastor','finance','auditor']],
+ ['offerings','헌금',['pastor','finance']],
+ ['finance','재정',['pastor','finance']],
+ ['budget','예산·결산',['pastor','finance']],
+ ['receipts','기부금 영수증',['pastor','finance']],
  ['bulletin','주보',['pastor','staff']],
  ['events','일정·봉사',['pastor','staff']],
  ['upload','📂 자료 올리기',['pastor','finance','staff']],
@@ -347,7 +347,7 @@ function confirmBox(title,text,yes,yl){$('mYes').textContent=yl||'확인';$('mTi
 const $=id=>document.getElementById(id);
 
 const V={};
-V.home=()=>{const r=me().role,fin=['pastor','finance','approver','auditor'].includes(r);
+V.home=()=>{const r=me().role,fin=['pastor','finance'].includes(r);
  const pend=S.expenses.filter(e=>e.status==='작성').length;
  return `<div class="grid">
  ${(()=>{const mo=new Date().getMonth()+1,a=bdList(mo);return `<div class="card stat"><div class="l">${mo}월 생일</div><div class="v">${a.length}명</div><div class="s">${a.map(m=>esc(m.name)+' '+bdTxt(m).replace(/^\d+월 /,'')).join(', ')||'입력된 생일 없음'}</div></div>`})()}<div class="card stat"><div class="l">등록 성도</div><div class="v">${S.members.filter(m=>m.status!=='소천').length}명</div><div class="s">새신자 ${S.members.filter(m=>m.status==='새신자').length}명 포함</div></div>
