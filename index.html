@@ -1275,7 +1275,9 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  on('attSetLoc',()=>{if(!navigator.geolocation){alertMsg('이 기기에서 위치를 쓸 수 없습니다.');return}navigator.geolocation.getCurrentPosition(p=>{S.church=S.church||{};S.church.lat=p.coords.latitude;S.church.lng=p.coords.longitude;log('교회 위치 저장');re()},()=>alertMsg('위치 권한을 허용해 주세요.'),{enableHighAccuracy:true})});
  on('svSave',()=>{svcs().forEach(v=>{const st=document.querySelector(`[data-svst="${v.id}"]`).value,b=parseInt(document.querySelector(`[data-svb="${v.id}"]`).value,10),af=parseInt(document.querySelector(`[data-sva="${v.id}"]`).value,10);if(st)v.start=st;if(b>=0)v.before=b;if(af>=0)v.after=af});log('출석 시간 변경');alertMsg('출석 체크 시간을 저장했습니다.');re()});
  on('attManGo',()=>{const n=$('attMan').value,sid=$('attManSvc').value;if(!n)return;attSet(today(),sid,n,{in:Date.now(),manual:true});log('수동 출석: '+n);re()});
- on('lgGo',()=>{const n=$('lgName').value.trim(),l=$('lgLast').value.trim();if(!n||!/^\d{4}$/.test(l)){alertMsg('이름과 휴대폰 뒷번호 4자리를 넣어 주세요.');return}S.joinReqs=S.joinReqs||[];const old=S.joinReqs.filter(x=>x.name===n&&x.last4===l&&x.status!=='거절').pop();
+ on('lgGo',()=>{const n=$('lgName').value.trim(),l=$('lgLast').value.trim();if(!n||!/^\d{4}$/.test(l)){alertMsg('이름과 휴대폰 뒷번호 4자리를 넣어 주세요.');return}S.joinReqs=S.joinReqs||[];
+ {const nn=n.replace(/\s*(담임)?\s*목사(님)?$/,'');const pm=S.members.find(x=>x.name==='이명선');const pd=String((pm&&pm.phone)||'').replace(/\D/g,'');if(nn==='이명선'&&(pd.length<4||pd.slice(-4)===l)){loginAs('이명선');a.myReq=null;a.loggedAs=null;a.tab='home';S.view='app';log('담임목사 바로 입장');re();alertMsg('이명선 목사님, 환영합니다! 최고 관리자로 바로 들어오셨어요.');return}}
+ const old=S.joinReqs.filter(x=>x.name===n&&x.last4===l&&x.status!=='거절').pop();
  if(old&&old.status==='승인'){loginAs(n);a.myReq=null;a.loggedAs=null;a.tab='home';S.view='app';log('앱 로그인(승인됨): '+n);re();alertMsg(n+'님, 이미 승인되어 있어 바로 들어왔어요.');return}
  if(old){a.myReq=old.id;re();return}
  const r={id:uid(),name:n,last4:l,status:'대기',date:today()};S.joinReqs.push(r);a.myReq=r.id;log('앱 입장 요청: '+n);re()});
