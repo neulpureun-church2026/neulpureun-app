@@ -11,7 +11,7 @@
 <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>늘푸른교회 운영관리</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -151,6 +151,28 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin:0
  .app.member main>p.demo,.app.member main>.demo{display:none}
  .app.member .phone{height:calc(100dvh - 46px)!important;margin:0 -16px!important;border:0!important;box-shadow:none!important}
 }
+
+@media(max-width:600px){
+ .app.vapp:not(.showtop) header.top{display:none!important}
+ .app.vapp header.top{padding:4px 10px!important;min-height:0;gap:6px}
+ .app.vapp header.top h1,.app.vapp header.top label,.app.vapp .menu-btn,.app.vapp .side{display:none!important}
+ .app.vapp header.top select{font-size:12px!important;padding:2px 6px!important;height:auto!important;max-width:62vw}
+ .app.vapp main{padding:0 16px!important}
+ .app.vapp main>p.demo,.app.vapp main>.demo{display:none}
+ .app.vapp .phone{height:100dvh!important;margin:0 -16px!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+}
+@media(max-width:600px){.app.vapp.showtop .phone{height:calc(100dvh - 44px)!important}.ph-head b{cursor:pointer}#syncBadge{bottom:72px!important;font-size:11px!important;padding:4px 8px!important}}
+@media(max-width:600px){
+ .app.vapp .phone{position:fixed!important;left:0;right:0;top:0;bottom:0;height:auto!important;min-height:0!important;margin:0!important;z-index:5;max-width:none}
+ .app.vapp.showtop .phone{top:44px}
+ .app.vapp .ph-head{flex:none}
+ .app.vapp .ph-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .app.vapp .ph-tabs{flex:none;padding-bottom:env(safe-area-inset-bottom)}
+ body:has(.app.vapp){overflow:hidden}
+}
+@media(display-mode:standalone){.instBtn{display:none!important}}
+#mText{white-space:pre-line}
+.instBtn{border:1px solid #cfdcd5;background:#eef6f1;color:#244D3D;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;margin-right:4px}
 </style>
 </head>
 <body>
@@ -269,18 +291,19 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
  const pack=()=>{const o={};for(const k in S)if(!LOCAL_KEYS.includes(k)&&k!=='app')o[k]=S[k];o.app={};SHARED_APP.forEach(k=>{if(S.app&&S.app[k]!==undefined)o.app[k]=S.app[k]});return o};
  const apply=R=>{if(!R||!Object.keys(R).length)return false;const keep={};LOCAL_KEYS.forEach(k=>{if(S[k]!==undefined)keep[k]=S[k]});const la=S.app;S=Object.assign({},R,keep);S.app=Object.assign({},la||{},R.app||{});try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}return true};
  const busy=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'};
- const take=R=>{if(busy()){pending=R;return}if(apply(R))render()};
+ const keepRender=()=>{const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0,wy=window.scrollY;render();const pb2=document.getElementById('phBody');if(pb2)pb2.scrollTop=y;window.scrollTo(0,wy);last=JSON.stringify(pack())};
+ const take=R=>{if(busy()){pending=R;return}if(apply(R))keepRender()};
  document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy()){const R=pending;pending=null;take(R)}},50));
  async function load(){syncBadge('wait');const{data,error}=await sb.from('app_state').select('data').eq('id',ROW).maybeSingle();if(error){syncBadge('err',error.message);return}
-  if(data&&data.data&&Object.keys(data.data).length){last=JSON.stringify(data.data);apply(data.data);render()}else{await up(true)}ready=true;syncBadge('ok')}
- async function up(force){const p=pack(),j=JSON.stringify(p);if(!force&&j===last)return;syncBadge('save');const{error}=await sb.from('app_state').upsert({id:ROW,data:p,by:ME,updated_at:new Date().toISOString()});if(error){syncBadge('err',error.message);return}last=j;syncBadge('ok')}
+  if(data&&data.data&&Object.keys(data.data).length){apply(data.data);keepRender()}else{await up(true)}ready=true;syncBadge('ok')}
+ async function up(force){const p=pack(),j=JSON.stringify(p);if(!force&&j===last)return;const{error}=await sb.from('app_state').upsert({id:ROW,data:p,by:ME,updated_at:new Date().toISOString()});if(error){syncBadge('err',error.message);setTimeout(()=>up(),5000);return}last=j;if(window._sbErr){window._sbErr=0;syncBadge('ok')}}
  sb.channel('npc').on('postgres_changes',{event:'*',schema:'public',table:'app_state',filter:'id=eq.'+ROW},m=>{const n=m.new;if(!n||n.by===ME)return;last=JSON.stringify(n.data);take(n.data)}).subscribe();
  setInterval(async()=>{if(!ready||t)return;const{data}=await sb.from('app_state').select('data,by').eq('id',ROW).maybeSingle();if(data&&data.by!==ME&&JSON.stringify(data.data)!==last){last=JSON.stringify(data.data);take(data.data)}},20000);
  setTimeout(load,0);
  return{push(){if(!ready)return;clearTimeout(t);t=setTimeout(()=>{t=null;up()},700)}}})();
 function syncBadge(st,msg){let b=document.getElementById('syncBadge');if(!b){b=document.createElement('div');b.id='syncBadge';document.body.appendChild(b)}
  const M={off:['⚪ 서버 설정 전 · 이 기기에만 저장','#eee','#555'],wait:['🟡 서버 연결 중…','#fff6d6','#7a5b00'],save:['🟡 저장 중…','#fff6d6','#7a5b00'],ok:['🟢 서버 연결됨 · 모두에게 공유','#e6f6ec','#1f6b4a'],err:['🔴 서버 오류 · '+(msg||''),'#fde8e6','#a3271b']}[st];
- b.textContent=M[0];b.style.cssText=`position:fixed;right:10px;bottom:10px;z-index:9999;font-size:12px;padding:6px 10px;border-radius:999px;background:${M[1]};color:${M[2]};box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:sans-serif`}
+ window._sbErr=st==='err'?1:0;clearTimeout(window._sbT);if(st==='ok')window._sbT=setTimeout(()=>{b.style.display='none'},4000);b.textContent=M[0];b.style.cssText=`position:fixed;right:10px;bottom:10px;z-index:9999;font-size:12px;padding:6px 10px;border-radius:999px;background:${M[1]};color:${M[2]};box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:sans-serif`}
 function me(){return USERS.find(u=>u.id===S.user)}
 function can(view){return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
 function log(a){S.log.unshift({t:new Date().toLocaleString('ko-KR'),who:me().name,a})}
@@ -981,8 +1004,18 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
  ${todo.length?`<div class="sec-h"><b>지금 처리할 일</b><button class="lnk" data-adm="todo">전체</button></div>${todo.slice(0,3).map(t=>`<div class="ph-card"><span class="pill">${t[0]} ${t[1]}</span><p>${esc(t[2])}</p>${t[3]}</div>`).join('')}`:''}
  <div class="sec-h"><b>이번 주 한눈에</b></div><div class="ph-card tiny">새가족 ${S.members.filter(m=>m.status==='새신자').length}명 · 기도 요청 ${(S.preqs||[]).filter(x=>x.status==='접수').length}건 · 교대 요청 ${(S.swaps||[]).filter(x=>x.status==='요청').length}건 · 이번 주 일정 ${S.events.filter(e=>e.date>=today()&&e.date<=new Date(Date.parse(today())+7*864e5).toISOString().slice(0,10)).length}개</div>
  <p class="tiny">헌금 입력·재정·결산처럼 숫자가 많은 일은 PC에서 하도록 했습니다.</p>`}
+
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.ph-head b');if(!h)return;document.querySelector('.app').classList.toggle('showtop')});
+window._dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._dp=e;try{render()}catch(_){}});
+window.addEventListener('appinstalled',()=>{window._dp=null;try{localStorage.setItem('npc-inst','1');render()}catch(_){}});
+function INST(){const st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;let done=false;try{done=localStorage.getItem('npc-inst')==='1'}catch(_){}return (st||done)?'':'<button class="instBtn" id="instBtn">📲 아이콘</button>'}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#instBtn');if(!b)return;
+ if(window._dp){const d=window._dp;window._dp=null;d.prompt();try{await d.userChoice}catch(_){}return}
+ const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/.test(ua),sam=/SamsungBrowser/.test(ua);
+ const t=ios?'아이폰: 아래 가운데 공유 버튼(□↑) → [홈 화면에 추가] → [추가]를 누르세요.\n(사파리에서만 됩니다)':sam?'삼성 인터넷: 오른쪽 아래 ≡ → [현재 페이지 추가] → [홈 화면]을 누르세요.':/Android/.test(ua)?'크롬: 오른쪽 위 ⋮ → [홈 화면에 추가] 또는 [앱 설치]를 누르세요.':'PC: 주소창 오른쪽의 설치 아이콘(⊕) 또는 ⋯ → [앱] → [이 사이트를 앱으로 설치]를 누르세요.';
+ alertMsg('📲 홈 화면에 아이콘 만들기\n\n'+t)});
 function appShell(inner){const a=A(),tabs=[['home','홈','⌂'],['bible','성경','📖'],['qt','큐티·공부','✎'],['share','나눔','❤'],['group','모임','◉']].concat(!['member','guest'].includes(me().role)?[['admin','관리','⚙']]:canLive()?[['admin','방송','🔴']]:[]);
- return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span><button class="myroom" id="myRoomBtn" aria-expanded="${!!a.myOpen}">🏠 나의 방 ▾</button> <span class="bell" aria-hidden="true">🔔</span></span></div>${a.myOpen?myRoomSheet():''}<div class="ph-body" id="phBody">${inner}</div>
+ return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}<button class="myroom" id="myRoomBtn" aria-expanded="${!!a.myOpen}">🏠 나의 방 ▾</button> <span class="bell" aria-hidden="true">🔔</span></span></div>${a.myOpen?myRoomSheet():''}<div class="ph-body" id="phBody">${inner}</div>
  <nav class="ph-tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${a.tab===t[0]?'on':''}"><span aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join('')}</nav></div>`}
 V.app=()=>{const a=A();const t=a.tab;const isMember=['member','guest'].includes(me().role);if(me().role==='guest')return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b></div><div class="ph-body" id="phBody">${loginScreen()}</div></div>`;
  const pre=isMember?'':'<p class="demo">성도들이 휴대폰에서 보는 화면입니다. 오른쪽 위에서 \'한사랑 성도\'로 바꾸면 성도 시점으로만 보입니다.</p>';
@@ -1187,13 +1220,13 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
  <div class="card sec scroll"><h3>감사 로그</h3><table><tr><th>시각</th><th>사용자</th><th>작업</th></tr>${S.log.slice(0,20).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.who)}</td><td>${esc(l.a)}</td></tr>`).join('')||'<tr><td colspan="3">아직 기록이 없습니다.</td></tr>'}</table></div>
  <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
 
-function render(){const v=S.view;const m=MENUS.find(x=>x[0]===v);
- document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));
+function render(){if(innerWidth<=600)S.view='app';const v=S.view;const m=MENUS.find(x=>x[0]===v);
+ document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>!['member','guest'].includes(me().role)||x[2].includes('member')).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${x[2].includes(me().role)?'':'lock'}">${x[1]}${x[2].includes(me().role)?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
  $('main').innerHTML='<p class="demo">테스트 서버입니다. 가짜 자료로 시험해 주세요 (실제 헌금·개인정보 입력 금지).</p>'+(can(v)?V[v]():`<div class="msg bad">${esc(me().label)} 권한으로는 '${m[1]}' 화면을 볼 수 없습니다 (403). 오른쪽 위에서 다른 역할로 바꿔 보세요.</div>`);
  flash='';bind();if(S.view==='app'&&can('app')){bindApp();bindApp2();bindPastor();bindSub()}bindAdmin2();bindUpload();bindUpd();if(S.view==='members'&&can('members')){bindMembers();if(S.mTab==='join')bindApp()}save()}
-function go(v){S.view=v;$('side').classList.remove('open');render();window.scrollTo(0,0)}
+function go(v){if(innerWidth<=600)v='app';S.view=v;$('side').classList.remove('open');render();window.scrollTo(0,0)}
 function num(id){const n=Number(String($(id).value).replace(/[^0-9]/g,''));return Number.isInteger(n)&&n>0?n:0}
 function bind(){
  const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
@@ -1252,13 +1285,14 @@ function bind(){
 }
 function alertMsg(t){$('mTitle').textContent='확인해 주세요';$('mText').textContent=t;$('modal').classList.add('on');$('mNo').style.display='none';$('mYes').onclick=()=>{$('modal').classList.remove('on');$('mNo').style.display=''};$('mYes').focus()}
 $('role').innerHTML=USERS.map(u=>`<option value="${u.id}">${u.name} · ${u.label}</option>`).join('');$('role').value=S.user;
-$('role').onchange=e=>{S.user=e.target.value;flash='';if(['member','guest'].includes(me().role))S.view='app';render()};
+$('role').onchange=e=>{S.user=e.target.value;flash='';if(['member','guest'].includes(me().role)||innerWidth<=600)S.view='app';render()};
 $('repClose').onclick=()=>$('report').classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').classList.remove('on')});
 $('menuBtn').onclick=()=>$('side').classList.toggle('open');
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(MENUS.some(m=>m[0]===v))go(v)});
 {const v=location.hash.slice(1);if(MENUS.some(m=>m[0]===v))S.view=v}
-if(['member','guest'].includes(me().role))S.view='app';
+if(['member','guest'].includes(me().role)||innerWidth<=600)S.view='app';
+document.getElementById('nav').addEventListener('click',e=>{const l=e.target.closest('a[href^="#"]');if(!l)return;const v=l.getAttribute('href').slice(1);if(MENUS.some(m=>m[0]===v)){e.preventDefault();if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);go(v)}});
 render();
 }
 </script>
