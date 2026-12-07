@@ -661,7 +661,7 @@ function importerUI(preset){if(!UPL||(preset&&UPL.kind!==preset&&!UPL._any))retu
  const sample=rows.slice(UPL.hdr+1).filter(r=>r.some(c=>String(c??'').trim())).slice(0,3);
  return `<div class="card sec imp"><h3>자동으로 맞춘 결과 <span class="pill ok">${esc(UPL.file)}</span></h3><p class="demo" style="margin:0 0 10px">제목 줄과 열을 이름으로 찾아 맞췄습니다. 틀린 칸만 고르면 됩니다.</p>
  <div class="form"><label>시트<select id="uSheet">${UPL.order.map(n=>`<option ${n===UPL.sheet?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
- <label>자료 종류<select id="uKind">${Object.entries(DICTS).map(([k,d])=>`<option value="${k}" ${k===UPL.kind?'selected':''}>${d.label}</option>`).join('')}</select></label>
+ <label>자료 종류<select id="uKind">${Object.entries(DICTS).filter(([k])=>k!=='offering'||moneyOK()||(UPL&&UPL.kind===k)).map(([k,d])=>`<option value="${k}" ${k===UPL.kind?'selected':''}>${d.label}</option>`).join('')}</select></label>
  <label>제목 줄<select id="uHdr">${rows.slice(0,15).map((r,i)=>`<option value="${i}" ${i===UPL.hdr?'selected':''}>${i+1}행: ${esc(r.filter(x=>String(x).trim()).slice(0,4).join(' · ').slice(0,30))}</option>`).join('')}</select></label>
  ${UPL.kind==='plan'?`<label style="flex:0 1 120px">연도<input id="uYear" value="${esc(UPL.year)}" inputmode="numeric"></label>`:''}</div>
  <div class="mapgrid">${DICTS[UPL.kind].fields.map(([k,lb])=>`<label class="${UPL.map[k]!=null?'hit':''}">${lb}<select data-um="${k}">${opt(UPL.map[k])}</select></label>`).join('')}</div>
@@ -698,7 +698,7 @@ function resultUI(){if(UPL&&UPL.kind==='plan'&&PLP){const nd=Object.keys(PLP.dut
  <table><tr><th>행</th><th>이름</th><th>직분</th><th>연락처</th><th>생일</th><th>부서</th><th>결과</th></tr>${MPV.map(x=>`<tr><td>${x.line}</td><td>${esc(x.name)}</td><td>${esc(x.pos)}</td><td>${esc(x.phone)}</td><td>${esc(x.birth)}</td><td>${esc(x.dept)}</td><td><span class="pill ${x.st==='new'?'ok':x.st==='dup'?'w':'bad'}">${x.st==='new'?'추가':x.st==='dup'?'이미 있음 (건너뜀)':'이름 없음'}</span></td></tr>`).join('')}</table>
  <div class="form" style="margin-top:10px"><button class="btn ghost" id="uCancel2">취소</button><button class="btn" id="memApply" ${n?'':'disabled'}>${n}명 추가</button></div></div>`}
  return ''}
-V.upload=()=>`<div class="card"><h3>📂 자료 올리기</h3><p class="demo" style="margin:0 0 10px">교회에서 쓰던 엑셀(헌금 내역, 연중행사계획, 성도 명단)을 그대로 올리세요. 어떤 자료인지, 제목 줄이 몇 번째 줄인지, 열 순서가 어떻든 자동으로 찾아 맞춥니다.</p>${dropzone('')}</div>${(()=>{if(UPL)UPL._any=true;return importerUI(null)})()}${resultUI()}${UPL&&UPL.kind==='offering'?impPreview():''}`;
+V.upload=()=>`<div class="card"><h3>📂 자료 올리기</h3><p class="demo" style="margin:0 0 10px">교회에서 쓰던 엑셀(헌금 내역, 연중행사계획, 성도 명단)을 그대로 올리세요. 어떤 자료인지, 제목 줄이 몇 번째 줄인지, 열 순서가 어떻든 자동으로 찾아 맞춥니다.</p>${dropzone('')}</div>${(()=>{if(UPL)UPL._any=true;return importerUI(null)})()}${UPL&&UPL.kind==='offering'&&!moneyOK()?'<div class="msg bad">헌금 자료는 담임목사님과 재정 담당(최용·여영호)만 올릴 수 있어요. 이 파일은 재정 담당께 전달해 주세요.</div>':resultUI()+(UPL&&UPL.kind==='offering'?impPreview():'')}`;
 function bindUpload(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
  document.querySelectorAll('.dropzone').forEach(z=>{const inp=z.querySelector('input'),k=z.dataset.dz||null;z.onclick=e=>{if(e.target!==inp)inp.click()};z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};inp.onchange=e=>handleFile(e.target.files[0],k);
   z.ondragover=e=>{e.preventDefault();z.classList.add('over')};z.ondragleave=()=>z.classList.remove('over');z.ondrop=e=>{e.preventDefault();z.classList.remove('over');handleFile(e.dataTransfer.files[0],k)}});
