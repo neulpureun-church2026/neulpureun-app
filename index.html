@@ -1332,7 +1332,7 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
  <div class="card sec scroll"><h3>감사 로그</h3><table><tr><th>시각</th><th>사용자</th><th>작업</th></tr>${S.log.slice(0,20).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.who)}</td><td>${esc(l.a)}</td></tr>`).join('')||'<tr><td colspan="3">아직 기록이 없습니다.</td></tr>'}</table></div>
  <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
 
-function ensurePastor(){if(S.members&&!S.members.some(m=>m.name==='이명선')){S.members.push({id:'pastor1',no:2000,name:'이명선',phone:'-',pos:'목사',dept:'-',status:'등록'});return true}return false}
+function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
 function render(){if(innerWidth<=600)S.view='app';if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>!['member','guest'].includes(me().role)||x[2].includes('member')).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${x[2].includes(me().role)?'':'lock'}">${x[1]}${x[2].includes(me().role)?'':' <small>🔒</small>'}</a>`).join('');
