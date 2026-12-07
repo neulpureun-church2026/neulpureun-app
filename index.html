@@ -298,7 +298,7 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
  const pack=()=>{const o={};for(const k in S)if(!LOCAL_KEYS.includes(k)&&k!=='app')o[k]=S[k];o.app={};SHARED_APP.forEach(k=>{if(S.app&&S.app[k]!==undefined)o.app[k]=S.app[k]});return o};
  const apply=R=>{if(!R||!Object.keys(R).length)return false;const keep={};LOCAL_KEYS.forEach(k=>{if(S[k]!==undefined)keep[k]=S[k]});const la=S.app;S=Object.assign({},R,keep);S.app=Object.assign({},la||{},R.app||{});try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}return true};
  const busy=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'};
- const keepRender=()=>{const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0,wy=window.scrollY;render();const pb2=document.getElementById('phBody');if(pb2)pb2.scrollTop=y;window.scrollTo(0,wy);last=JSON.stringify(pack())};
+ const keepRender=()=>{last=JSON.stringify(pack());const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0,wy=window.scrollY;render();const pb2=document.getElementById('phBody');if(pb2)pb2.scrollTop=y;window.scrollTo(0,wy);if(JSON.stringify(pack())!==last&&window.SYNC)SYNC.push()};
  const take=R=>{if(busy()){pending=R;return}if(apply(R))keepRender()};
  document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy()){const R=pending;pending=null;take(R)}},50));
  async function load(){const to=setTimeout(()=>{if(!ready)syncBadge('err','서버 응답이 늦어요 · 새로고침해 주세요')},12000);try{await load0()}catch(e){syncBadge('err',e.message);__showErr('서버 불러오기 오류: '+e.message)}}
@@ -1046,7 +1046,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 function appShell(inner){const a=A(),tabs=[['home','홈','⌂'],['bible','성경','📖'],['qt','큐티·공부','✎'],['share','나눔','❤'],['group','모임','◉']].concat(!['member','guest'].includes(me().role)?[['admin','관리','⚙']]:canLive()?[['admin','방송','🔴']]:[]);
  return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}<button class="myroom" id="myRoomBtn" aria-expanded="${!!a.myOpen}">🏠 나의 방 ▾</button> <span class="bell" aria-hidden="true">🔔</span></span></div>${a.myOpen?myRoomSheet():''}<div class="ph-body" id="phBody">${inner}${a.tab==='home'&&!A().serm&&!A().sub?`<p class="logoutP"><span class="tiny">${esc(me().name)} 님으로 로그인됨</span><br><button class="lnk" id="logoutBtn">로그아웃 (다른 사람으로 들어가기)</button></p>`:''}</div>
  <nav class="ph-tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${a.tab===t[0]?'on':''}"><span aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join('')}</nav></div>`}
-V.app=()=>{const a=A();const t=a.tab;const isMember=['member','guest'].includes(me().role);if(me().role==='guest')return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}</span></div><div class="ph-body" id="phBody">${inAppWarn()}${loginScreen()}</div></div>`;
+V.app=()=>{const a=A();const t=a.tab;const isMember=['member','guest'].includes(me().role);if(me().role==='guest'){const rq=(S.joinReqs||[]).find(x=>x.id===A().myReq);if(rq&&rq.status==='승인'){loginAs(rq.name);A().myReq=null;A().loggedAs=null;A().tab='home';setTimeout(()=>{save();render()},0)}}
+ if(me().role==='guest')return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}</span></div><div class="ph-body" id="phBody">${inAppWarn()}${loginScreen()}</div></div>`;
  const pre=isMember?'':'<p class="demo">성도들이 휴대폰에서 보는 화면입니다. 오른쪽 위에서 \'한사랑 성도\'로 바꾸면 성도 시점으로만 보입니다.</p>';
  const body=t==='bible'?appBible():t==='qt'?appQt():t==='share'?appShare():t==='group'?appGroup():t==='admin'&&canLive()?appAdmin():appHome();
  return pre+appShell(body)};
@@ -1197,7 +1198,10 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  on('attSetLoc',()=>{if(!navigator.geolocation){alertMsg('이 기기에서 위치를 쓸 수 없습니다.');return}navigator.geolocation.getCurrentPosition(p=>{S.church=S.church||{};S.church.lat=p.coords.latitude;S.church.lng=p.coords.longitude;log('교회 위치 저장');re()},()=>alertMsg('위치 권한을 허용해 주세요.'),{enableHighAccuracy:true})});
  on('svSave',()=>{svcs().forEach(v=>{const st=document.querySelector(`[data-svst="${v.id}"]`).value,b=parseInt(document.querySelector(`[data-svb="${v.id}"]`).value,10),af=parseInt(document.querySelector(`[data-sva="${v.id}"]`).value,10);if(st)v.start=st;if(b>=0)v.before=b;if(af>=0)v.after=af});log('출석 시간 변경');alertMsg('출석 체크 시간을 저장했습니다.');re()});
  on('attManGo',()=>{const n=$('attMan').value,sid=$('attManSvc').value;if(!n)return;attSet(today(),sid,n,{in:Date.now(),manual:true});log('수동 출석: '+n);re()});
- on('lgGo',()=>{const n=$('lgName').value.trim(),l=$('lgLast').value.trim();if(!n||!/^\d{4}$/.test(l)){alertMsg('이름과 휴대폰 뒷번호 4자리를 넣어 주세요.');return}S.joinReqs=S.joinReqs||[];const r={id:uid(),name:n,last4:l,status:'대기',date:today()};S.joinReqs.push(r);a.myReq=r.id;log('앱 입장 요청: '+n);re()});
+ on('lgGo',()=>{const n=$('lgName').value.trim(),l=$('lgLast').value.trim();if(!n||!/^\d{4}$/.test(l)){alertMsg('이름과 휴대폰 뒷번호 4자리를 넣어 주세요.');return}S.joinReqs=S.joinReqs||[];const old=S.joinReqs.filter(x=>x.name===n&&x.last4===l&&x.status!=='거절').pop();
+ if(old&&old.status==='승인'){loginAs(n);a.myReq=null;a.loggedAs=null;a.tab='home';S.view='app';log('앱 로그인(승인됨): '+n);re();alertMsg(n+'님, 이미 승인되어 있어 바로 들어왔어요.');return}
+ if(old){a.myReq=old.id;re();return}
+ const r={id:uid(),name:n,last4:l,status:'대기',date:today()};S.joinReqs.push(r);a.myReq=r.id;log('앱 입장 요청: '+n);re()});
  on('lgInv',()=>{const c=$('lgCode').value.trim().toUpperCase(),v=(S.invites||[]).find(x=>x.code===c);if(!v){alertMsg('초대 코드를 다시 확인해 주세요.');return}if(v.used){alertMsg('이미 사용된 초대 링크입니다. 관리자에게 새 링크를 받아 주세요.');return}v.used=true;const nm=mName(v.mid);loginAs(nm,v.mid);a.loggedAs=null;a.tab='home';S.view='app';log('초대 링크 입장: '+nm);re()});
  on('lgReset',()=>{a.myReq=null;a.loggedAs=null;re()});
  on('lgEnter',()=>{const r=S.joinReqs.find(x=>x.id===a.myReq);loginAs(r.name);a.myReq=null;a.loggedAs=null;a.tab='home';S.view='app';log('앱 로그인: '+r.name);re()});
