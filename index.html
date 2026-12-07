@@ -188,7 +188,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin:0
   <nav class="side" id="side" aria-label="메뉴"><div class="logo">늘푸른교회<small>통합 운영관리 · 시제품</small></div><div id="nav"></div></nav>
   <div>
     <header class="top">
-      <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost sm menu-btn" id="menuBtn" aria-label="메뉴 열기">☰</button><h1 id="title">홈</h1></div>
+      <div style="display:flex;gap:10px;align-items:center"><button class="btn ghost sm menu-btn" id="menuBtn" aria-label="메뉴 열기">☰</button><h1 id="title">홈</h1><span id="pcInst"></span></div>
       <div class="who"><label for="role">로그인:</label><select id="role"></select></div>
     </header>
     <main id="main"></main>
@@ -1280,8 +1280,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(inAppName()){alertMsg('📲 '+inAppName()+' 안에서는 아이콘을 만들 수 없어요.\n\n오른쪽 위(또는 아래) ⋮ · ⋯ 메뉴 → [다른 브라우저로 열기]를 누른 뒤, 거기서 다시 [📲 아이콘 만들기]를 눌러 주세요.');return}
  if(window._dp){const d=window._dp;window._dp=null;d.prompt();try{await d.userChoice}catch(_){}return}
  const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/.test(ua),sam=/SamsungBrowser/.test(ua);
- const t=ios?'아이폰: 아래 가운데 공유 버튼(□↑) → [홈 화면에 추가] → [추가]를 누르세요.\n(사파리에서만 됩니다)':sam?'삼성 인터넷: 오른쪽 아래 ≡ → [현재 페이지 추가] → [홈 화면]을 누르세요.':/Android/.test(ua)?'크롬: 오른쪽 위 ⋮ → [홈 화면에 추가] 또는 [앱 설치]를 누르세요.':'PC: 주소창 오른쪽의 설치 아이콘(⊕) 또는 ⋯ → [앱] → [이 사이트를 앱으로 설치]를 누르세요.';
- alertMsg('📲 홈 화면에 아이콘 만들기\n\n'+t)});
+ const t=ios?'아이폰: 아래 가운데 공유 버튼(□↑) → [홈 화면에 추가] → [추가]를 누르세요.\n(사파리에서만 됩니다)':sam?'삼성 인터넷: 오른쪽 아래 ≡ → [현재 페이지 추가] → [홈 화면]을 누르세요.':/Android/.test(ua)?'크롬: 오른쪽 위 ⋮ → [홈 화면에 추가] 또는 [앱 설치]를 누르세요.':'엣지: 오른쪽 위 ⋯ → [앱] → [이 사이트를 앱으로 설치] → [설치]\n크롬: 주소창 오른쪽 끝 설치 아이콘(⊕) → [설치]\n\n설치 창에서 [바탕 화면 바로 가기 만들기]에 체크하면 바탕화면에 아이콘이 생겨요.';
+ alertMsg((/Android|iPhone|iPad/.test(ua)?'📲 홈 화면에 아이콘 만들기':'🖥 바탕화면에 아이콘 만들기')+'\n\n'+t)});
 function appShell(inner){const a=A(),tabs=[['home','홈','⌂'],['bible','성경','📖'],['qt','큐티·공부','✎'],['share','나눔','❤'],['group','모임','◉']].concat(!['member','guest'].includes(me().role)?[['admin','관리','⚙']]:canLive()?[['admin','방송','🔴']]:[]);
  return `<div class="phone"><div class="ph-head"><b>늘푸른교회</b><span>${INST()}<button class="myroom" id="myRoomBtn" aria-expanded="${!!a.myOpen}">🏠 나의 방 ▾</button> <span class="bell" aria-hidden="true">🔔</span></span></div>${a.myOpen?myRoomSheet():''}<div class="ph-body" id="phBody">${inner}${a.tab==='home'&&!A().serm&&!A().sub?`<p class="logoutP"><span class="tiny">${esc(me().name)} 님으로 로그인됨</span><br><button class="lnk" id="logoutBtn">로그아웃 (다른 사람으로 들어가기)</button></p>`:''}</div>
  <nav class="ph-tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${a.tab===t[0]?'on':''}"><span aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join('')}</nav></div>`}
@@ -1496,7 +1496,7 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
  <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
 
 function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모'],['fin2',2002,'여영호','집사']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
-function render(){if(innerWidth<=600)S.view='app';if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
+function render(){if(innerWidth<=600)S.view='app';try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
