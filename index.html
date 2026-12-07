@@ -291,7 +291,7 @@ if(!S){S=seed();S.offerings.filter(o=>o.status==='확정').forEach(o=>post(o));S
 window._st=()=>S;window._rd=()=>render();
 function save(){try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}if(window.SYNC)SYNC.push()}
 /* ===== 테스트 서버 동기화 (Supabase) ===== */
-const LOCAL_KEYS=['user','view','rYear','rMode','mTab','grpOpen','famOpen','oTab','eTab','fTab','q','oDate','oMonth','oYear','eMonth'];
+const LOCAL_KEYS=['user','view','rYear','rMode','bYear','mTab','grpOpen','famOpen','oTab','eTab','fTab','q','oDate','oMonth','oYear','eMonth'];
 const SHARED_APP=['posts','votes'];
 window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window.supabase){setTimeout(()=>syncBadge('off'),0);return null}
  const sb=window.supabase.createClient(cfg.url,cfg.key),ROW='main',ME=Math.random().toString(36).slice(2);let t=null,last='',pending=null,ready=false,busyUp=false,ver=null;
@@ -447,11 +447,85 @@ V.finance=()=>{const r=me().role,tab=S.fTab||'exp';
   return `<tr><td>${e.date}</td><td>${e.cat}</td><td>${esc(e.payee)}</td><td class="n">${won(e.amount)}</td><td>${esc(nm)}</td><td><span class="pill ${e.status==='지급'?'ok':e.status==='반려'?'bad':'w'}">${e.status==='승인'?'승인 · 장부 미반영':e.status}</span></td><td style="white-space:nowrap">${act}</td></tr>`}).join('')}</table>
  <p class="demo">승인만으로는 장부에 들어가지 않고, 지급 처리해야 기록됩니다. 신청자 본인은 승인할 수 없습니다.</p></div>`};
 
-V.budget=()=>{const inc=sumK('income'),exp=sumK('expense');const open=S.opening.cash+S.opening.bank;
- return `<div class="grid"><div class="card stat"><div class="l">연 수입</div><div class="v">${won(inc)}</div></div><div class="card stat"><div class="l">연 지출</div><div class="v">${won(exp)}</div></div><div class="card stat"><div class="l">당기 수지</div><div class="v">${won(inc-exp)}</div><div class="s">기초 ${won(open)} → 기말 ${won(open+inc-exp)}</div></div></div>
- <div class="card sec scroll"><h3>예산 대비 실적 (${today().slice(0,4)}년)</h3><table><tr><th>계정과목</th><th class="n">예산</th><th class="n">집행</th><th class="n">잔액</th><th style="width:30%">집행률</th></tr>
- ${CATS.map(c=>{const b=S.budgets[c]||0,s=spent(c),p=b?Math.round(s/b*1000)/10:null;return `<tr><td>${c}</td><td class="n">${won(b)}</td><td class="n">${won(s)}</td><td class="n">${won(b-s)}</td><td>${p===null?'해당 없음':`<div class="bar"><i class="${p>100?'over':''}" style="width:${Math.min(p,100)}%"></i></div><small>${p}%</small>`}</td></tr>`}).join('')}</table></div>
- <p class="demo">공동의회용 PDF·엑셀 내보내기와 월 마감은 다음 단계에서 붙입니다.</p>`};
+V.budget=()=>{const thisY=Number(today().slice(0,4)),y=String(S.bYear||thisY),F=finY(y),edit=['pastor','finance'].includes(me().role),B=budgetOf(y);
+ return `<div class="card" style="margin-bottom:14px"><div class="form" style="align-items:flex-end"><label>연도<select id="bYear">${[thisY+1,thisY,thisY-1,thisY-2].map(v=>`<option value="${v}" ${String(v)===y?'selected':''}>${v}년${v===thisY+1?' (예산안)':''}</option>`).join('')}</select></label>
+ <button class="btn" id="fsPrev">📊 ${y}년 결산 보고 미리보기</button><button class="btn ghost" id="fsPpt">⬇ PPT 내려받기</button></div>
+ <p class="demo" style="margin:8px 0 0">연도를 고르면 그해 확정 헌금과 지급된 지출로 결산 보고 PPT를 자동으로 만들어요. 다음 해 예산을 넣어 두면 PPT에 '예산안' 장도 함께 들어가요.</p></div>
+ <div class="grid"><div class="card stat"><div class="l">${y}년 수입</div><div class="v">${won(F.inc)}</div></div><div class="card stat"><div class="l">${y}년 지출</div><div class="v">${won(F.exp)}</div></div><div class="card stat"><div class="l">당기 수지</div><div class="v">${won(F.inc-F.exp)}</div><div class="s">기초 ${won(F.open)} → 기말 ${won(F.close)}</div></div></div>
+ <div class="card sec scroll"><h3>예산 대비 실적 (${y}년)${edit?' <span class="tiny">· 예산 칸을 눌러 바로 고칠 수 있어요</span>':''}</h3><table><tr><th>계정과목</th><th class="n">예산</th><th class="n">집행</th><th class="n">잔액</th><th style="width:30%">집행률</th></tr>
+ ${F.cats.map(x=>{const p=x.b?Math.round(x.s/x.b*1000)/10:null;return `<tr><td>${x.c}</td><td class="n">${edit?`<input data-bud="${x.c}" inputmode="numeric" value="${x.b?x.b.toLocaleString('ko-KR'):''}" style="width:120px;text-align:right">`:won(x.b)}</td><td class="n">${won(x.s)}</td><td class="n">${won(x.b-x.s)}</td><td>${p===null?'해당 없음':`<div class="bar"><i class="${p>100?'over':''}" style="width:${Math.min(p,100)}%"></i></div><small>${p}%</small>`}</td></tr>`}).join('')}
+ <tr><td><b>합계</b></td><td class="n"><b>${won(F.bTot)}</b></td><td class="n"><b>${won(F.exp)}</b></td><td class="n"><b>${won(F.bTot-F.exp)}</b></td><td>${F.bTot?Math.round(F.exp/F.bTot*1000)/10+'%':''}</td></tr></table></div>`};
+function budgetOf(y){y=String(y);S.budgetsY=S.budgetsY||{};if(!S.budgetsY[y]&&y===today().slice(0,4))S.budgetsY[y]=Object.assign({},S.budgets||{});return S.budgetsY[y]||{}}
+function finY(y){y=String(y);const sum=a=>a.reduce((t,x)=>t+x,0),mo=[...Array(12)].map((_,i)=>String(i+1).padStart(2,'0'));
+ const off=S.offerings.filter(o=>o.status==='확정'&&o.date.startsWith(y)),ex=S.expenses.filter(e=>e.status==='지급'&&e.date.startsWith(y)),B=budgetOf(y);
+ const inc=sum(off.map(o=>o.amount)),exp=sum(ex.map(e=>e.amount));
+ const byType=TYPES.map(t=>[t,sum(off.filter(o=>o.type===t).map(o=>o.amount))]).filter(x=>x[1]);
+ const mIn=mo.map(m=>sum(off.filter(o=>o.date.slice(5,7)===m).map(o=>o.amount))),mEx=mo.map(m=>sum(ex.filter(e=>e.date.slice(5,7)===m).map(e=>e.amount)));
+ const cats=CATS.map(c=>({c,b:Number(B[c]||0),s:sum(ex.filter(e=>e.cat===c).map(e=>e.amount))}));
+ const net=(t)=>sum(t.entries.map(x=>x[1]));const tx=S.txns||[];
+ const acc=Object.keys(ACCTS).map(a=>{const bal=d=>(S.opening[a]||0)+sum(tx.filter(t=>t.date<d).map(t=>sum(t.entries.filter(x=>x[0]===a).map(x=>x[1]))));return {a,name:ACCTS[a],open:bal(y+'-01-01'),close:bal((Number(y)+1)+'-01-01')}});
+ const open=sum(acc.map(x=>x.open)),close=sum(acc.map(x=>x.close));
+ const ny=String(Number(y)+1),NB=(S.budgetsY||{})[ny];
+ return {y,inc,exp,byType,mIn,mEx,cats,bTot:sum(cats.map(x=>x.b)),acc,open,close,next:NB&&Object.values(NB).some(v=>v>0)?{y:ny,cats:CATS.map(c=>({c,b:Number(NB[c]||0),prev:Number(B[c]||0)}))}:null}}
+const fw=n=>Number(n||0).toLocaleString('ko-KR');
+function fsPreview(y){const F=finY(y),mx=Math.max(1,...F.mIn,...F.mEx),tmx=Math.max(1,...F.byType.map(x=>x[1]));
+ const sl=(t,sub,body)=>`<div class="fsl"><div class="fsl-h"><div><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div><span>늘푸른교회 · ${y}년 결산</span></div>${body}</div>`;
+ const pct=x=>x.b?Math.round(x.s/x.b*1000)/10:0;
+ const html=`<style>.fsl{aspect-ratio:16/9;background:#fff;border:1px solid #d9e1dc;border-top:8px solid #244D3D;border-radius:6px;padding:3.2% 4%;margin:0 auto 18px;max-width:900px;position:relative;font-size:13px;overflow:hidden}.fsl-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}.fsl-h b{font-size:24px;color:#1E2B25;display:block}.fsl-h small{color:#6B756F;font-size:13px}.fsl-h span{color:#6B756F;font-size:11px}.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kp div{background:#F4F1E8;border-radius:10px;padding:16px}.kp i{display:block;font-style:normal;color:#6B756F;font-size:12px}.kp b{font-size:20px;color:#244D3D}.fbar{display:flex;align-items:center;gap:8px;margin:5px 0}.fbar span{width:70px;font-size:12px}.fbar i{height:14px;background:#244D3D;border-radius:3px;display:block}.fbar em{font-style:normal;font-size:12px;color:#333}.mch{display:flex;align-items:flex-end;gap:6px;height:60%}.mch div{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%;position:relative}.mch i{flex:1;display:block;border-radius:2px 2px 0 0}.mch small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:#6B756F}.fsl table{font-size:11px}.cover{background:#244D3D;color:#F4F1E8;border-top:0;display:flex;flex-direction:column;justify-content:center;padding:6%}.cover h1{font-size:40px;margin:0}.cover p{opacity:.8}</style>
+ <div style="text-align:center;margin-bottom:12px"><button class="btn" id="fsPpt2">⬇ PPT 내려받기</button></div>
+ <div class="fsl cover"><p style="letter-spacing:3px">늘푸른교회 · 공동의회</p><h1>${y}년 재정 결산 보고</h1><p>${today().replace(/-/g,'.')} · 재정부</p></div>
+ ${sl('한눈에 보는 '+y+'년 재정','수입·지출과 잔액',`<div class="kp"><div><i>총수입</i><b>${won(F.inc)}</b></div><div><i>총지출</i><b>${won(F.exp)}</b></div><div><i>당기 수지</i><b>${won(F.inc-F.exp)}</b></div><div><i>기말 잔액</i><b>${won(F.close)}</b><i>기초 ${won(F.open)}</i></div></div><p style="margin-top:18px;color:#444">예산 ${won(F.bTot)} 중 ${won(F.exp)} 집행 (집행률 ${F.bTot?Math.round(F.exp/F.bTot*1000)/10:0}%)</p>`)}
+ ${sl('수입 내역','헌금 종류별',F.byType.map(([t,a])=>`<div class="fbar"><span>${t}</span><i style="width:${a/tmx*60}%"></i><em>${won(a)} · ${F.inc?Math.round(a/F.inc*1000)/10:0}%</em></div>`).join('')||'<p>확정된 헌금이 없습니다.</p>')}
+ ${sl('월별 수입·지출','■ 수입  ■ 지출',`<div class="mch" style="margin-top:20px">${F.mIn.map((v,i)=>`<div><i style="height:${v/mx*100}%;background:#244D3D"></i><i style="height:${F.mEx[i]/mx*100}%;background:#C9A45C"></i><small>${i+1}월</small></div>`).join('')}</div>`)}
+ ${sl('지출 내역','계정과목별 예산 대비 집행',`<table><tr><th>계정</th><th class="n">예산</th><th class="n">집행</th><th class="n">잔액</th><th class="n">집행률</th></tr>${F.cats.map(x=>`<tr><td>${x.c}</td><td class="n">${fw(x.b)}</td><td class="n">${fw(x.s)}</td><td class="n">${fw(x.b-x.s)}</td><td class="n">${x.b?pct(x)+'%':'-'}</td></tr>`).join('')}<tr><td><b>합계</b></td><td class="n"><b>${fw(F.bTot)}</b></td><td class="n"><b>${fw(F.exp)}</b></td><td class="n"><b>${fw(F.bTot-F.exp)}</b></td><td class="n"><b>${F.bTot?Math.round(F.exp/F.bTot*1000)/10+'%':'-'}</b></td></tr></table>`)}
+ ${sl('잔액 현황','계좌별 기초·기말',`<table><tr><th>계좌</th><th class="n">기초</th><th class="n">기말</th><th class="n">증감</th></tr>${F.acc.map(a=>`<tr><td>${a.name}</td><td class="n">${fw(a.open)}</td><td class="n">${fw(a.close)}</td><td class="n">${fw(a.close-a.open)}</td></tr>`).join('')}<tr><td><b>합계</b></td><td class="n"><b>${fw(F.open)}</b></td><td class="n"><b>${fw(F.close)}</b></td><td class="n"><b>${fw(F.close-F.open)}</b></td></tr></table>`)}
+ ${F.next?sl(F.next.y+'년 예산안',y+'년 예산과 비교',`<table><tr><th>계정</th><th class="n">${y}년 예산</th><th class="n">${F.next.y}년 예산안</th><th class="n">증감</th></tr>${F.next.cats.map(x=>`<tr><td>${x.c}</td><td class="n">${fw(x.prev)}</td><td class="n">${fw(x.b)}</td><td class="n">${fw(x.b-x.prev)}</td></tr>`).join('')}</table>`):''}
+ <div class="fsl cover"><h1 style="font-size:32px">한 해 동안 함께해 주셔서 감사합니다</h1><p>재정부장 ________ &nbsp; 감사 ________ &nbsp; 담임목사 ________</p></div>`;
+ showReport(html)}
+async function fsPpt(y){try{if(!window.PptxGenJS)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';sc.onload=ok;sc.onerror=()=>no(new Error('PPT 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));document.head.appendChild(sc)});
+ const F=finY(y),p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.title=`늘푸른교회 ${y}년 재정 결산 보고`;
+ const G='244D3D',CR='F4F1E8',GD='C9A45C',D='1E2B25',GR='6B756F',FN='맑은 고딕';let n=0;
+ const W=13.33;
+ const head=(t,sub)=>{const s=p.addSlide();n++;s.background={color:'FFFFFF'};s.addShape(p.ShapeType.rect,{x:0,y:0,w:W,h:0.14,fill:{color:G},line:{color:G}});
+  s.addText(t,{x:0.6,y:0.38,w:9,h:0.7,fontSize:28,bold:true,color:D,fontFace:FN,margin:0});if(sub)s.addText(sub,{x:0.6,y:1.02,w:9,h:0.4,fontSize:13,color:GR,fontFace:FN,margin:0});
+  s.addText(`늘푸른교회 · ${y}년 결산`,{x:8.6,y:0.42,w:4.1,h:0.4,fontSize:11,color:GR,align:'right',fontFace:FN,margin:0});
+  s.addText(String(n),{x:12.3,y:6.95,w:0.5,h:0.3,fontSize:10,color:GR,align:'right',fontFace:FN,margin:0});return s};
+ const tbl=(s,rows,opt)=>{const hdr=rows[0].map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:G},align:'center'}}));
+  const body=rows.slice(1).map((r,ri)=>r.map((c,ci)=>({text:String(c),options:{align:ci?'right':'left',fill:{color:ri%2?'FFFFFF':'F7F5EF'},bold:r[0]==='합계'}})));
+  s.addTable([hdr,...body],Object.assign({x:0.6,y:1.6,w:W-1.2,fontFace:FN,fontSize:12,color:D,border:{type:'solid',pt:0.5,color:'D9E1DC'},rowH:0.36},opt||{}))};
+ // 1 표지
+ {const s=p.addSlide();n++;s.background={color:G};s.addShape(p.ShapeType.rect,{x:0.6,y:2.3,w:0.12,h:2.2,fill:{color:GD},line:{color:GD}});
+  s.addText('늘푸른교회 · 공동의회',{x:1.0,y:2.2,w:10,h:0.5,fontSize:16,color:'CFE3D8',fontFace:FN,charSpacing:4,margin:0});
+  s.addText(`${y}년 재정 결산 보고`,{x:1.0,y:2.75,w:11,h:1.1,fontSize:48,bold:true,color:CR,fontFace:FN,margin:0});
+  s.addText(`${today().replace(/-/g,'.')}  ·  재정부`,{x:1.0,y:3.95,w:10,h:0.5,fontSize:16,color:'CFE3D8',fontFace:FN,margin:0})}
+ // 2 한눈에
+ {const s=head(`한눈에 보는 ${y}년 재정`,'수입·지출과 잔액');const K=[['총수입',F.inc],['총지출',F.exp],['당기 수지',F.inc-F.exp],['기말 잔액',F.close]];
+  K.forEach(([l,v],i)=>{const x=0.6+i*3.08;s.addShape(p.ShapeType.roundRect,{x,y:1.8,w:2.85,h:1.9,fill:{color:CR},line:{color:CR},rectRadius:0.12});s.addText(l,{x:x+0.25,y:2.0,w:2.4,h:0.4,fontSize:14,color:GR,fontFace:FN,margin:0});s.addText(fw(v)+'원',{x:x+0.25,y:2.55,w:2.45,h:0.7,fontSize:22,bold:true,color:G,fontFace:FN,margin:0,fit:'shrink'})});
+  s.addText(`기초 잔액 ${fw(F.open)}원 → 기말 잔액 ${fw(F.close)}원`,{x:0.6,y:4.1,w:12,h:0.5,fontSize:16,color:D,fontFace:FN,margin:0});
+  s.addText(`예산 ${fw(F.bTot)}원 중 ${fw(F.exp)}원 집행 · 집행률 ${F.bTot?Math.round(F.exp/F.bTot*1000)/10:0}%`,{x:0.6,y:4.6,w:12,h:0.5,fontSize:16,color:D,fontFace:FN,margin:0})}
+ // 3 수입
+ {const s=head('수입 내역','헌금 종류별');if(F.byType.length){s.addChart(p.ChartType.bar,[{name:'수입',labels:F.byType.map(x=>x[0]),values:F.byType.map(x=>x[1])}],{x:0.6,y:1.6,w:7.2,h:5.1,barDir:'bar',chartColors:[G],catAxisLabelFontFace:FN,valAxisLabelFontFace:FN,catAxisLabelFontSize:12,valAxisLabelFontSize:10,dataLabelFontSize:10,showValue:true,dataLabelFormatCode:'#,##0',valAxisLabelFormatCode:'#,##0',valGridLine:{color:'E8ECE9',size:0.5}});
+  tbl(s,[['종류','금액(원)','비율'],...F.byType.map(([t,a])=>[t,fw(a),(F.inc?Math.round(a/F.inc*1000)/10:0)+'%']),['합계',fw(F.inc),'100%']],{x:8.1,w:4.6,fontSize:12})}else s.addText('확정된 헌금이 없습니다.',{x:0.6,y:2,w:10,h:0.5,fontSize:16,fontFace:FN})}
+ // 4 월별
+ {const s=head('월별 수입·지출','1월 ~ 12월');const L=[...Array(12)].map((_,i)=>(i+1)+'월');s.addChart(p.ChartType.bar,[{name:'수입',labels:L,values:F.mIn},{name:'지출',labels:L,values:F.mEx}],{x:0.6,y:1.55,w:12.1,h:5.2,barGrouping:'clustered',chartColors:[G,GD],showLegend:true,legendPos:'t',legendFontFace:FN,legendFontSize:12,catAxisLabelFontFace:FN,valAxisLabelFontFace:FN,valAxisLabelFormatCode:'#,##0',valGridLine:{color:'E8ECE9',size:0.5}})}
+ // 5 지출
+ {const s=head('지출 내역','계정과목별 예산 대비 집행');const pc=x=>x.b?(Math.round(x.s/x.b*1000)/10)+'%':'-';tbl(s,[['계정과목','예산(원)','집행(원)','잔액(원)','집행률'],...F.cats.map(x=>[x.c,fw(x.b),fw(x.s),fw(x.b-x.s),pc(x)]),['합계',fw(F.bTot),fw(F.exp),fw(F.bTot-F.exp),F.bTot?(Math.round(F.exp/F.bTot*1000)/10)+'%':'-']],{fontSize:12,rowH:0.38})}
+ // 6 예산 대비
+ {const s=head('예산 대비 결산','집행률 한눈에');const C=F.cats.filter(x=>x.b>0);if(C.length)s.addChart(p.ChartType.bar,[{name:'예산',labels:C.map(x=>x.c),values:C.map(x=>x.b)},{name:'집행',labels:C.map(x=>x.c),values:C.map(x=>x.s)}],{x:0.6,y:1.55,w:8,h:5.2,barDir:'bar',barGrouping:'clustered',chartColors:['CFE3D8',G],showLegend:true,legendPos:'t',legendFontFace:FN,catAxisLabelFontFace:FN,valAxisLabelFontFace:FN,valAxisLabelFormatCode:'#,##0',valGridLine:{color:'E8ECE9',size:0.5}});
+  const over=F.cats.filter(x=>x.b&&x.s>x.b),low=F.cats.filter(x=>x.b&&x.s/x.b<0.5);
+  s.addText([{text:'예산 초과',options:{bold:true,color:'B3261E',breakLine:true}},{text:(over.map(x=>`${x.c} (${Math.round(x.s/x.b*100)}%)`).join(', ')||'없음'),options:{breakLine:true}},{text:' ',options:{breakLine:true}},{text:'집행 50% 미만',options:{bold:true,color:G,breakLine:true}},{text:(low.map(x=>`${x.c} (${Math.round(x.s/x.b*100)}%)`).join(', ')||'없음')}],{x:8.9,y:1.9,w:3.9,h:4,fontSize:14,color:D,fontFace:FN,valign:'top',margin:0.1})}
+ // 7 잔액
+ {const s=head('잔액 현황','계좌별 기초·기말');tbl(s,[['계좌','기초(원)','기말(원)','증감(원)'],...F.acc.map(a=>[a.name,fw(a.open),fw(a.close),fw(a.close-a.open)]),['합계',fw(F.open),fw(F.close),fw(F.close-F.open)]],{fontSize:14,rowH:0.5})}
+ // 8 예산안
+ if(F.next){const s=head(`${F.next.y}년 예산안`,`${y}년 예산과 비교`);const t1=F.next.cats.reduce((t,x)=>t+x.b,0),t0=F.next.cats.reduce((t,x)=>t+x.prev,0);tbl(s,[['계정과목',`${y}년 예산(원)`,`${F.next.y}년 예산안(원)`,'증감(원)'],...F.next.cats.map(x=>[x.c,fw(x.prev),fw(x.b),fw(x.b-x.prev)]),['합계',fw(t0),fw(t1),fw(t1-t0)]],{fontSize:12,rowH:0.38})}
+ // 9 마무리
+ {const s=p.addSlide();n++;s.background={color:G};s.addText('한 해 동안 함께해 주셔서 감사합니다',{x:0.8,y:2.3,w:11.7,h:1,fontSize:34,bold:true,color:CR,fontFace:FN,align:'center'});
+  s.addText('재정부장  ____________        감사  ____________        담임목사  ____________',{x:0.8,y:4.3,w:11.7,h:0.6,fontSize:16,color:'CFE3D8',fontFace:FN,align:'center'})}
+ await p.writeFile({fileName:`늘푸른교회_${y}년_재정결산보고.pptx`})}catch(e){alertMsg('PPT를 만들지 못했어요: '+e.message)}}
+(function(){document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const y=String(S.bYear||today().slice(0,4));
+ if(t.closest('#fsPrev')){fsPreview(y);return}if(t.closest('#fsPpt')||t.closest('#fsPpt2')){const b=t.closest('button');const o=b.textContent;b.textContent='만드는 중…';b.disabled=true;fsPpt(y).finally(()=>{b.textContent=o;b.disabled=false});return}});
+ document.addEventListener('change',e=>{const el=e.target;if(!el)return;if(el.id==='bYear'){S.bYear=el.value;render();return}
+  if(el.dataset&&el.dataset.bud){const y=String(S.bYear||today().slice(0,4));S.budgetsY=S.budgetsY||{};budgetOf(y);S.budgetsY[y]=S.budgetsY[y]||{};S.budgetsY[y][el.dataset.bud]=Number(String(el.value).replace(/\D/g,''))||0;if(y===today().slice(0,4))S.budgets=Object.assign({},S.budgetsY[y]);log(y+'년 예산 수정: '+el.dataset.bud);save();render()}})})();
 
 V.receipts=()=>{S.rreqs=S.rreqs||[];S.rcpt=S.rcpt||{fam:{},serial:{},church:{name:'늘푸른교회',regno:'',addr:'',rep:'이명선'}};const R=S.rcpt,edit=['pastor','finance'].includes(me().role);
  const thisY=Number(today().slice(0,4)),y=String(S.rYear||thisY),mode=S.rMode||'family';
