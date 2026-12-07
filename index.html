@@ -291,7 +291,7 @@ if(!S){S=seed();S.offerings.filter(o=>o.status==='확정').forEach(o=>post(o));S
 window._st=()=>S;window._rd=()=>render();
 function save(){try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}if(window.SYNC)SYNC.push()}
 /* ===== 테스트 서버 동기화 (Supabase) ===== */
-const LOCAL_KEYS=['user','view','mTab','grpOpen','famOpen','oTab','eTab','fTab','q','oDate','oMonth','oYear','eMonth'];
+const LOCAL_KEYS=['user','view','rYear','rMode','mTab','grpOpen','famOpen','oTab','eTab','fTab','q','oDate','oMonth','oYear','eMonth'];
 const SHARED_APP=['posts','votes'];
 window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window.supabase){setTimeout(()=>syncBadge('off'),0);return null}
  const sb=window.supabase.createClient(cfg.url,cfg.key),ROW='main',ME=Math.random().toString(36).slice(2);let t=null,last='',pending=null,ready=false,busyUp=false,ver=null;
@@ -453,12 +453,60 @@ V.budget=()=>{const inc=sumK('income'),exp=sumK('expense');const open=S.opening.
  ${CATS.map(c=>{const b=S.budgets[c]||0,s=spent(c),p=b?Math.round(s/b*1000)/10:null;return `<tr><td>${c}</td><td class="n">${won(b)}</td><td class="n">${won(s)}</td><td class="n">${won(b-s)}</td><td>${p===null?'해당 없음':`<div class="bar"><i class="${p>100?'over':''}" style="width:${Math.min(p,100)}%"></i></div><small>${p}%</small>`}</td></tr>`}).join('')}</table></div>
  <p class="demo">공동의회용 PDF·엑셀 내보내기와 월 마감은 다음 단계에서 붙입니다.</p>`};
 
-V.receipts=()=>{S.rreqs=S.rreqs||[];const rq=S.rreqs.length?`<div class="card" style="margin-bottom:14px"><h3>성도 앱에서 들어온 영수증 신청</h3><table><tr><th>신청일</th><th>이름</th><th>연도</th><th>상태</th><th></th></tr>${S.rreqs.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td>${r.year}</td><td><span class="pill w">${r.status}</span></td><td>${r.status==='신청'?`<button class="btn sm" data-rrok="${r.id}">검토 시작</button>`:''}</td></tr>`).join('')}</table></div>`:'';return rq+(()=>{const y=today().slice(0,4);const rows=S.members.map(m=>[m,S.offerings.filter(o=>o.donor===m.id&&o.status==='확정'&&o.date.startsWith(y)).reduce((s,o)=>s+o.amount,0)]).filter(x=>x[1]);
- const anon=S.offerings.filter(o=>o.donor==='anon').reduce((s,o)=>s+o.amount,0);
- return `<div class="msg info">발급 자격(고유번호증·전자발급 의무)을 확인하기 전이라 실제 발급은 꺼져 있습니다. 지금은 검토용 집계만 봅니다.</div>
- <div class="card scroll"><h3>${y}년 영수증 후보</h3><table><tr><th>기부자</th><th>성도번호</th><th class="n">확정 헌금</th><th>상태</th><th></th></tr>
- ${rows.map(x=>`<tr><td>${esc(x[0].name)}</td><td>${x[0].no}</td><td class="n">${won(x[1])}</td><td><span class="pill">검토 대기</span></td><td><button class="btn sm" disabled title="발급 자격 확인 후 활성화">발급</button></td></tr>`).join('')}</table>
- <p class="demo">무명 헌금 ${won(anon)}과 작성 상태 헌금은 자동으로 제외됩니다.</p></div>`})()};
+V.receipts=()=>{S.rreqs=S.rreqs||[];S.rcpt=S.rcpt||{fam:{},serial:{},church:{name:'늘푸른교회',regno:'',addr:'',rep:'이명선'}};const R=S.rcpt,edit=['pastor','finance'].includes(me().role);
+ const thisY=Number(today().slice(0,4)),y=String(S.rYear||thisY),mode=S.rMode||'family';
+ const rq=S.rreqs.length?`<div class="card" style="margin-bottom:14px"><h3>성도 앱에서 들어온 영수증 신청</h3><table><tr><th>신청일</th><th>이름</th><th>연도</th><th>상태</th><th></th></tr>${S.rreqs.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.name)}</td><td>${r.year}</td><td><span class="pill w">${r.status}</span></td><td>${r.status==='신청'?`<button class="btn sm" data-rrok="${r.id}">검토 시작</button>`:''}</td></tr>`).join('')}</table></div>`:'';
+ const units=rcUnits(y),tot=units.reduce((t,u)=>t+u.total,0),anon=S.offerings.filter(o=>o.donor==='anon'&&o.status==='확정'&&o.date.startsWith(y)).reduce((s,o)=>s+o.amount,0);
+ const c=R.church;
+ return rq+`<div class="card" style="margin-bottom:14px"><h3>🧾 기부금 영수증</h3>
+ <div class="form"><label>연도<select id="rYear">${[thisY,thisY-1,thisY-2].map(v=>`<option ${String(v)===y?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>묶는 방식<select id="rMode"><option value="family" ${mode==='family'?'selected':''}>가정별로 묶기 (가족 합산)</option><option value="person" ${mode==='person'?'selected':''}>한 사람씩 따로</option></select></label>
+ <div style="align-self:flex-end"><button class="btn" id="rPrintAll" ${units.length?'':'disabled'}>🖨 ${units.length}장 모두 미리보기·인쇄</button></div></div>
+ <p class="demo" style="margin:8px 0 0">${y}년 확정 헌금 합계 ${won(tot)} · 영수증 ${units.length}장 · 무명 헌금 ${won(anon)}과 '작성' 상태 헌금은 자동으로 빠집니다.</p></div>
+ ${edit?`<details class="card" style="margin-bottom:14px" ${c.regno?'':'open'}><summary><b>교회 정보 (영수증에 찍힘)</b> ${c.regno?'':'<span class="pill w">고유번호 미입력 · 검토용으로만 출력</span>'}</summary><div class="form" style="margin-top:8px">
+ <label>단체명<input data-rc="name" value="${esc(c.name)}"></label><label>고유번호(사업자등록번호)<input data-rc="regno" value="${esc(c.regno)}" placeholder="000-00-00000"></label><label style="flex:2">소재지<input data-rc="addr" value="${esc(c.addr)}"></label><label>대표자<input data-rc="rep" value="${esc(c.rep)}"></label></div></details>`:''}
+ <div class="card scroll"><h3>${y}년 영수증 목록 · ${mode==='family'?'가정별':'개인별'}</h3>
+ <table><tr><th>영수증 받는 분</th><th>포함된 가족</th><th class="n">합계</th><th></th></tr>
+ ${units.map(u=>`<tr><td><b>${esc(mName(u.rep))}</b>${u.fid&&edit?`<br><select class="tiny" data-rrep="${u.fid}">${u.mids.map(m=>`<option value="${m}" ${m===u.rep?'selected':''}>${esc(mName(m))} 명의로</option>`).join('')}</select>`:''}</td>
+ <td>${u.mids.length>1?u.mids.map(m=>`${esc(mName(m))} ${won(u.by[m]||0)}`).join('<br>'):'<span class="tiny">본인</span>'}${u.fid&&edit?`<br><button class="lnk" data-rsplit="${u.fid}">${u.split?'↩ 다시 가족 합산':'✂ 이 가정은 각자 따로'}</button>`:''}</td>
+ <td class="n"><b>${won(u.total)}</b></td><td><button class="btn sm" data-rprint="${u.key}">🖨 미리보기</button></td></tr>`).join('')||'<tr><td colspan="4">이 해에 확정된 헌금이 없습니다.</td></tr>'}</table>
+ <p class="demo" style="margin-top:10px">가정은 성도 → 가족 관계에서 묶은 그대로 따라옵니다. 가정마다 누구 명의로 낼지 고를 수 있고, 필요하면 그 가정만 '각자 따로'로 바꿀 수 있어요.<br>⚠ 가족 기부금을 누가 공제받을 수 있는지는 세법상 부양가족 요건에 따라 달라요. 합산 영수증을 쓰기 전에 연말정산 담당자(회사·세무사)에게 확인하도록 안내해 주세요.</p></div>`};
+function rcAmt(mid,y){const L=S.offerings.filter(o=>o.donor===mid&&o.status==='확정'&&o.date.startsWith(y));const mon={};L.forEach(o=>{const m=o.date.slice(5,7);mon[m]=(mon[m]||0)+o.amount});return {total:L.reduce((s,o)=>s+o.amount,0),mon}}
+function rcUnits(y){const R=S.rcpt,mode=S.rMode||'family',done=new Set(),out=[];
+ if(mode==='family')(S.families||[]).forEach(f=>{const mids=f.members.map(x=>x.mid).filter(m=>S.members.some(z=>z.id===m));const by={};mids.forEach(m=>by[m]=rcAmt(m,y).total);const has=mids.filter(m=>by[m]>0);if(!has.length)return;const st=R.fam[f.id]||{};
+  if(st.split){has.forEach(m=>{done.add(m);out.push({key:'p:'+m,fid:f.id,split:true,rep:m,mids:[m],by:{[m]:by[m]},total:by[m]})});mids.forEach(m=>done.add(m));return}
+  const rep=mids.includes(st.rep)?st.rep:has.slice().sort((a,b)=>by[b]-by[a])[0];mids.forEach(m=>done.add(m));out.push({key:'f:'+f.id,fid:f.id,rep,mids:has.includes(rep)?has:[rep].concat(has),by,total:has.reduce((t,m)=>t+by[m],0),fname:f.name})});
+ S.members.filter(m=>!done.has(m.id)&&m.status!=='예시').forEach(m=>{const a=rcAmt(m.id,y).total;if(a>0)out.push({key:'p:'+m.id,rep:m.id,mids:[m.id],by:{[m.id]:a},total:a})});
+ return out.sort((a,b)=>mName(a.rep).localeCompare(mName(b.rep),'ko'))}
+function rcSerial(y,key){const R=S.rcpt;R.serial[y]=R.serial[y]||{};if(!R.serial[y][key]){const n=Object.keys(R.serial[y]).length+1;R.serial[y][key]=y+'-'+String(n).padStart(3,'0')}return R.serial[y][key]}
+function rcSheet(u,y){const c=S.rcpt.church,ok=!!c.regno,fam=u.mids.length>1,rel=m=>{const f=(S.families||[]).find(x=>x.id===u.fid);const r=f&&f.members.find(z=>z.mid===m);return m===u.rep?'본인':(r?r.rel:'가족')};
+ const rows=[];u.mids.forEach(m=>{const a=rcAmt(m,y);Object.keys(a.mon).sort().forEach(mm=>rows.push([m,mm,a.mon[mm]]))});
+ const d=new Date(),issue=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+ return `<div class="rcpage" style="position:relative;page-break-after:always;break-after:page;padding:10px 4px 30px;border-bottom:2px dashed #ccc;margin-bottom:24px">${ok?'':'<div style="position:absolute;right:8px;top:8px;border:2px solid #b3261e;color:#b3261e;font-weight:700;padding:2px 8px;transform:rotate(6deg)">검토용 · 고유번호 미입력</div>'}
+ <div style="font-size:12px;color:#555">일련번호 ${rcSerial(y,u.key)}</div>
+ <h2 style="letter-spacing:6px">기부금 영수증</h2><div class="sub">${y}년 귀속${fam?' · 가족 합산':''}</div>
+ <table><tr><th colspan="4" style="text-align:left">① 기부자</th></tr>
+ <tr><td style="width:18%">성명</td><td style="width:32%"><b>${esc(mName(u.rep))}</b></td><td style="width:18%">주민등록번호</td><td>&nbsp;</td></tr>
+ <tr><td>주소</td><td colspan="3">&nbsp;</td></tr>
+ ${fam?`<tr><td>함께 기부한 가족</td><td colspan="3">${u.mids.filter(m=>m!==u.rep).map(m=>`${esc(mName(m))}(${esc(rel(m))})`).join(', ')}</td></tr>`:''}</table>
+ <table style="margin-top:10px"><tr><th colspan="4" style="text-align:left">② 기부금 단체</th></tr>
+ <tr><td style="width:18%">단체명</td><td style="width:32%">${esc(c.name)}</td><td style="width:18%">고유번호</td><td>${esc(c.regno)||'&nbsp;'}</td></tr>
+ <tr><td>소재지</td><td colspan="3">${esc(c.addr)||'&nbsp;'}</td></tr><tr><td>대표자</td><td colspan="3">${esc(c.rep)}</td></tr></table>
+ <table style="margin-top:10px"><tr><th colspan="${fam?6:5}" style="text-align:left">③ 기부 내용</th></tr>
+ <tr><th>유형</th><th>코드</th><th>구분</th>${fam?'<th>기부자</th>':''}<th>연월</th><th class="n">금액</th></tr>
+ ${rows.map(([m,mm,a])=>`<tr><td>종교단체</td><td>41</td><td>금전</td>${fam?`<td>${esc(mName(m))}</td>`:''}<td>${y}.${mm}</td><td class="n">${won(a)}</td></tr>`).join('')}
+ <tr><td colspan="${fam?5:4}" style="text-align:right"><b>합계</b></td><td class="n"><b>${won(u.total)}</b></td></tr></table>
+ <p style="font-size:12px;margin-top:14px">「소득세법」 등 관련 법령에 따른 기부금을 위와 같이 기부받았음을 증명합니다.</p>
+ <p style="text-align:right;margin-top:14px">${issue}</p><p style="text-align:right"><b>기부금 수령인 ${esc(c.name)}</b> &nbsp; 대표 ${esc(c.rep)} (인)</p></div>`}
+function rcShow(list,y){const html=`<style>@media print{body>*:not(#report){display:none!important}#report{position:static!important;background:#fff!important;padding:0!important}.rbar{display:none!important}.sheet{max-width:none!important;padding:0!important}.rcpage{border:0!important;margin:0!important}}</style><div style="text-align:center;margin-bottom:12px" class="noprint"><button class="btn" onclick="window.print()">🖨 인쇄 / PDF로 저장</button></div>`+list.map(u=>rcSheet(u,y)).join('');showReport(html);save()}
+(function(){document.addEventListener('change',e=>{const el=e.target;if(!el)return;
+ if(el.id==='rYear'){S.rYear=el.value;render()}else if(el.id==='rMode'){S.rMode=el.value;render()}
+ else if(el.dataset&&el.dataset.rc){S.rcpt.church[el.dataset.rc]=el.value.trim();save();render()}
+ else if(el.dataset&&el.dataset.rrep){S.rcpt.fam[el.dataset.rrep]=Object.assign(S.rcpt.fam[el.dataset.rrep]||{},{rep:el.value});save();render()}});
+ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;const y=String(S.rYear||today().slice(0,4));
+ if(b=t.closest('[data-rsplit]')){const f=b.dataset.rsplit;S.rcpt.fam[f]=Object.assign(S.rcpt.fam[f]||{},{split:!(S.rcpt.fam[f]||{}).split});save();render();return}
+ if(b=t.closest('[data-rprint]')){const u=rcUnits(y).find(x=>x.key===b.dataset.rprint);if(u)rcShow([u],y);return}
+ if(t.closest('#rPrintAll')){rcShow(rcUnits(y),y);return}})})();
 
 V.bulletin=()=>{const b=S.bulletin,locked=b.status==='발행';const pub=locked?b.published:b;const isP=me().role==='pastor';
  const week=S.offerings.filter(o=>o.date===lastSunday()&&o.status==='확정').reduce((s,o)=>s+o.amount,0);
