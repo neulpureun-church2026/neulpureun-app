@@ -96,6 +96,9 @@ table.duty tr.past td{opacity:.5}table.duty tr.next td{background:#fbefd6;color:
 .serm-open{all:unset;cursor:pointer;flex:1;display:block}.serm-open:focus-visible{outline:2px solid #244D3D;border-radius:6px}
 .cm-act{display:flex;gap:14px}.lnk.liked{color:#c0392b;font-weight:700}.cm-rep{margin:8px 0 0 10px;padding:8px 0 0 10px;border-left:3px solid #e3ebe6}.cm-rep p{margin:4px 0}
 .seg button{white-space:nowrap}.unr{color:#e0a800;font-weight:800;font-size:11px}#mText{white-space:pre-line}
+.cal-d{border:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 0}.cal-d b{font-weight:500}.cal-d i{display:flex;gap:2px;height:5px}.cal-d.sel{outline:2px solid #244D3D;outline-offset:-2px}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;vertical-align:middle}.dot.ev{background:#244D3D}.dot.bd{background:#e0679a}.dot.at{background:#C9A45C}
+.cal-list{margin-top:8px;padding:8px 10px;background:#f4f6f5;border-radius:10px;display:grid;gap:3px}
 .chip.bd{background:#fde7ef!important;color:#a3264f!important}
 body:not(.isadm) .who{display:none!important}
 .logoutP{text-align:center;margin:18px 0 6px}.leave{text-align:center;margin:14px 0 6px}.lnk.danger{color:#c0392b}.slot{display:flex;justify-content:space-between;width:100%;border:1px solid #e3e8e5;background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:5px;font-size:13px;cursor:pointer}.slot.on{border-color:#244D3D;background:#e9f3ee}.swsum{background:#fff8e1;border-radius:10px;padding:8px;text-align:center;font-size:13px}.linkbox{background:#f1f5f2;border:1px dashed #b9c8bf;border-radius:8px;padding:6px 8px;font-family:monospace;font-size:12px;word-break:break-all;margin:6px 0}.jrow{padding:8px 0;border-bottom:1px solid #eef1ef}.mt{font-size:12px}.mt.ok{color:#1e7b4a}.mt.bad,.mt.no{color:#c07a00}.pcjoin{max-width:560px}.stkgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px;text-align:center}.stk{font-size:11px;border-radius:6px;padding:3px 0;background:#f3f6f4;color:#8a978f}.stk.on{background:#fff4c7}.stk.sun{color:#c0392b}.stk.td{outline:2px solid #244D3D}.chat-box{height:330px;overflow:auto;background:#eef3f0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}.bub{max-width:78%;background:#fff;border-radius:14px 14px 14px 4px;padding:7px 10px;font-size:14px;align-self:flex-start;box-shadow:0 1px 1px rgba(0,0,0,.05)}.bub.me{align-self:flex-end;background:#fdeb8f;border-radius:14px 14px 4px 14px}.bub .bt{text-align:right;margin-top:2px;font-size:10px}.chat-in{display:flex;gap:6px;margin-top:8px;align-items:center}.chat-in .ph-in{margin:0;flex:1}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid #cfd8d3;background:#fff;border-radius:14px;padding:4px 9px;font-size:12px;cursor:pointer}.chip.on{background:#244D3D;color:#fff;border-color:#244D3D}
@@ -1202,9 +1205,21 @@ const fmtHM=m=>`${String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')}:$
 function svcNow(){const d=new Date(),dow=d.getDay(),now=d.getHours()*60+d.getMinutes();return svcs().find(v=>svcToday(v,d)&&now>=hm(v.start)-v.before&&now<=hm(v.start)+v.after)}
 function attOf(date,sid,n){S.att2=S.att2||{};return ((S.att2[date]||{})[sid]||{})[n]}
 function attSet(date,sid,n,rec){S.att2=S.att2||{};S.att2[date]=S.att2[date]||{};S.att2[date][sid]=S.att2[date][sid]||{};S.att2[date][sid][n]=rec}
-function dawnStickers(n){const d=new Date(today()),y=d.getFullYear(),m=d.getMonth(),last=new Date(y,m+1,0).getDate(),first=new Date(y,m,1).getDay();let cells='';for(let i=0;i<first;i++)cells+='<span></span>';let cnt=0;
- for(let k=1;k<=last;k++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(k).padStart(2,'0')}`,dw=new Date(y,m,k).getDay(),on=attOf(ds,'dawn',n);if(on)cnt++;cells+=`<span class="stk ${on?'on':''} ${dw===0?'sun':''} ${ds===today()?'td':''}">${on?'⭐':k}</span>`}
- return `<div class="row-between" style="margin-top:8px"><b class="tiny">🌅 ${m+1}월 새벽기도 스티커판</b><span class="tiny">${cnt}번 출석</span></div><div class="stkgrid">${'일월화수목금토'.split('').map(x=>`<span class="tiny">${x}</span>`).join('')}${cells}</div>`}
+function dawnStickers(n){const a=A(),base=a.calM||today().slice(0,7),y=Number(base.slice(0,4)),m=Number(base.slice(5))-1,last=new Date(y,m+1,0).getDate(),first=new Date(y,m,1).getDay(),pre=base+'-';
+ const evs=S.events.filter(e=>e.kind!=='봉사'&&e.date.startsWith(pre)).concat((typeof myRoomEvents==='function'?myRoomEvents():[]).filter(e=>e.date&&e.date.startsWith(pre)));
+ let cells='';for(let i=0;i<first;i++)cells+='<span></span>';let cnt=0;
+ for(let k=1;k<=last;k++){const ds=pre+String(k).padStart(2,'0'),dw=new Date(y,m,k).getDay(),on=attOf(ds,'dawn',n),oth=svcs().some(v=>v.id!=='dawn'&&attOf(ds,v.id,n));if(on)cnt++;
+  const de=evs.filter(e=>e.date===ds),bd=de.some(e=>e.kind==='생일'),ev=de.some(e=>e.kind!=='생일');
+  cells+=`<button class="stk cal-d ${on?'on':''} ${dw===0?'sun':''} ${ds===today()?'td':''} ${a.calD===ds?'sel':''}" data-cald="${ds}"><b>${on?'⭐':k}</b><i>${ev?'<span class="dot ev"></span>':''}${oth?'<span class="dot at"></span>':''}</i></button>`}
+ const sel=a.calD&&a.calD.startsWith(pre)?a.calD:null,sl=sel?evs.filter(e=>e.date===sel):[],sAtt=sel?svcs().filter(v=>attOf(sel,v.id,n)).map(v=>v.name):[];
+ return `<div class="row-between" style="margin-top:10px"><button class="lnk" id="calPrev" aria-label="이전 달">◀</button><b class="tiny">📅 ${y}년 ${m+1}월 · 🌅 새벽 ${cnt}번</b><button class="lnk" id="calNext" aria-label="다음 달">▶</button></div>
+ <div class="stkgrid">${'일월화수목금토'.split('').map(x=>`<span class="tiny">${x}</span>`).join('')}${cells}</div>
+ <div class="tiny" style="margin-top:6px;color:#6B756F;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center"><span>⭐ 새벽 출석</span><span><span class="dot ev"></span> 일정</span><span><span class="dot at"></span> 예배 출석</span><span>날짜를 누르면 자세히</span></div>
+ ${sel?`<div class="cal-list"><b class="tiny">${Number(sel.slice(5,7))}월 ${Number(sel.slice(8))}일</b>${sAtt.length?`<div class="tiny">✅ 출석: ${sAtt.map(esc).join(', ')}</div>`:''}${sl.map(e=>`<div class="tiny">📌 ${esc(e.title)}${e.who?' · '+esc(e.who):''}</div>`).join('')}${!sl.length&&!sAtt.length?'<div class="tiny">일정이 없어요.</div>':''}</div>`:''}`}
+(function(){const keep=()=>{const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0;render();const p2=document.getElementById('phBody');if(p2)p2.scrollTop=y};
+ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
+ if(b=t.closest('[data-cald]')){const a=A();a.calD=a.calD===b.dataset.cald?null:b.dataset.cald;keep();return}
+ if(t.closest('#calPrev')||t.closest('#calNext')){const a=A(),base=a.calM||today().slice(0,7);const d=new Date(Number(base.slice(0,4)),Number(base.slice(5))-1+(t.closest('#calNext')?1:-1),1);a.calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');a.calD=null;keep();return}})})();
 function attCard(){const a=A(),n=myName(),v=a.attSim?svcs().find(x=>x.id===(a.attSvc||'dawn')):svcNow(),r=v&&attOf(today(),v.id,n);
  const td=svcs().filter(x=>svcToday(x,new Date())),nextTxt=td.length?'오늘: '+td.map(x=>`${x.name} ${fmtHM(hm(x.start)-x.before)}~${fmtHM(hm(x.start)+x.after)}`).join(' · '):'오늘은 출석 체크하는 예배가 없어요.';
  return `<div class="ph-card att"><div class="row-between"><b>📍 ${v?esc(v.name)+' 출석':'예배 출석'}</b>${r?'<span class="pill ok">출석 ✓</span>':''}</div>
@@ -1293,7 +1308,7 @@ V.app=()=>{const a=A();const t=a.tab;const isMember=['member','guest'].includes(
  const body=t==='bible'?appBible():t==='qt'?appQt():t==='share'?appShare():t==='group'?appGroup():t==='admin'&&canLive()?appAdmin():appHome();
  return pre+appShell(body)};
 function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();const a=A(),B=bible(),d=Math.floor(Date.now()/864e5)%DAILY.length,[b,c,v]=(S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[d];const nm=me().name.replace(/ (성도|목사|안수집사|집사)$/,'');
- const ev=evList().filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
+ const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
  const myDuty=Object.entries(S.duty.plan).filter(([dt,row])=>dt>=today()&&NAME_ROLES.some(r=>nmList(row[r]).includes(nm))).sort()[0];const wkD=Object.keys(S.duty.plan).filter(x=>x>=today()).sort()[0];
  return `${liveBanner()}${attCard()}${a.install?'':`<div class="ph-card install"><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div class="tiny">안드로이드: 메뉴(⋮) → 홈 화면에 추가 · 아이폰: 사파리 공유 버튼 → 홈 화면에 추가</div><button class="lnk" id="instOk">알겠어요</button></div>`}
  <h2 class="hello">${greet()},<br>${esc(nm)}님</h2>
@@ -1359,7 +1374,7 @@ function appGroup(){const a=A(),canPost=['pastor','staff'].includes(me().role);
   ${albumCard(g.id)}
   ${leaveBox(g)}
   ${g.posts.map(p=>`<div class="ph-card"><b>${p[2]?'<span class="pill w">📌 공지</span> ':''}${esc(p[0])}</b><p>${esc(p[1])}</p><span class="tiny">읽음 ${9+p[1].length%7}</span></div>`).join('')||'<p class="tiny">아직 글이 없습니다.</p>'}`}
- const ev=evList().filter(e=>e.kind!=='봉사'&&e.date>=today()).sort((x,y)=>x.date<y.date?-1:1).slice(0,6);
+ const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).sort((x,y)=>x.date<y.date?-1:1).slice(0,6);
  return `<h2 class="ttl">모임</h2>
  ${(()=>{const mid=myMid(),all=seeAllG();return GCATS.map(([c,lab])=>{const gs=grps().filter(g=>g.cat===c&&canSeeG(g));return gs.length?`${c!=='전체'?`<div class="sec-h"><b>${lab}</b></div>`:''}${gs.map(g=>`<button class="ph-card grp" data-grp="${g.id}"><b>${esc(g.name)} ${g.members.includes(mid)||g.leader===mid?'<span class="pill ok">내 모임</span>':''}${g.leader===mid?' <span class="pill w">'+gLead(g.cat)+'</span>':''}</b><span class="tiny">${gCount(g)}명${g.leader?' · '+gLead(g.cat)+' '+esc(mName(g.leader)):''} · 📌 ${esc(g.pin)}</span></button>`).join('')}`:''}).join('')})()}
  ${(()=>{const iv=grps().filter(g=>(g.invites||[]).includes(myMid()));return iv.map(g=>`<div class="ph-card pin"><b>📩 ${esc(g.name)} 초대</b><div class="tiny">${g.leader?esc(mName(g.leader))+' '+gLead(g.cat)+'님이 ':''}초대했습니다.</div><button class="btn sm" data-inv="${g.id}|y">수락</button> <button class="btn sm ghost" data-inv="${g.id}|n">거절</button></div>`).join('')})()}
