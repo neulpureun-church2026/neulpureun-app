@@ -732,18 +732,26 @@ function chState(c){return c.ended?'끝남':c.period==='range'&&today()>c.end?'�
 function chCnt(c,name,k){const w=chWin(c);const real=S.cfeed.filter(f=>f.who===name&&f.kind===k&&f.date>=w.from&&f.date<=w.to&&(f.cid?f.cid===c.id:c.id==='ch0')).length;
  if(c.id==='ch0'){if(k==='성경'&&name===mName(myMid()))return Object.keys(A().read||{}).length+real;if(String(name).startsWith('예시')){const it=c.items.find(i=>i.k===k);return Math.max(0,(it?it.goal:10)-6+hsh(name+k)%12)+real}}return real}
 function chPeople(c){const r=[];c.gids.forEach(id=>{const g=grps().find(x=>x.id===id);if(g)cellPeople(g).forEach(n=>{if(n&&!r.some(x=>x[0]===n))r.push([n,g])})});return r}
+const CH_SC={group:'🏠 모임마다 따로',cat:'👥 같은 종류 모임끼리',all:'🌐 전체 함께'};
+function chSc(c){return c.scope||'group'}
+function chKey(c,g){const sc=chSc(c);return sc==='group'?g.id:sc==='cat'?'cat:'+g.cat:'all'}
+function chKeyName(c,k){return k==='all'?'전체':k.startsWith('cat:')?k.slice(4)+' 전체':chGName(k)}
+function chKeys(c){const r=[];c.gids.forEach(id=>{const g=grps().find(x=>x.id===id);if(g){const k=chKey(c,g);if(!r.includes(k))r.push(k)}});return r}
+function chPeopleK(c,k){return chPeople(c).filter(([n,g])=>chKey(c,g)===k)}
+function chTopsK(c,k){return c.items.map(i=>{const ps=chPeopleK(c,k).map(([n,g])=>[n,g,chCnt(c,n,i.k)]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]);const mx=ps.length?ps[0][2]:0;return [i.k,i.label,ps.filter(x=>x[2]===mx),mx]})}
+function chAnnK(an,k){return an?(an.byKey?an.byKey[k]:an):null}
 function chWinner(c,n){return c.items.every(i=>chCnt(c,n,i.k)>=i.goal)}
 function chTops(c){return c.items.map(i=>{const ps=chPeople(c).map(([n,g])=>[n,g,chCnt(c,n,i.k)]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]);const mx=ps.length?ps[0][2]:0;return [i.k,i.label,ps.filter(x=>x[2]===mx),mx]})}
 const chGName=id=>esc((grps().find(x=>x.id===id)||{name:'(지워진 모임)'}).name);
 function chalCards(g){const L=chals().filter(c=>c.gids.includes(g.id)&&(chActive(c)||(c.ann||{})[chWin(c).key]));if(!L.length)return '';
  const mine=g.members.includes(myMid())||g.leader===myMid(),meN=mName(myMid())||me().name;
- const cards=L.map(c=>{const w=chWin(c),an=(c.ann||{})[w.key],sel=((A().chk||{})[c.id])||c.items[0].k;
+ const cards=L.map(c=>{const w=chWin(c),ky=chKey(c,g),an=chAnnK((c.ann||{})[w.key],ky),sel=((A().chk||{})[c.id])||c.items[0].k;
  return `<div class="ph-card"><div class="row-between"><b>🏁 ${esc(c.title)}</b><span class="tiny">${w.label}${c.period==='month'?' · 매월':' · 결산 '+c.end.slice(5).replace('-','/')}</span></div>
- <div class="tiny" style="margin:4px 0 8px">목표: ${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')} — 모두 넘기면 시상${c.prize?` · 🎁 ${esc(c.prize)}`:''}</div>
+ <div class="tiny" style="margin:4px 0 8px">목표: ${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')} — 모두 넘기면 시상 (${chKeyName(c,ky)} 안에서)${c.prize?` · 🎁 ${esc(c.prize)}`:''}</div>
  ${an?`<div class="ph-card pin" style="margin:0 0 8px"><b>🎉 ${w.label} 시상자</b><div>${an.names.length?an.names.map(n=>'🏆 '+esc(n)).join(' · '):'목표 달성자 없음'}</div></div>`:''}
  ${chActive(c)?(mine?c.items.map(i=>{const n=chCnt(c,meN,i.k);return `<div class="row-between tiny"><span>${esc(i.label)}</span><b>${n} / ${i.goal}${n>=i.goal?' ✅':''}</b></div><div style="height:6px;border-radius:4px;background:#e8ece9;margin-bottom:6px"><i style="display:block;height:6px;border-radius:4px;background:#2f5d4a;width:${Math.min(100,n/i.goal*100)}%"></i></div>`}).join('')+`<div class="seg sm" style="margin-top:6px;flex-wrap:wrap">${c.items.map(i=>`<button data-chk="${c.id}" data-k="${esc(i.k)}" class="${sel===i.k?'on':''}">${esc(i.label)}</button>`).join('')}</div><textarea class="ph-in" id="chT_${c.id}" rows="2" placeholder="한 줄 나눔 (안 써도 돼요)"></textarea><button class="btn sm" data-chgo="${c.id}" data-gid="${g.id}">✅ 오늘 했어요</button>`:'<p class="tiny">이 모임 구성원만 참여할 수 있습니다.</p>'):''}
  <details style="margin-top:8px"><summary class="tiny">진행 현황 · 가장 많이 한 사람</summary>${chPeople(c).filter(x=>x[1].id===g.id).map(([n])=>`<div class="row-between tiny" style="padding:3px 0"><span>${chWinner(c,n)?'🏆':'·'} ${esc(n)}</span><span>${c.items.map(i=>`${esc(i.label.replace(/^[^\s가-힣A-Za-z0-9]+\s*/,''))} ${chCnt(c,n,i.k)}`).join(' · ')}</span></div>`).join('')||'<span class="tiny">아직 없습니다.</span>'}
- <div class="tiny" style="margin-top:6px"><b>🥇 최다 (참여 모임 전체)</b><br>${chTops(c).map(t=>`${esc(t[1])}: ${t[2].length?t[2].map(x=>esc(x[0])).join(', ')+' '+t[3]+'회':'없음'}`).join('<br>')}</div></details></div>`}).join('');
+ <div class="tiny" style="margin-top:6px"><b>🥇 최다 (${chKeyName(c,ky)})</b><br>${chTopsK(c,ky).map(t=>`${esc(t[1])}: ${t[2].length?t[2].map(x=>esc(x[0])).join(', ')+' '+t[3]+'회':'없음'}`).join('<br>')}</div></details></div>`}).join('');
  const feed=S.cfeed.filter(f=>f.gid===g.id).slice().reverse().slice(0,8);
  return cards+`<div class="sec-h"><b>우리 모임 챌린지 나눔</b><span class="tiny">구성원끼리만 보입니다</span></div>${feed.map(f=>`<div class="ph-card"><div class="row-between"><span><span class="pill w">${esc(({감사:'🙏 감사',큐티:'✍️ 큐티',성경:'📖 성경'})[f.kind]||f.kind)}</span> <b>${esc(f.who)}</b></span><span class="tiny">${f.date.slice(5).replace('-','/')}</span></div>${f.text&&f.text!=='✅'?`<p>${esc(f.text)}</p>`:''}</div>`).join('')||'<p class="tiny">첫 나눔을 올려 주세요.</p>'}`}
 function chalList(adm){return chals().slice().reverse().map(c=>{const w=chWin(c),an=(c.ann||{})[w.key],win=chPeople(c).filter(([n])=>chWinner(c,n)).map(x=>x[0]),st=chState(c);
@@ -751,7 +759,8 @@ function chalList(adm){return chals().slice().reverse().map(c=>{const w=chWin(c)
  <div class="tiny" style="margin-top:4px">${c.period==='month'?'📅 매월 반복 · 매달 말일 결산':'📅 '+c.start.replace(/-/g,'.')+' ~ '+c.end.replace(/-/g,'.')+' · 끝나는 날 결산'}</div>
  <div class="tiny">👥 ${c.gids.map(chGName).join(', ')}</div>
  <div class="tiny">🎯 ${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')}${c.prize?' · 🎁 '+esc(c.prize):''}</div>
- <div class="tiny" style="margin-top:4px">🏆 ${w.label} 달성 ${win.length}명${win.length?': '+win.map(esc).join(', '):''}</div>
+ <div class="tiny">🏅 시상: ${CH_SC[chSc(c)]}</div>
+ ${chKeys(c).map(k=>{const wn=chPeopleK(c,k).filter(([n])=>chWinner(c,n)).map(x=>x[0]);return `<div class="tiny" style="margin-top:3px">🏆 <b>${chKeyName(c,k)}</b> ${w.label} 달성 ${wn.length}명${wn.length?': '+wn.map(esc).join(', '):''}</div>`}).join('')}
  ${an?`<div class="tiny">✅ ${an.date.slice(5).replace('-','/')} 시상자 발표함</div>`:''}
  ${adm&&!c.ended?`<div style="margin-top:8px"><button class="btn sm" data-chann="${c.id}">🎉 ${w.label} 시상자 발표</button> <button class="lnk" data-chend="${c.id}">끝내기</button></div>`:''}</div>`}).join('')||'<p class="tiny">아직 챌린지가 없습니다.</p>'}
 function chalAdmin(){const G=grps().filter(g=>g.cat!=='전체'),t=today(),e=new Date(Date.now()+29*864e5).toISOString().slice(0,10),D=[['🙏 감사 기도',20],['✍️ 큐티',15],['📖 성경 읽기',30],['',''],['','']];
@@ -763,6 +772,7 @@ function chalAdmin(){const G=grps().filter(g=>g.cat!=='전체'),t=today(),e=new 
  <label class="tiny" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="radio" name="cnP" value="month" checked> 📅 매월 반복 — 매달 1일 새로 시작, 말일에 결산</label>
  <label class="tiny" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="radio" name="cnP" value="range"> 🗓 기간 정하기 — 정한 날에 한 번 결산</label>
  <div style="display:flex;gap:6px"><input class="ph-in" type="date" id="cnS" value="${t}"><input class="ph-in" type="date" id="cnE" value="${e}"></div>
+ <label class="tiny">시상은 어디 안에서 할까요?</label>${Object.entries(CH_SC).map(([v,l],i)=>`<label class="tiny" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="radio" name="cnSc" value="${v}" ${i===0?'checked':''}> ${l}${v==='group'?' — 각 셀·목장 안에서 시상':v==='cat'?' — 셀은 셀끼리, 목장은 목장끼리':' — 고른 모임 모두 합쳐서'}</label>`).join('')}
  <label class="tiny">시상 내용</label><input class="ph-in" id="cnPrize" placeholder="예: 목표 달성자 문화상품권">
  <button class="btn" id="cnSave" style="width:100%">챌린지 만들기</button> <button class="lnk" id="cnCancel">취소</button></div>`:`<button class="btn" id="chNew" style="width:100%;margin-bottom:10px">＋ 새 챌린지 만들기</button>`;
  return form+chalList(true)}
@@ -774,8 +784,9 @@ function chalAdmin(){const G=grps().filter(g=>g.cat!=='전체'),t=today(),e=new 
  if(t.closest('#cnCancel')){A().chNew=false;keep();return}
  if(t.closest('#cnSave')){const ti=$('cnTitle').value.trim();const gids=[...document.querySelectorAll('[data-cng]')].filter(x=>x.checked).map(x=>x.dataset.cng);const items=[0,1,2,3,4].map(i=>[$('cnL'+i).value.trim(),parseInt($('cnG'+i).value,10)]).filter(x=>x[0]&&x[1]>0).map(([l,g])=>({k:l,label:l,goal:g}));const per=(document.querySelector('input[name=cnP]:checked')||{}).value||'month',st=$('cnS').value,en=$('cnE').value;
   if(!ti){alertMsg('챌린지 이름을 적어 주세요.');return}if(!gids.length){alertMsg('참여할 모임을 하나 이상 골라 주세요.');return}if(!items.length){alertMsg('할 일과 목표 횟수를 하나 이상 적어 주세요.');return}if(per==='range'&&(!st||!en||en<st)){alertMsg('시작일과 결산일을 확인해 주세요.');return}
-  chals().push({id:'ch'+uid(),title:ti,gids,items,period:per,start:per==='range'?st:null,end:per==='range'?en:null,prize:$('cnPrize').value.trim(),created:today(),ann:{}});A().chNew=false;log('챌린지 만듦: '+ti);keep();alertMsg(`'${ti}' 챌린지를 만들었어요. ${gids.length}개 모임 화면에 바로 보여요.`);return}
- if(b=t.closest('[data-chann]')){const c=chals().find(x=>x.id===b.dataset.chann);const w=chWin(c),names=chPeople(c).filter(([n])=>chWinner(c,n)).map(x=>x[0]),tp=chTops(c).filter(x=>x[2].length).map(x=>[x[1],x[2].map(y=>y[0]).join(', '),x[3]]);confirmBox('시상자 발표',`${c.title} (${w.label})\n목표 달성 ${names.length}명을 시상자로 공개합니다.\n교회 전체 모임에도 축하 글이 올라가요.`,()=>{c.ann=c.ann||{};c.ann[w.key]={date:today(),names,tops:tp};grps()[0].posts.unshift([me().name,`🎉 ${c.title} (${w.label}) 시상자: ${names.join(', ')||'없음'}${tp.length?' / 최다 — '+tp.map(x=>`${x[0]} ${x[1]}(${x[2]}회)`).join(', '):''} 모두 축하합니다!`]);log('챌린지 시상 발표: '+c.title);keep()},'발표하기');return}
+  chals().push({id:'ch'+uid(),title:ti,gids,items,period:per,start:per==='range'?st:null,end:per==='range'?en:null,prize:$('cnPrize').value.trim(),scope:(document.querySelector('input[name=cnSc]:checked')||{}).value||'group',created:today(),ann:{}});A().chNew=false;log('챌린지 만듦: '+ti);keep();alertMsg(`'${ti}' 챌린지를 만들었어요. ${gids.length}개 모임 화면에 바로 보여요.`);return}
+ if(b=t.closest('[data-chann]')){const c=chals().find(x=>x.id===b.dataset.chann);const w=chWin(c),byKey={};chKeys(c).forEach(k=>{byKey[k]={names:chPeopleK(c,k).filter(([n])=>chWinner(c,n)).map(x=>x[0]),tops:chTopsK(c,k).filter(x=>x[2].length).map(x=>[x[1],x[2].map(y=>y[0]).join(', '),x[3]])}});const tot=Object.values(byKey).reduce((t,x)=>t+x.names.length,0);
+ confirmBox('시상자 발표',`${c.title} (${w.label})\n${CH_SC[chSc(c)]} 시상 · 목표 달성 ${tot}명을 공개합니다.\n각 모임방에 축하 글이 올라가요.`,()=>{c.ann=c.ann||{};c.ann[w.key]={date:today(),byKey};Object.entries(byKey).forEach(([k,v])=>{const msg=`🎉 ${c.title} (${w.label}) ${chKeyName(c,k)} 시상자: ${v.names.join(', ')||'없음'}${v.tops.length?' / 최다 — '+v.tops.map(x=>`${x[0]} ${x[1]}(${x[2]}회)`).join(', '):''} 축하합니다!`;c.gids.forEach(id=>{const g=grps().find(x=>x.id===id);if(g&&chKey(c,g)===k&&g.posts)g.posts.unshift([me().name,msg])})});log('챌린지 시상 발표: '+c.title);keep()},'발표하기');return}
  if(b=t.closest('[data-chend]')){const c=chals().find(x=>x.id===b.dataset.chend);confirmBox('챌린지 끝내기',`'${c.title}'를 끝낼까요?\n모임 화면에서 더 이상 기록할 수 없어요. (기록은 남아요)`,()=>{c.ended=true;log('챌린지 끝냄: '+c.title);keep()},'끝내기');return}
  })})();
 const RANKS=['목사','장로','안수집사','권사','집사','성도'];
