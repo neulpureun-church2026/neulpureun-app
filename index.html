@@ -203,7 +203,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin:0
 {
 const USERS=[
  {id:'u1',name:'이명선 목사',role:'pastor',label:'담임목사 · 최고 관리자'},
- {id:'u2',name:'최용 안수집사',role:'finance',label:'재정 담당'},
+ {id:'u2',name:'최용 안수집사',role:'finance',label:'재정·예산·회계 담당'},
  {id:'u3',name:'최성환 안수집사',role:'approver',label:'지출 승인권자'},
  {id:'u4',name:'여영신 안수집사',role:'auditor',label:'감사 담당'},
  {id:'u5',name:'이금복 안수집사',role:'staff',label:'행정 봉사자'},
@@ -332,7 +332,8 @@ const ROLE_OPTS=[['member','성도'],['staff','행정 봉사자'],['finance','�
 function allUsers(){return USERS.concat(S.accounts||[])}
 function isAdmDev(){try{return localStorage.getItem('npc-admin')==='1'}catch(_){return false}}
 function loginAs(name,mid){S.accounts=S.accounts||[];const base=String(name||'').trim().replace(/\s*(담임)?\s*목사(님)?$/,'');const st=USERS.find(u=>!['guest','member'].includes(u.role)&&u.id!=='u0'&&u.name.split(' ')[0]===base);if(st){S.user=st.id;return}
- let acc=S.accounts.find(x=>(mid&&x.mid===mid)||x.base===base);if(!acc){const m=mid?S.members.find(x=>x.id===mid):S.members.find(x=>x.name===base&&x.status!=='예시');const pos=m&&m.pos&&!/성도|예시/.test(m.pos)?' '+m.pos:'';acc={id:'a'+Math.random().toString(36).slice(2,8),base,name:base+pos,role:'member',label:'성도',mid:m?m.id:null};S.accounts.push(acc)}S.user=acc.id}
+ let acc=S.accounts.find(x=>(mid&&x.mid===mid)||x.base===base);if(!acc){const m=mid?S.members.find(x=>x.id===mid):S.members.find(x=>x.name===base&&x.status!=='예시');const pos=m&&m.pos&&!/성도|예시/.test(m.pos)?' '+m.pos:'';acc={id:'a'+Math.random().toString(36).slice(2,8),base,name:base+pos,role:'member',label:'성도',mid:m?m.id:null};S.accounts.push(acc)}if(FIN_NAMES.includes(base)&&acc.role==='member'){acc.role='finance';acc.label='재정·예산·회계 담당'}S.user=acc.id}
+const FIN_NAMES=['최용','여영호'];
 function can(view){return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
 function log(a){S.log.unshift({t:new Date().toLocaleString('ko-KR'),who:me().name,a})}
 function post(o){S.txns.push({id:uid(),date:o.date,kind:'income',src:'헌금 '+o.type,amount:o.amount,entries:[[o.method,o.amount]],ref:o.id})}
@@ -1491,7 +1492,7 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
  <div class="card sec scroll"><h3>감사 로그</h3><table><tr><th>시각</th><th>사용자</th><th>작업</th></tr>${S.log.slice(0,20).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.who)}</td><td>${esc(l.a)}</td></tr>`).join('')||'<tr><td colspan="3">아직 기록이 없습니다.</td></tr>'}</table></div>
  <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
 
-function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
+function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모'],['fin2',2002,'여영호','집사']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
 function render(){if(innerWidth<=600)S.view='app';if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>!['member','guest'].includes(me().role)||x[2].includes('member')).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${x[2].includes(me().role)?'':'lock'}">${x[1]}${x[2].includes(me().role)?'':' <small>🔒</small>'}</a>`).join('');
