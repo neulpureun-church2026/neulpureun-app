@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
     });
     const html = await r.text();
     Object.assign(out, parse(html));
-    if (req.query && req.query.debug) out.debug = { status: r.status, url: r.url, len: html.length, consent: /consent\.youtube|before you continue/i.test(html), liveNow: (html.match(/"isLiveNow":(true|false)/) || [])[0] || null, isLive: (html.match(/"isLive":(true|false)/) || [])[0] || null, canon: (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] || null, vid: (html.match(/"videoId":"([\w-]{11})"/) || [])[1] || null, liveBadge: /BADGE_STYLE_TYPE_LIVE_NOW|"LIVE"/.test(html) };
+    if (req.query && req.query.debug) out.debug = { status: r.status, url: r.url, len: html.length, consent: /consent\.youtube|before you continue/i.test(html), liveNow: (html.match(/"isLiveNow":(true|false)/) || [])[0] || null, isLive: (html.match(/"isLive":(true|false)/) || [])[0] || null, canon: (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] || null, vid: (html.match(/"videoId":"([\w-]{11})"/) || [])[1] || null, liveBadge: /BADGE_STYLE_TYPE_LIVE_NOW|"LIVE"/.test(html), og: (html.match(/<meta property="og:url" content="([^"]+)"/) || [])[1] || null, vdIdx: html.indexOf('videoDetails'), around: (() => { const i = html.indexOf('"isLive":true'); return i < 0 ? null : html.slice(Math.max(0, i - 300), i + 40).replace(/[^\x20-\x7e]/g, '?'); })() };
   } catch (e) { out.error = String(e && e.message || e); }
   res.setHeader('Cache-Control', req.query && req.query.debug ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=30');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
