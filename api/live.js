@@ -1,11 +1,14 @@
 // 늘푸른교회 유튜브 채널이 지금 라이브 중인지 확인 (API 키 없이, 60초 캐시)
 const CH = 'UCajaGZFHIIVx7akKz_Mf_2g';
 function parse(html) {
+  const vd = (html.match(/"videoDetails":\{"videoId":"([\w-]{11})"/) || [])[1];
+  const og = (html.match(/<meta property="og:url" content="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1];
   const canon = (html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1];
+  const id = vd || og || canon || null;
   const liveNow = /"isLiveNow":true/.test(html) || /"isLive":true/.test(html);
-  const upcoming = /"isUpcoming":true/.test(html) || /"upcomingEventData"/.test(html);
-  const title = ((html.match(/<meta name="title" content="([^"]*)"/) || [])[1] || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  return { live: !!(canon && liveNow && !upcoming), id: canon || null, title };
+  const upcoming = /"isUpcoming":true/.test(html);
+  const title = ((html.match(/<meta name="title" content="([^"]*)"/) || html.match(/<meta property="og:title" content="([^"]*)"/) || [])[1] || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return { live: !!(id && liveNow && !upcoming), id, title };
 }
 module.exports = async (req, res) => {
   let out = { live: false, id: null, title: '', checked: new Date().toISOString() };
