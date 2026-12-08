@@ -927,6 +927,17 @@ function chAnnK(an,k){return an?(an.byKey?an.byKey[k]:an):null}
 function chWinner(c,n){return c.items.every(i=>chCnt(c,n,i.k)>=i.goal)}
 function chTops(c){return c.items.map(i=>{const ps=chPeople(c).map(([n,g])=>[n,g,chCnt(c,n,i.k)]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]);const mx=ps.length?ps[0][2]:0;return [i.k,i.label,ps.filter(x=>x[2]===mx),mx]})}
 const chGName=id=>esc((grps().find(x=>x.id===id)||{name:'(지워진 모임)'}).name);
+
+// 🏁 부서별 진행 중 챌린지 한눈에 (모임 탭의 부서 제목 아래)
+function deptChal(dk){const L=chals().filter(c=>chActive(c)&&c.gids.some(id=>{const g=grps().find(x=>x.id===id);return g&&deptOf(g)===dk}));if(!L.length)return '';const meN=mName(myMid())||me().name;
+ return L.map(c=>{const w=chWin(c),gs=c.gids.map(id=>grps().find(x=>x.id===id)).filter(g=>g&&deptOf(g)===dk);
+  const rows=gs.map(g=>{const ps=cellPeople(g),win=ps.filter(n=>chWinner(c,n)).length,act=ps.filter(n=>c.items.some(i=>chCnt(c,n,i.k)>0)).length;return [g,ps.length,act,win]});
+  const tops=chTopsK(c,chSc(c)==='group'?gs[0]&&gs[0].id:chKey(c,gs[0]||{cat:''})).filter(t=>t[2].length);
+  const mine=gs.find(g=>g.members.includes(myMid())||g.leader===myMid());
+  return `<div class="ph-card" style="border-left:4px solid #C9A45C"><div class="row-between"><b>🏁 ${esc(c.title)}</b><span class="tiny">${w.label}${c.period==='month'?' · 매월':' · ~'+c.end.slice(5).replace('-','/')}</span></div>
+  <div class="tiny" style="margin:4px 0 6px">${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')}${c.prize?' · 🎁 '+esc(c.prize):''}</div>
+  ${rows.map(([g,n,act,win])=>`<div class="row-between tiny" style="padding:2px 0"><span>${esc(g.name)}${mine&&mine.id===g.id?' <span class="pill ok">내 모임</span>':''}</span><span>참여 ${act}/${n}명 · 🏆 ${win}명</span></div>`).join('')}
+  ${mine?`<div class="tiny" style="margin-top:6px">내 기록: ${c.items.map(i=>`${esc(i.label)} ${chCnt(c,meN,i.k)}/${i.goal}`).join(' · ')}</div><button class="btn sm" data-grp="${mine.id}" style="margin-top:6px">✅ 내 모임방에서 기록하기</button>`:'<div class="tiny" style="margin-top:6px">각 모임방에 들어가면 기록과 나눔을 볼 수 있어요.</div>'}</div>`}).join('')}
 function chalCards(g){const L=chals().filter(c=>c.gids.includes(g.id)&&(chActive(c)||(c.ann||{})[chWin(c).key]));if(!L.length)return '';
  const mine=g.members.includes(myMid())||g.leader===myMid(),meN=mName(myMid())||me().name;
  const cards=L.map(c=>{const w=chWin(c),ky=chKey(c,g),an=chAnnK((c.ann||{})[w.key],ky),sel=((A().chk||{})[c.id])||c.items[0].k;
@@ -1405,7 +1416,7 @@ function appGroup(){const a=A(),canPost=['pastor','staff'].includes(me().role);
   ${g.posts.map(p=>`<div class="ph-card"><b>${p[2]?'<span class="pill w">📌 공지</span> ':''}${esc(p[0])}</b><p>${esc(p[1])}</p><span class="tiny">읽음 ${9+p[1].length%7}</span></div>`).join('')||'<p class="tiny">아직 글이 없습니다.</p>'}`}
  const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).sort((x,y)=>x.date<y.date?-1:1).slice(0,6);
  return `<h2 class="ttl">모임</h2>
- ${(()=>{const mid=myMid(),all=seeAllG();const blk=(c,lab)=>{const gs=grps().filter(g=>g.cat===c&&canSeeG(g));return gs.length?`${c!=='전체'?`<div class="sec-h"><b>${lab}</b></div>`:''}${gs.map(g=>`<button class="ph-card grp" data-grp="${g.id}"><b>${esc(g.name)} ${g.members.includes(mid)||g.leader===mid?'<span class="pill ok">내 모임</span>':''}${g.leader===mid?' <span class="pill w">'+gLead(g.cat)+'</span>':''}</b><span class="tiny">${gCount(g)}명${g.leader?' · '+gLead(g.cat)+' '+esc(mName(g.leader)):''} · 📌 ${esc(g.pin)}</span></button>`).join('')}`:''};const labOf=c=>(GCATS.find(x=>x[0]===c)||[c,c])[1];return blk('전체','교회 전체')+DEPTS.map(([k,hl,cats])=>{const inner=cats.map(c=>blk(c,labOf(c))).join('');return inner?`<div class="dept-h">${hl}</div>`+inner:''}).join('')})()}
+ ${(()=>{const mid=myMid(),all=seeAllG();const blk=(c,lab)=>{const gs=grps().filter(g=>g.cat===c&&canSeeG(g));return gs.length?`${c!=='전체'?`<div class="sec-h"><b>${lab}</b></div>`:''}${gs.map(g=>`<button class="ph-card grp" data-grp="${g.id}"><b>${esc(g.name)} ${g.members.includes(mid)||g.leader===mid?'<span class="pill ok">내 모임</span>':''}${g.leader===mid?' <span class="pill w">'+gLead(g.cat)+'</span>':''}</b><span class="tiny">${gCount(g)}명${g.leader?' · '+gLead(g.cat)+' '+esc(mName(g.leader)):''} · 📌 ${esc(g.pin)}</span></button>`).join('')}`:''};const labOf=c=>(GCATS.find(x=>x[0]===c)||[c,c])[1];return blk('전체','교회 전체')+DEPTS.map(([k,hl,cats])=>{const inner=cats.map(c=>blk(c,labOf(c))).join('');return inner?`<div class="dept-h">${hl}</div>`+deptChal(k)+inner:''}).join('')})()}
  ${(()=>{const iv=grps().filter(g=>(g.invites||[]).includes(myMid()));return iv.map(g=>`<div class="ph-card pin"><b>📩 ${esc(g.name)} 초대</b><div class="tiny">${g.leader?esc(mName(g.leader))+' '+gLead(g.cat)+'님이 ':''}초대했습니다.</div><button class="btn sm" data-inv="${g.id}|y">수락</button> <button class="btn sm ghost" data-inv="${g.id}|n">거절</button></div>`).join('')})()}
  ${seeAllG()?'':'<p class="tiny">내가 속한 방만 보입니다. 목자·팀장·셀리더가 초대하면 수락해서 들어갑니다.</p>'}
  ${canPost?'<div class="ph-card"><b>공지 올리기</b> <span class="tiny">(목사님·행정 봉사자만)</span><textarea class="ph-in" id="nText" rows="2" placeholder="전체 공지 내용"></textarea><button class="btn sm" id="nPost">전체 모임에 올리기</button></div>':''}
