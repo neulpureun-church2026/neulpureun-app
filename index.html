@@ -928,6 +928,10 @@ function chWinner(c,n){return c.items.every(i=>chCnt(c,n,i.k)>=i.goal)}
 function chTops(c){return c.items.map(i=>{const ps=chPeople(c).map(([n,g])=>[n,g,chCnt(c,n,i.k)]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]);const mx=ps.length?ps[0][2]:0;return [i.k,i.label,ps.filter(x=>x[2]===mx),mx]})}
 const chGName=id=>esc((grps().find(x=>x.id===id)||{name:'(지워진 모임)'}).name);
 
+
+function chRank(c,names,n){const r=names.map(x=>[x,c.items.reduce((t,i)=>t+chCnt(c,x,i.k),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);let last=null,rk=0;return r.slice(0,n||5).map((x,i)=>{if(x[1]!==last){rk=i+1;last=x[1]}return [rk,x[0],x[1]]})}
+const MEDAL=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':r+'위';
+function rankHtml(c,names,n,title){const R=chRank(c,names,n);const meN=mName(myMid())||me().name;return R.length?`<div class="tiny" style="margin-top:8px"><b>${title}</b>${R.map(([r,nm,t])=>`<div class="row-between" style="padding:2px 0${nm===meN?';font-weight:800;color:#244D3D':''}"><span>${MEDAL(r)} ${esc(nm)}${nm===meN?' (나)':''}</span><span>${t}회</span></div>`).join('')}</div>`:''}
 // 🏁 부서별 진행 중 챌린지 한눈에 (모임 탭의 부서 제목 아래)
 function deptChal(dk){const L=chals().filter(c=>chActive(c)&&c.gids.some(id=>{const g=grps().find(x=>x.id===id);return g&&deptOf(g)===dk}));if(!L.length)return '';const meN=mName(myMid())||me().name;
  return L.map(c=>{const w=chWin(c),gs=c.gids.map(id=>grps().find(x=>x.id===id)).filter(g=>g&&deptOf(g)===dk);
@@ -937,6 +941,7 @@ function deptChal(dk){const L=chals().filter(c=>chActive(c)&&c.gids.some(id=>{co
   return `<div class="ph-card" style="border-left:4px solid #C9A45C"><div class="row-between"><b>🏁 ${esc(c.title)}</b><span class="tiny">${w.label}${c.period==='month'?' · 매월':' · ~'+c.end.slice(5).replace('-','/')}</span></div>
   <div class="tiny" style="margin:4px 0 6px">${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')}${c.prize?' · 🎁 '+esc(c.prize):''}</div>
   ${rows.map(([g,n,act,win])=>`<div class="row-between tiny" style="padding:2px 0"><span>${esc(g.name)}${mine&&mine.id===g.id?' <span class="pill ok">내 모임</span>':''}</span><span>참여 ${act}/${n}명 · 🏆 ${win}명</span></div>`).join('')}
+  ${rankHtml(c,[...new Set(gs.flatMap(g=>cellPeople(g)))],3,`🏅 ${dk} 전체 순위`)}
   ${mine?`<div class="tiny" style="margin-top:6px">내 기록: ${c.items.map(i=>`${esc(i.label)} ${chCnt(c,meN,i.k)}/${i.goal}`).join(' · ')}</div><button class="btn sm" data-grp="${mine.id}" style="margin-top:6px">✅ 내 모임방에서 기록하기</button>`:'<div class="tiny" style="margin-top:6px">각 모임방에 들어가면 기록과 나눔을 볼 수 있어요.</div>'}</div>`}).join('')}
 function chalCards(g){const L=chals().filter(c=>c.gids.includes(g.id)&&(chActive(c)||(c.ann||{})[chWin(c).key]));if(!L.length)return '';
  const mine=g.members.includes(myMid())||g.leader===myMid(),meN=mName(myMid())||me().name;
@@ -945,6 +950,7 @@ function chalCards(g){const L=chals().filter(c=>c.gids.includes(g.id)&&(chActive
  <div class="tiny" style="margin:4px 0 8px">목표: ${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')} — 모두 넘기면 시상 (${chKeyName(c,ky)} 안에서)${c.prize?` · 🎁 ${esc(c.prize)}`:''}</div>
  ${an?`<div class="ph-card pin" style="margin:0 0 8px"><b>🎉 ${w.label} 시상자</b><div>${an.names.length?an.names.map(n=>'🏆 '+esc(n)).join(' · '):'목표 달성자 없음'}</div></div>`:''}
  ${chActive(c)?(mine?c.items.map(i=>{const n=chCnt(c,meN,i.k);return `<div class="row-between tiny"><span>${esc(i.label)}</span><b>${n} / ${i.goal}${n>=i.goal?' ✅':''}</b></div><div style="height:6px;border-radius:4px;background:#e8ece9;margin-bottom:6px"><i style="display:block;height:6px;border-radius:4px;background:#2f5d4a;width:${Math.min(100,n/i.goal*100)}%"></i></div>`}).join('')+`<div class="seg sm" style="margin-top:6px;flex-wrap:wrap">${c.items.map(i=>`<button data-chk="${c.id}" data-k="${esc(i.k)}" class="${sel===i.k?'on':''}">${esc(i.label)}</button>`).join('')}</div><textarea class="ph-in" id="chT_${c.id}" rows="2" placeholder="한 줄 나눔 (안 써도 돼요)"></textarea><button class="btn sm" data-chgo="${c.id}" data-gid="${g.id}">✅ 오늘 했어요</button>`:'<p class="tiny">이 모임 구성원만 참여할 수 있습니다.</p>'):''}
+ ${rankHtml(c,chPeople(c).filter(x=>x[1].id===g.id).map(x=>x[0]),5,`🏅 ${esc(g.name)} 순위 (모든 항목 합계)`)}
  <details style="margin-top:8px"><summary class="tiny">진행 현황 · 가장 많이 한 사람</summary>${chPeople(c).filter(x=>x[1].id===g.id).map(([n])=>`<div class="row-between tiny" style="padding:3px 0"><span>${chWinner(c,n)?'🏆':'·'} ${esc(n)}</span><span>${c.items.map(i=>`${esc(i.label.replace(/^[^\s가-힣A-Za-z0-9]+\s*/,''))} ${chCnt(c,n,i.k)}`).join(' · ')}</span></div>`).join('')||'<span class="tiny">아직 없습니다.</span>'}
  <div class="tiny" style="margin-top:6px"><b>🥇 최다 (${chKeyName(c,ky)})</b><br>${chTopsK(c,ky).map(t=>`${esc(t[1])}: ${t[2].length?t[2].map(x=>esc(x[0])).join(', ')+' '+t[3]+'회':'없음'}`).join('<br>')}</div></details></div>`}).join('');
  const feed=S.cfeed.filter(f=>f.gid===g.id).slice().reverse().slice(0,8);
