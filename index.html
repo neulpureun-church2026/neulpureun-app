@@ -100,7 +100,18 @@ table.duty tr.past td{opacity:.5}table.duty tr.next td{background:#fbefd6;color:
 .calr td{height:78px;vertical-align:top;width:14.28%;font-size:11.5px}.calr td.sun b{color:#b3261e}.calr .du{color:#7a5410}
 .phone{max-width:420px;margin:0 auto;background:#f7f8f6;border:1px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;height:min(820px,calc(100vh - 150px));min-height:520px;box-shadow:0 10px 30px rgba(0,0,0,.12);color:#17221d}
 .phone{position:relative}.bell{position:relative;background:none;border:0;font-size:18px;cursor:pointer;padding:2px 4px}.bdot{position:absolute;top:-4px;right:-6px;background:#FF5A3C;color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:99px;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 3px}.bell-it{text-align:left;align-items:flex-start}.fzbar{display:flex;gap:6px;align-items:center;padding:6px;flex-wrap:wrap}.fzbar button{border:1px solid #cfd8d3;background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer;color:#234}.fzbar button.on{background:#0E8F87;color:#fff;border-color:#0E8F87}.myroom{border:1px solid #cfd8d3;background:#EFF7F6;border-radius:16px;padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer;color:#234}.room-sheet{position:absolute;top:56px;left:10px;right:10px;z-index:20;background:#fff;border:1px solid #dfe5e1;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:10px;max-height:70%;overflow:auto}.room-it{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 8px;font-size:15px;cursor:pointer}.room-it:hover{background:#EEF8F7}.room-cat{padding:8px 8px 2px;font-weight:700}
-.ph-card.live{display:flex;align-items:center;gap:10px;background:#fff1f0;border:1px solid #f3c3bf;color:#7a1f17;text-decoration:none}.ph-card.live .dot{width:12px;height:12px;border-radius:50%;background:#d93025;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}
+.ph-card.live{display:flex;align-items:center;gap:10px;background:#fff1f0;border:1px solid #f3c3bf;color:#7a1f17;text-decoration:none}.ph-card.live .dot{width:12px;height:12px;border-radius:50%;background:#d93025;animation:blink 2.4s ease-in-out infinite}
+.worship-now{position:relative;overflow:hidden;animation:wnGlow 3s ease-in-out infinite;border-color:#0E8F87!important}
+.ph-card.live.worship-now{animation-name:wnGlowR;border-color:#e0574a!important}
+.worship-now::after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:wnShine 3.6s ease-in-out infinite;pointer-events:none}
+.wn-tag{display:inline-block;font-size:12px;font-weight:700;color:#0E8F87;background:#E0F4F2;border-radius:99px;padding:2px 10px;margin-bottom:6px;animation:wnFade 3s ease-in-out infinite}
+.worship-now #attIn{animation:wnBtn 3s ease-in-out infinite}
+@keyframes wnGlow{0%,100%{box-shadow:0 0 0 0 rgba(14,143,135,.0)}50%{box-shadow:0 0 0 6px rgba(14,143,135,.18),0 0 18px rgba(14,143,135,.35)}}
+@keyframes wnGlowR{0%,100%{box-shadow:0 0 0 0 rgba(217,48,37,0)}50%{box-shadow:0 0 0 6px rgba(217,48,37,.15),0 0 18px rgba(217,48,37,.3)}}
+@keyframes wnShine{0%{left:-60%}55%,100%{left:130%}}
+@keyframes wnFade{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes wnBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.worship-now,.worship-now::after,.wn-tag,.worship-now #attIn{animation:none}}@keyframes blink{50%{opacity:.25}}
 .serm-open{all:unset;cursor:pointer;flex:1;display:block}.serm-open:focus-visible{outline:2px solid #0E8F87;border-radius:6px}
 .cm-act{display:flex;gap:14px}.lnk.liked{color:#c0392b;font-weight:700}.cm-rep{margin:8px 0 0 10px;padding:8px 0 0 10px;border-left:3px solid #e3ebe6}.cm-rep p{margin:4px 0}
 .seg button{white-space:nowrap}.unr{color:#e0a800;font-weight:800;font-size:11px}#mText{white-space:pre-line}
@@ -1209,7 +1220,7 @@ function cmCard(x){const a=A(),me_=myName(),lk=o=>`<button class="lnk ${(o.likes
  ${a.replyTo===x.id?`<div class="cm-rep"><textarea class="ph-in" id="rpText" rows="2" placeholder="${esc(x.who)}님께 답글"></textarea><button class="btn sm" id="rpGo">답글 달기</button> <button class="lnk" id="rpCancel">취소</button></div>`:''}</div>`}
 const allSerm=()=>(S.vids||[]).concat(SERMONS);
 const isYT=u=>/youtu\.?be/.test(u||'');
-function liveBanner(){const L=S.live;if(!L)return '';return `<a class="ph-card live" href="#" data-sk="${esc(L.url)}"><span class="dot"></span><div style="flex:1"><b>지금 예배 방송 중</b><div class="tiny">${esc(L.title)} · ${esc(L.start)} 시작</div></div><span class="pill">▶ 보기·결단</span></a>`}
+function liveBanner(){const L=S.live;if(!L)return '';return `<a class="ph-card live worship-now" href="#" data-sk="${esc(L.url)}"><span class="dot"></span><div style="flex:1"><b>지금 예배 방송 중</b><div class="tiny">${esc(L.title)} · ${esc(L.start)} 시작</div></div><span class="pill">▶ 보기·결단</span></a>`}
 const CHURCH_LINK=(location.protocol.startsWith('http')?location.origin:'https://neulpureun-app.vercel.app')+'/';
 function matchReq(r){const nn=String(r.name||'').trim().replace(/\s*(담임)?\s*목사(님)?$/,'');const m=S.members.find(x=>(x.name===r.name||x.name===nn)&&x.status!=='예시');if(!m)return ['no','명단에 없는 이름'];const d=String(m.phone||'').replace(/\D/g,'');if(d.length>=4&&!/\*/.test(m.phone||''))return d.slice(-4)===r.last4?['ok','명단 일치',m]:['bad','뒷번호 다름',m];return ['ok','이름 일치 · 번호 미등록',m]}
 function loginScreen(){const a=A(),r=(S.joinReqs||[]).find(x=>x.id===a.myReq);
@@ -1278,7 +1289,7 @@ function dawnStickers(n){const a=A(),base=a.calM||today().slice(0,7),y=Number(ba
  if(t.closest('#calPrev')||t.closest('#calNext')){const a=A(),base=a.calM||today().slice(0,7);const d=new Date(Number(base.slice(0,4)),Number(base.slice(5))-1+(t.closest('#calNext')?1:-1),1);a.calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');a.calD=null;keep();return}})})();
 function attCard(){const a=A(),n=myName(),v=a.attSim?svcs().find(x=>x.id===(a.attSvc||'dawn')):svcNow(),r=v&&attOf(today(),v.id,n);
  const td=svcs().filter(x=>svcToday(x,new Date())),nextTxt=td.length?'오늘: '+td.map(x=>`${x.name} ${fmtHM(hm(x.start)-x.before)}~${fmtHM(hm(x.start)+x.after)}`).join(' · '):'오늘은 출석 체크하는 예배가 없어요.';
- return `<div class="ph-card att"><div class="row-between"><b>📍 ${v?esc(v.name)+' 출석':'예배 출석'}</b>${r?'<span class="pill ok">출석 ✓</span>':''}</div>
+ return `<div class="ph-card att${v&&!r?' worship-now':''}">${v&&!r?'<div class="wn-tag">✨ 지금 예배 시간이에요</div>':''}<div class="row-between"><b>📍 ${v?esc(v.name)+' 출석':'예배 출석'}</b>${r?'<span class="pill ok">출석 ✓</span>':''}</div>
  ${!v?`<p class="tiny">지금은 출석 체크 시간이 아니에요.<br>${nextTxt}</p>`:r?`<p class="tiny">${new Date(r.in).toTimeString().slice(0,5)} 도착 확인 · 오늘도 함께 예배드려요 🙏</p>`:`<p class="tiny">교회에 도착하면 눌러 주세요. 누르는 순간 위치(GPS)로 교회 안인지 확인합니다.</p><button class="btn" id="attIn" style="width:100%">📍 교회 도착</button>`}
  ${dawnStickers(n)}
  ${S.church&&S.church.lat?'':'<p class="tiny">⚠ 교회 위치가 아직 저장되지 않았어요 (관리자 설정)</p>'}
