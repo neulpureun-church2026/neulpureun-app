@@ -9,7 +9,7 @@
 <script>
 window.__errs=[];function __showErr(m){try{window.__errs.push(m);let d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#fde8e6;color:#a3271b;border:1px solid #e8b4ae;border-radius:12px;padding:10px 12px;font:13px/1.4 sans-serif;white-space:pre-wrap;max-height:40vh;overflow:auto';d.innerHTML='<b>⚠ 앱 오류 (이 화면을 캡처해서 보내 주세요)</b><br><button onclick="try{localStorage.removeItem(\'npc-test1\')}catch(e){};location.reload()" style="margin:6px 0;padding:6px 10px;border-radius:8px;border:0;background:#a3271b;color:#fff">초기화하고 다시 열기</button><div id=errTxt></div>';(document.body||document.documentElement).appendChild(d)}document.getElementById('errTxt').textContent=window.__errs.slice(-5).join('\n')}catch(_){}}
 window.addEventListener('error',e=>{if(!window.__started){try{if(!sessionStorage.getItem('npcR')){sessionStorage.setItem('npcR','1');localStorage.removeItem('npc-test1');location.reload();return}}catch(_){}}__showErr((e.message||'오류')+' @'+(e.lineno||'')+':'+(e.colno||''))});
-window.addEventListener('unhandledrejection',e=>__showErr('비동기: '+((e.reason&&(e.reason.message||e.reason))||'')));
+window.addEventListener('unhandledrejection',e=>{const m=String((e.reason&&(e.reason.message||e.reason))||'');if(/Clipboard|writeText|NotAllowed|AbortError|play\(\)/i.test(m)){e.preventDefault&&e.preventDefault();return}__showErr('비동기: '+m)});
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -380,7 +380,7 @@ V.members=()=>{S.families=S.families||[];const tab=S.mTab||'list',edit=['pastor'
  const tb=tabBar('mt',tab,[['list','전체 명단'],['family','가족별'],['group','모임·목장'],['join','앱 입장']]);
  if(tab==='family')return tb+famView(edit);
  if(tab==='group')return tb+grpView(edit);
- if(tab==='join')return tb+`<div class="pcjoin">${joinAdmin()}${acctAdmin()}</div>`;
+ if(tab==='join')return tb+`<div class="pcjoin">${useAdmin()}${joinAdmin()}${acctAdmin()}</div>`;
  const q=(S.q||'').trim();const list=S.members.filter(m=>!q||m.name.includes(q)||m.dept.includes(q)||m.pos.includes(q)||((famOf(m.id)||{}).name||'').includes(q)).slice().sort((a,b)=>posRank(a.pos)-posRank(b.pos)||a.name.localeCompare(b.name,'ko'));
  const dup=n=>S.members.filter(m=>m.name===n).length>1;
  const counts=POS_ORDER.map(p=>[p,S.members.filter(m=>m.pos===p).length]).filter(x=>x[1]);
@@ -1189,6 +1189,19 @@ function loginScreen(){const a=A(),r=(S.joinReqs||[]).find(x=>x.id===a.myReq);
  return `<div style="text-align:center;margin:26px 0 14px"><div style="font-size:42px">⛪</div><h3 style="margin:6px 0;color:#244D3D">늘푸른교회</h3><p class="tiny">처음 한 번만 확인하면 됩니다</p></div>
  <div class="ph-card"><b>교회 링크로 들어오기</b><input class="ph-in" id="lgName" placeholder="이름 (예: 홍길동)"><input class="ph-in" id="lgLast" inputmode="numeric" maxlength="4" placeholder="휴대폰 뒷번호 4자리"><button class="btn" id="lgGo" style="width:100%">입장 요청</button><p class="tiny">관리자가 확인하면 바로 들어오실 수 있어요.</p></div>
  <div class="ph-card"><b>개인 초대 링크를 받으셨나요?</b><input class="ph-in" id="lgCode" value="${esc((()=>{try{return sessionStorage.getItem('npc-inv')||''}catch(_){return ''}})())}" placeholder="초대 코드 6자리 (예: AB12CD)" style="text-transform:uppercase"><button class="btn ghost" id="lgInv" style="width:100%">초대로 바로 들어가기</button><p class="tiny">초대 링크로 열었다면 코드가 이미 들어가 있어요. 버튼만 누르세요.</p></div>`}
+
+// 📱 앱 사용 현황: 하루 한 번 '마지막 접속'만 기록
+function seenMark(){try{const u=me();if(!u||u.role==='guest'||['u0','u8','u7'].includes(u.id))return;S.seen=S.seen||{};const d=today(),r=S.seen[u.id];if(r&&r.d===d)return;const base=u.base||u.name.split(' ')[0];const m=u.mid?S.members.find(x=>x.id===u.mid):S.members.find(x=>x.name===base&&x.status!=='예시');S.seen[u.id]={d,first:r?r.first:d,mid:m?m.id:null,name:u.name};setTimeout(save,0)}catch(_){}}
+function useAdmin(){const M=S.members.filter(m=>m.status!=='예시').sort((a,b)=>a.name.localeCompare(b.name,'ko'));const seen=Object.values(S.seen||{}),by={};seen.forEach(x=>{if(x.mid&&(!by[x.mid]||by[x.mid].d<x.d))by[x.mid]=x});(S.accounts||[]).forEach(a=>{if(a.mid&&!by[a.mid])by[a.mid]={d:null}});
+ const on=M.filter(m=>by[m.id]),off=M.filter(m=>!by[m.id]),f=A().useF||'off';
+ const row=m=>{const x=by[m.id];return `<div class="row-between jrow"><span><b>${esc(m.name)}</b> <span class="tiny">${esc(m.pos||'')}</span></span>${x?`<span class="tiny">${x.d?'마지막 접속 '+x.d.slice(5).replace('-','/'):'가입함'}</span>`:`<button class="btn sm" data-uinv="${m.id}">✉️ 초대 링크</button>`}</div>`};
+ return `<div class="ph-card"><b>📱 앱 사용 현황</b><p class="tiny">성도 명단 ${M.length}명 중 <b>${on.length}명</b> 사용 중 · <b>${off.length}명</b> 아직 안 들어오셨어요.</p>
+ <div class="seg sm" style="margin:6px 0"><button data-usef="off" class="${f==='off'?'on':''}">⏳ 아직 안 들어옴 ${off.length}</button><button data-usef="on" class="${f==='on'?'on':''}">✅ 사용 중 ${on.length}</button></div>
+ ${(f==='on'?on:off).map(row).join('')||'<p class="tiny">없습니다.</p>'}
+ <p class="tiny" style="margin-top:6px">'초대 링크'를 누르면 그분 전용 링크가 만들어지고 복사돼요. 카톡으로 보내 주세요.</p></div>`}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
+ if(b=t.closest('[data-usef]')){A().useF=b.dataset.usef;const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0;render();const p2=document.getElementById('phBody');if(p2)p2.scrollTop=y;return}
+ if(b=t.closest('[data-uinv]')){const id=b.dataset.uinv;S.invites=S.invites||[];let v=S.invites.find(x=>x.mid===id&&!x.used);if(!v){v={code:Math.random().toString(36).slice(2,8).toUpperCase(),mid:id,date:today(),used:false};S.invites.push(v);log('개인 초대 링크: '+mName(id))}const link=CHURCH_LINK+'?inv='+v.code;try{navigator.clipboard.writeText(link).catch(()=>{})}catch(_){}save();render();alertMsg(`${mName(id)}님 초대 링크가 복사됐어요. 카톡에 붙여 넣어 보내 주세요.\n\n${link}\n\n(한 번만 쓸 수 있는 그분 전용 링크예요)`)}});
 function acctAdmin(){const L=S.accounts||[];return `<div class="ph-card"><b>👥 앱 사용자 권한 ${L.length}명</b><p class="tiny">승인되어 들어온 분들입니다. 권한을 바꾸면 그분 앱에 바로 반영돼요.</p>${L.map(u=>`<div class="row-between jrow"><span><b>${esc(u.name)}</b></span><select class="ph-in" style="width:auto;margin:0" data-acr="${u.id}">${ROLE_OPTS.filter(o=>moneyOK()||!['finance','pastor'].includes(o[0])||u.role===o[0]).map(o=>`<option value="${o[0]}" ${u.role===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')||'<p class="tiny">아직 없습니다.</p>'}</div>`}
 function joinAdmin(){S.joinReqs=S.joinReqs||[];S.invites=S.invites||[];const pend=S.joinReqs.filter(x=>x.status==='대기'),okN=pend.filter(x=>matchReq(x)[0]==='ok').length;const pool=S.members.filter(m=>m.status!=='예시').sort((a,b)=>a.name.localeCompare(b.name,'ko'));
  return `<div class="ph-card"><b>🔗 교회 공통 링크</b><div class="linkbox">${CHURCH_LINK}</div><button class="btn sm" data-copy="${CHURCH_LINK}">복사</button> <span class="tiny">단톡방·주보 QR에 올리세요</span></div>
@@ -1262,7 +1275,7 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
   <button class="btn" id="rmGo" style="width:100%;margin-top:8px">방 만들기</button></div>`}
  if(sub==='att')return `<div class="sec-h">${back}<b>📍 주일 출석</b><span></span></div>${attAdmin()}`;
  if(sub==='chal')return `<div class="sec-h">${back}<b>🏁 챌린지</b><span></span></div>${chalAdmin()}`;
- if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${joinAdmin()}${acctAdmin()}`;
+ if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${useAdmin()}${joinAdmin()}${acctAdmin()}`;
  if(sub==='todo')return `<div class="sec-h">${back}<b>✅ 처리할 일 ${todo.length}건</b><span></span></div>${todo.map(t=>`<div class="ph-card"><div><span class="pill">${t[0]} ${t[1]}</span></div><p>${esc(t[2])}</p>${t[3]}</div>`).join('')||'<div class="ph-card"><p class="tiny">처리할 일이 없습니다. 👍</p></div>'}`;
  const tiles=[['live','🔴',S.live?'방송 중':'방송 시작','유튜브 링크'],['notice','📢','공지 쓰기','전체·방별 공지'],['room','🚪','방 만들기','직분별·초대'],['att','📍','출석 현황','주일·새벽'],['join','👋',`입장 승인${(S.joinReqs||[]).filter(x=>x.status==='대기').length?' '+(S.joinReqs||[]).filter(x=>x.status==='대기').length:''}`,'링크·초대'],['todo','✅',`처리할 일${todo.length?' '+todo.length:''}`,'요청 승인'],
   ...(['pastor','staff'].includes(r)?[['event','📅','일정 올리기','교회 일정']]:[]),
@@ -1282,7 +1295,7 @@ function inAppName(){const u=navigator.userAgent;return /KAKAOTALK/i.test(u)?'�
 function inAppWarn(){const n=inAppName();if(!n)return '';const ios=/iPhone|iPad/.test(navigator.userAgent);return `<div class="ph-card" style="border:2px solid #e0a800;background:#fff8e1"><b>⚠ 지금 ${n} 안에서 열려 있어요</b><p class="tiny" style="margin:6px 0">여기서는 바탕화면 아이콘을 만들 수 없어요. <b>${ios?'사파리':'크롬이나 삼성 인터넷'}</b>으로 다시 열어 주세요.</p>${n==='카카오톡'?'<button class="btn" id="openExt" style="width:100%">🌐 인터넷 앱으로 열기</button>':`<p class="tiny">오른쪽 위(또는 아래) <b>⋮ · ⋯</b> 메뉴 → <b>다른 브라우저로 열기</b>를 누르세요.</p>`}<button class="lnk" id="copyUrl" style="margin-top:6px">주소 복사하기</button></div>`}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('#openExt')){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+'/?install=1');return}
- if(t.closest('#copyUrl')){try{navigator.clipboard.writeText(location.origin+'/');t.textContent='복사됨 ✓ 인터넷 앱 주소창에 붙여 넣으세요'}catch(_){alertMsg(location.origin+'/')}}});
+ if(t.closest('#copyUrl')){try{navigator.clipboard.writeText(location.origin+'/').catch(()=>{});t.textContent='복사됨 ✓ 인터넷 앱 주소창에 붙여 넣으세요'}catch(_){alertMsg(location.origin+'/')}}});
 window._dp=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._dp=e;try{render()}catch(_){}});
 window.addEventListener('appinstalled',()=>{window._dp=null;try{localStorage.setItem('npc-inst','1');render()}catch(_){}});
 
@@ -1468,7 +1481,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  document.querySelectorAll('[data-jok]').forEach(b=>b.onclick=()=>{const x=S.joinReqs.find(y=>y.id===b.dataset.jok);if(matchReq(x)[0]!=='ok')confirmBox('확인 후 승인',`${x.name}님은 ${matchReq(x)[1]}입니다. 본인이 맞는지 확인하셨나요?`,()=>{jApprove(x);re()},'맞아요, 승인');else{jApprove(x);re()}});
  document.querySelectorAll('[data-jno]').forEach(b=>b.onclick=()=>{S.joinReqs.find(y=>y.id===b.dataset.jno).status='거절';re()});
  on('ivMake',()=>{const id=$('ivSel').value;if(!id){alertMsg('성도를 골라 주세요.');return}S.invites=S.invites||[];const code=Math.random().toString(36).slice(2,8).toUpperCase();S.invites.push({code,mid:id,date:today(),used:false});log('개인 초대 링크: '+mName(id));re()});
- document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.copy)}catch(e){}b.textContent='복사됨 ✓'});
+ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.copy).catch(()=>{})}catch(e){}b.textContent='복사됨 ✓'});
  on('lvGo',()=>{const u=$('lvUrl').value.trim();if(!/^https?:\/\//.test(u)){alertMsg('방송 링크(https://…)를 붙여 넣어 주세요.');return}const d=new Date();S.live={url:u,title:$('lvTitle').value.trim()||'예배 실황',start:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,date:today()};log('예배 방송 시작');a.adm=null;if(me().role==='member')a.tab='home';alertMsg('방송을 알렸습니다. 실제 버전에서는 성도들 휴대폰에 \'예배 방송이 시작됐습니다\' 알림이 갑니다.');re()});
  on('lvEnd',()=>{const L=S.live;S.vids=S.vids||[];S.vids.unshift([L.title.includes('오후')?'주일 오후예배':'주일예배',L.title,isYT(L.url)?'유튜브에서 보기':'다시 보기',L.date,L.url]);S.live=null;log('예배 방송 종료');a.adm=null;re()});
  on('admBack',()=>{a.adm=null;re()});
@@ -1512,7 +1525,7 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
  <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
 
 function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모'],['fin2',2002,'여영호','집사']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
-function render(){if(innerWidth<=600)S.view='app';try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
+function render(){if(innerWidth<=600)S.view='app';seenMark();try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
@@ -1559,7 +1572,7 @@ function bind(){
  document.querySelectorAll('[data-dd]').forEach(el=>el.onchange=()=>{const [d,r]=el.dataset.dd.split('|');S.duty.plan[d][r]=el.value.trim();log(`봉사 변경 ${d} ${r}: ${el.value||'비움'}`);const y=window.scrollY;render();window.scrollTo(0,y)});
  on('dutyRegen',()=>confirmBox('되돌리기','처음 올린 2026년 연중행사계획 엑셀 내용으로 일정과 봉사표를 되돌립니다. 표에서 고친 이름은 사라집니다.',()=>{S.duty=genDuty();S.events=S.events.filter(e=>e.src!=='plan').concat(genEvents());log('연중행사계획 되돌리기');render()}));
 
- on('tplCopy',async()=>{const t=TPL.map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t);flash=['ok','양식을 복사했습니다. 엑셀 A1 칸에 붙여넣으세요.']}catch(e){flash=['bad','복사가 막혔습니다. 위 표를 직접 드래그해 복사해 주세요.']}render()});
+ on('tplCopy',async()=>{const t=TPL.map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(t).catch(()=>{});flash=['ok','양식을 복사했습니다. 엑셀 A1 칸에 붙여넣으세요.']}catch(e){flash=['bad','복사가 막혔습니다. 위 표를 직접 드래그해 복사해 주세요.']}render()});
  on('impPrev',()=>{const t=$('impText').value;if(!t.trim()){alertMsg('엑셀에서 표를 복사해 붙여넣어 주세요.');return}setupUpl({'붙여넣은 표':t.split(/\r?\n/).map(l=>l.split('\t'))},'붙여넣은 표','offering');render()});
  document.querySelectorAll('[data-pick]').forEach(el=>el.onchange=()=>{IMP[Number(el.dataset.pick)].donor=el.value;render()});
  on('impCancel',()=>{IMP=null;UPL=null;render()});
