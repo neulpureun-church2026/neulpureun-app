@@ -1042,7 +1042,14 @@ function grps(){if(!S.groups||S.gv!==4){S.groups=null;S.gv=4;const jm=(S.members
   ['시설관리','주방','찬양','예배준비','방송','중찬팀'].forEach((n,i)=>G.push({id:'team'+(i+1),cat:'팀',name:n==='중찬팀'?n:n+'팀',leader:'',members:[],pin:'팀장이 이번 달 할 일을 적어 주세요',posts:[]}));
   [['room1','팀장 교류방','leaders','팀장끼리 일정·필요한 것 나누는 방'],['room2','목사님·안수집사 교류방','elders','교회 운영 의논 (목사님·안수집사님만)'],['room3','제직회 교류방','staff','제직(집사 이상) 소통방']].forEach(([id,n,auto,pin])=>G.push({id,cat:'교류방',name:n,auto,leader:'',members:[],pin,posts:[]}));
   ['1셀','2셀','3셀','4셀'].forEach((n,i)=>G.push({id:'cell'+(i+1),cat:'셀',name:'다음세대 '+n,leader:'',members:[],pin:'셀 모임 시간·장소를 셀리더가 적어 주세요',posts:i===0?[['셀리더','이번 달 감사·큐티 챌린지 시작! 목표 넘으면 시상 있어요 🎁 (예시)']]:[]}));
-  S.groups=G}syncRooms();return S.groups}
+  S.groups=G}mok2026();syncRooms();return S.groups}
+function mok2026(){if(S.mokV===1||!S.groups||!S.members)return;S.mokV=1;
+ const R=[['mok1','최용',['심명희','유관영','장미','여영호','이민경','나예실']],['mok2','최성환',['김형숙','여영욱','손주식','안강남','김병규','김진숙','김은주']],['mok3','여영신',['최성희','최윤환','김은미','황성현','김민순']],['mok4','이금복',['정은진','최태환','유은아','안영순','송순희','이종임','최충']],['mok5','이금복',['유종천','소두섭','여미순','박홍매','박점숙','조점례','공옥분','안영순','송순희','심명희']]];
+ let no=Math.max(1000,...S.members.map(m=>+m.no||0));const idOf=n=>{let m=S.members.find(x=>x.name===n&&x.status!=='예시');if(!m){m={id:'mk'+(++no),no,name:n,phone:'-',pos:'성도',dept:'-',status:'등록'};S.members.push(m)}return m.id};
+ R.forEach(([gid,lead,names])=>{let g=S.groups.find(x=>x.id===gid);if(!g){g={id:gid,cat:'목장',name:'',leader:'',members:[],pin:'',posts:[]};S.groups.push(g)}
+  g.cat='목장';g.name=gid==='mok5'?'어르신 목장':lead+' 목장';g.leader=idOf(lead);g.members=[...new Set(names.map(idOf))].filter(id=>id!==g.leader);g.invites=[];
+  if(gid==='mok5')g.pin='시니어 목장 · 관리자: 이금복(남) / 안영순·송순희·심명희(여)';else if(!g.pin||/적어 주세요/.test(g.pin))g.pin='2026년 목장 · 목자 '+lead;
+  g.posts=(g.posts||[]).filter(p=>!/\(예시\)/.test(p[1]||''))})}
 const myMid=()=>{const n=me().name.split(' ')[0];return (S.members.find(m=>m.name===n)||{}).id};
 const gCount=g=>g.cat==='전체'?S.members.filter(m=>m.status!=='예시').length:g.members.length;
 const isLeader=g=>g.leader&&g.leader===myMid();
