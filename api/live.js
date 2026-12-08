@@ -1,0 +1,23 @@
+// 늘푸른교회 유튜브 채널이 지금 라이브 중인지 확인 (API 키 없이, 60초 캐시)
+const CH = 'UCajaGZFHIIVx7akKz_Mf_2g';
+function parse(html) {
+  const canon = (html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1];
+  const liveNow = /"isLiveNow":true/.test(html) || /"isLive":true/.test(html);
+  const upcoming = /"isUpcoming":true/.test(html) || /"upcomingEventData"/.test(html);
+  const title = ((html.match(/<meta name="title" content="([^"]*)"/) || [])[1] || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  return { live: !!(canon && liveNow && !upcoming), id: canon || null, title };
+}
+module.exports = async (req, res) => {
+  let out = { live: false, id: null, title: '', checked: new Date().toISOString() };
+  try {
+    const r = await fetch(`https://www.youtube.com/channel/${CH}/live`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' },
+      redirect: 'follow'
+    });
+    Object.assign(out, parse(await r.text()));
+  } catch (e) { out.error = String(e && e.message || e); }
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=30');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.status(200).send(JSON.stringify(out));
+};
+module.exports.parse = parse;
