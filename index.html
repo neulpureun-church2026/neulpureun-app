@@ -114,7 +114,7 @@ body:not(.isadm) .who{display:none!important}
 .ph-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#fff;border-bottom:1px solid #e3e8e5;font-size:17px}
 .ph-body{flex:1;overflow:auto;padding:14px 14px 20px}
 .ph-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#0E8F87;border-top:0}
-.ph-tabs button{background:none;border:0;padding:8px 0 10px;font-size:12px;color:rgba(255,255,255,.72);display:grid;gap:2px;justify-items:center;min-height:56px;cursor:pointer}.ph-tabs button span{font-size:18px}.ph-tabs button.on{color:#fff;font-weight:700}.ph-tabs button.on span{background:rgba(255,255,255,.2);border-radius:99px;padding:2px 14px}.ph-tabs svg{width:22px;height:22px;display:block}
+.ph-tabs button{background:none;border:0;padding:5px 0 4px;font-size:11px;line-height:1.2;color:rgba(255,255,255,.75);display:grid;gap:1px;justify-items:center;min-height:46px;cursor:pointer}.ph-tabs button span{font-size:18px}.ph-tabs button.on{color:#fff;font-weight:700}.ph-tabs button.on span{background:rgba(255,255,255,.2);border-radius:99px;padding:1px 12px}.ph-tabs svg{width:20px;height:20px;display:block}
 .ph-card{background:#fff;border:1px solid #e3e8e5;border-radius:14px;padding:14px;margin:0 0 10px;display:block;width:100%;text-align:left;color:inherit;font:inherit}.ph-card p{margin:6px 0}
 .tiny{font-size:12.5px;color:#6b7b73}.hello{font-size:24px;line-height:1.3;margin:6px 2px 14px;color:#17221d}.ttl{font-size:24px;margin:4px 2px 10px;color:#17221d}
 .verse,.dark{background:#0C5F5A;color:#f3f6f8;border:0}.verse .tiny,.dark .tiny{color:#b9c9d3}.verse p{font-size:17px;line-height:1.6}.big{font-size:24px}
@@ -187,7 +187,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin:0
  .app.vapp.showtop .phone{top:44px}
  .app.vapp .ph-head{flex:none}
  .app.vapp .ph-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
- .app.vapp .ph-tabs{flex:none;padding-bottom:env(safe-area-inset-bottom)}
+ .app.vapp .ph-tabs{flex:none;padding-bottom:max(2px,min(env(safe-area-inset-bottom),12px))}
  body:has(.app.vapp){overflow:hidden}
 }
 @media(display-mode:standalone){.instBtn{display:none!important}}
@@ -1270,7 +1270,7 @@ function dawnStickers(n){const a=A(),base=a.calM||today().slice(0,7),y=Number(ba
  const sel=a.calD&&a.calD.startsWith(pre)?a.calD:null,sl=sel?evs.filter(e=>e.date===sel):[],sAtt=sel?svcs().filter(v=>attOf(sel,v.id,n)).map(v=>v.name):[];
  return `<div class="row-between" style="margin-top:10px"><button class="lnk" id="calPrev" aria-label="이전 달">◀</button><b class="tiny">📅 ${y}년 ${m+1}월 · 🌅 새벽 ${cnt}번</b><button class="lnk" id="calNext" aria-label="다음 달">▶</button></div>
  <div class="stkgrid">${'일월화수목금토'.split('').map(x=>`<span class="tiny">${x}</span>`).join('')}${cells}</div>
- <div class="tiny" style="margin-top:6px;color:#6B756F;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center"><span>⭐ 새벽 출석</span><span><span class="dot ev"></span> 일정</span><span><span class="dot at"></span> 예배 출석</span><span>날짜를 누르면 자세히</span></div>
+ <div class="tiny" style="margin-top:6px;color:#6B756F;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center"><span>⭐ 새벽 출석</span><span style="display:inline-flex;align-items:center;gap:4px"><span class="dot ev"></span>일정</span><span style="display:inline-flex;align-items:center;gap:4px"><span class="dot at"></span>예배 출석</span><span>날짜를 누르면 자세히</span></div>
  ${sel?`<div class="cal-list"><b class="tiny">${Number(sel.slice(5,7))}월 ${Number(sel.slice(8))}일</b>${sAtt.length?`<div class="tiny">✅ 출석: ${sAtt.map(esc).join(', ')}</div>`:''}${sl.map(e=>`<div class="tiny">📌 ${esc(e.title)}${e.who?' · '+esc(e.who):''}</div>`).join('')}${!sl.length&&!sAtt.length?'<div class="tiny">일정이 없어요.</div>':''}</div>`:''}`}
 (function(){const keep=()=>{const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0;render();const p2=document.getElementById('phBody');if(p2)p2.scrollTop=y};
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
