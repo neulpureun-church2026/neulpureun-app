@@ -1025,7 +1025,7 @@ function syncRooms(){const G=S.groups,mem=S.members.filter(m=>m.status!=='예시
  if(g.auto==='leaders')g.members=[...new Set(G.filter(x=>x.cat==='팀'&&x.leader).map(x=>x.leader))];
  if(g.auto==='elders')g.members=mem.filter(m=>['목사','장로','안수집사'].includes(m.pos)).map(m=>m.id);
  if(g.auto==='staff')g.members=mem.filter(m=>['목사','장로','안수집사','권사','집사'].includes(m.pos)).map(m=>m.id)})}
-const canSeeG=g=>{if(g.cat==='전체')return true;if(me().role==='pastor')return true;if(g.auto==='rule'&&g.rule.min==='안수집사'&&g.id==='room2')return ['finance','approver','auditor','staff'].includes(me().role)||g.members.includes(myMid());return seeAllG()&&!g.auto||g.members.includes(myMid())||g.leader===myMid()};
+const canSeeG=g=>{if(g.cat==='전체')return true;if(me().role==='pastor'&&(S.user!=='u0'||!!(S.app&&S.app.gAll)))return true;if(g.auto==='rule'&&g.rule.min==='안수집사'&&g.id==='room2')return ['finance','approver','auditor','staff'].includes(me().role)||g.members.includes(myMid());return seeAllG()&&!g.auto||g.members.includes(myMid())||g.leader===myMid()};
 function grps(){if(!S.groups||S.gv!==4){S.groups=null;S.gv=4;const jm=(S.members.find(m=>m.name==='장미')||{}).id;const G=JSON.parse(JSON.stringify(GROUPS));
   const cat={all:'전체',women:'성인',choir:'성인',youth:'다음세대'};G.forEach(g=>{g.cat=cat[g.id];g.leader='';g.members=[];delete g.n});
   
@@ -1039,7 +1039,7 @@ function grps(){if(!S.groups||S.gv!==4){S.groups=null;S.gv=4;const jm=(S.members
 const myMid=()=>{const n=me().name.split(' ')[0];return (S.members.find(m=>m.name===n)||{}).id};
 const gCount=g=>g.cat==='전체'?S.members.filter(m=>m.status!=='예시').length:g.members.length;
 const isLeader=g=>g.leader&&g.leader===myMid();
-const seeAllG=()=>['pastor','staff'].includes(me().role);
+const seeAllG=()=>['pastor','staff'].includes(me().role)&&(S.user!=='u0'||!!(S.app&&S.app.gAll));
 const SERMONS=[['주일 오후예배','오늘 오후 예배','밴드에서 보기','2026-12-06','https://band.us/band/3003960/post/1267868878'],['주일예배','오늘 주일 예배','밴드에서 보기','2026-12-06','https://band.us/band/3003960/post/1267868877'],['주일예배','한 번 더 사랑하라','요일 4:7-12','2026-11-29'],['연합금요기도회','기도의 자리를 지키라','눅 18:1-8','2026-12-04'],['주일예배','감사의 제사','시 50:14-23','2026-11-22'],['수요예배','빛과 소금','마 5:13-16','2026-11-25']];
 const TEN=[[1,19,2],[1,19,3],[1,19,6],[1,19,7],[1,19,11],[1,19,12],[1,19,13],[1,19,14],[1,19,15],[1,19,16]];
 const greet=()=>{const h=new Date().getHours();return h<12?'평안한 아침입니다':h<18?'평안한 오후입니다':'평안한 저녁입니다'};
@@ -1504,7 +1504,7 @@ function appGroup(){const a=A(),canPost=['pastor','staff'].includes(me().role);
   ${leaveBox(g)}
   ${g.posts.map(p=>`<div class="ph-card"><b>${p[2]?'<span class="pill w">📌 공지</span> ':''}${esc(p[0])}</b><p>${esc(p[1])}</p><span class="tiny">읽음 ${9+p[1].length%7}</span></div>`).join('')||'<p class="tiny">아직 글이 없습니다.</p>'}`}
  const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).sort((x,y)=>x.date<y.date?-1:1).slice(0,6);
- return `<h2 class="ttl">모임</h2>
+ return `<div class="sec-h"><h2 class="ttl">모임</h2>${S.user==='u0'?`<div class="seg sm"><button data-gall="0" class="${a.gAll?'':'on'}">내 모임</button><button data-gall="1" class="${a.gAll?'on':''}">전체 보기</button></div>`:''}</div>
  ${(()=>{const mid=myMid(),all=seeAllG();const blk=(c,lab)=>{const gs=grps().filter(g=>g.cat===c&&canSeeG(g));return gs.length?`${c!=='전체'?`<div class="sec-h"><b>${lab}</b></div>`:''}${gs.map(g=>`<button class="ph-card grp" data-grp="${g.id}"><b>${esc(g.name)} ${g.members.includes(mid)||g.leader===mid?'<span class="pill ok">내 모임</span>':''}${g.leader===mid?' <span class="pill w">'+gLead(g.cat)+'</span>':''}</b><span class="tiny">${gCount(g)}명${g.leader?' · '+gLead(g.cat)+' '+esc(mName(g.leader)):''} · 📌 ${esc(g.pin)}</span></button>`).join('')}`:''};const labOf=c=>(GCATS.find(x=>x[0]===c)||[c,c])[1];return blk('전체','교회 전체')+DEPTS.map(([k,hl,cats])=>{const inner=cats.map(c=>blk(c,labOf(c))).join('');return inner?`<div class="dept-h">${hl}</div>`+deptChal(k)+inner:''}).join('')})()}
  ${(()=>{const iv=grps().filter(g=>(g.invites||[]).includes(myMid()));return iv.map(g=>`<div class="ph-card pin"><b>📩 ${esc(g.name)} 초대</b><div class="tiny">${g.leader?esc(mName(g.leader))+' '+gLead(g.cat)+'님이 ':''}초대했습니다.</div><button class="btn sm" data-inv="${g.id}|y">수락</button> <button class="btn sm ghost" data-inv="${g.id}|n">거절</button></div>`).join('')})()}
  ${seeAllG()?'':'<p class="tiny">내가 속한 방만 보입니다. 목자·팀장·셀리더가 초대하면 수락해서 들어갑니다.</p>'}
@@ -1552,6 +1552,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{a.posts=a.posts.filter(x=>x.id!==b.dataset.del);re()});
  document.querySelectorAll('[data-grp]').forEach(b=>b.onclick=()=>{a.group=b.dataset.grp;top()});on('gBack',()=>{a.gview='feed';a.group=null;top()});
  document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{const[g,i]=b.dataset.vote.split('|');a.votes[g]=Number(i);re()});
+ document.querySelectorAll('[data-gall]').forEach(b=>b.onclick=()=>{a.gAll=b.dataset.gall==='1';re()});
  document.querySelectorAll('[data-rsv]').forEach(b=>b.onclick=()=>{const id=b.dataset.rsv;S.rsvps=S.rsvps||{};S.rsvps[id]=S.rsvps[id]||{};S.rsvps[id][S.user]=S.rsvps[id][S.user]?0:1;save();re()});
  on('gnPost',()=>{const t=$('gnText').value.trim();if(!t)return;const g=grps().find(x=>x.id===a.group);const nt=$('gnNotice')&&$('gnNotice').checked;g.posts.unshift([me().name,t,nt]);log(g.name+(nt?' 공지':' 글')+' 등록');if(nt)alertMsg(`${g.name}에 공지를 올렸습니다. 실제 버전에서는 구성원에게 알림이 갑니다.`);re()});
  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{a.ck=b.dataset.ck;re()});
