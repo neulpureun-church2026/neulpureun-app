@@ -380,7 +380,7 @@ V.members=()=>{S.families=S.families||[];const tab=S.mTab||'list',edit=['pastor'
  const tb=tabBar('mt',tab,[['list','전체 명단'],['family','가족별'],['group','모임·목장'],['join','앱 입장']]);
  if(tab==='family')return tb+famView(edit);
  if(tab==='group')return tb+grpView(edit);
- if(tab==='join')return tb+`<div class="pcjoin">${useAdmin()}${joinAdmin()}${acctAdmin()}</div>`;
+ if(tab==='join')return tb+`<div class="pcjoin">${useAdmin()}${vlogAdmin()}${joinAdmin()}${acctAdmin()}</div>`;
  const q=(S.q||'').trim();const list=S.members.filter(m=>!q||m.name.includes(q)||m.dept.includes(q)||m.pos.includes(q)||((famOf(m.id)||{}).name||'').includes(q)).slice().sort((a,b)=>posRank(a.pos)-posRank(b.pos)||a.name.localeCompare(b.name,'ko'));
  const dup=n=>S.members.filter(m=>m.name===n).length>1;
  const counts=POS_ORDER.map(p=>[p,S.members.filter(m=>m.pos===p).length]).filter(x=>x[1]);
@@ -1192,6 +1192,18 @@ function loginScreen(){const a=A(),r=(S.joinReqs||[]).find(x=>x.id===a.myReq);
 
 // 📱 앱 사용 현황: 하루 한 번 '마지막 접속'만 기록
 function seenMark(){try{const u=me();if(!u||u.role==='guest'||['u8','u7'].includes(u.id))return;S.seen=S.seen||{};const d=today(),now=new Date(),hmv=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),r=S.seen[u.id];if(r&&r.d===d&&r.ts&&now-new Date(r.ts)<30*60000)return;const base=u.base||u.name.split(' ')[0];const m=u.mid?S.members.find(x=>x.id===u.mid):S.members.find(x=>x.name===base&&x.status!=='예시');S.seen[u.id]={d,hm:hmv,ts:now.toISOString(),first:r?r.first:d,mid:m?m.id:null,name:u.name};setTimeout(save,0)}catch(_){}}
+
+// 👀 화면 방문 기록 (시험 기간 한정 · 임원 이상만 기록 · 운영 관리자만 열람)
+const VLOG_UNTIL='2027-01-31';
+const TAB_L={home:'홈',bible:'성경',qt:'큐티·공부',share:'나눔',group:'모임',admin:'관리'},ADM_L={live:'방송',notice:'공지 쓰기',room:'방 만들기',att:'출석 현황',join:'입장 승인',todo:'처리할 일',event:'일정 올리기',word:'목사님 말씀',chal:'챌린지',rooms:'모임 관리'};
+function scrName(){try{if(S.view!=='app'){const m=MENUS.find(x=>x[0]===S.view);return 'PC · '+(m?m[1]:S.view)}const a=A();let n=TAB_L[a.tab||'home']||a.tab;if(a.tab==='admin'&&a.adm)n+=' › '+(ADM_L[a.adm]||a.adm);if(a.tab==='group'&&a.group){const g=grps().find(x=>x.id===a.group);if(g)n+=' › '+g.name}if(a.serm)n+=' › 설교';return n}catch(_){return '?'}}
+let _vLast='';
+function vMark(){try{const u=me();if(!u||['member','guest'].includes(u.role)||['u0','u8'].includes(u.id)||today()>VLOG_UNTIL)return;const sc=scrName(),k=u.id+'|'+sc;if(k===_vLast)return;_vLast=k;S.vlog=S.vlog||[];const now=new Date(),t=today()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');const L=S.vlog[0];if(L&&L.u===u.id&&L.s===sc&&L.t===t)return;S.vlog.unshift({u:u.id,n:u.name,s:sc,t});if(S.vlog.length>400)S.vlog.length=400;setTimeout(save,0)}catch(_){}}
+function vlogAdmin(){if(S.user!=='u0')return '';const L=S.vlog||[],who=[...new Set(L.map(x=>x.n))],f=A().vF||'';const R=L.filter(x=>!f||x.n===f).slice(0,40);
+ return `<div class="ph-card"><b>👀 화면 기록 <span class="tiny">(운영 관리자만 보임 · ${VLOG_UNTIL.slice(5).replace('-','/')}까지)</span></b>
+ <select class="ph-in" id="vF" style="margin:6px 0"><option value="">모든 분</option>${who.map(n=>`<option ${n===f?'selected':''}>${esc(n)}</option>`).join('')}</select>
+ ${R.map(x=>`<div class="row-between tiny" style="padding:2px 0"><span>${esc(x.t.slice(5).replace('-','/'))} · <b>${esc(x.n)}</b></span><span>${esc(x.s)}</span></div>`).join('')||'<p class="tiny">아직 기록이 없어요.</p>'}</div>`}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='vF'){A().vF=e.target.value;render()}});
 function useAdmin(){const M=S.members.filter(m=>m.status!=='예시').sort((a,b)=>a.name.localeCompare(b.name,'ko'));const seen=Object.values(S.seen||{}),by={};seen.forEach(x=>{if(x.mid&&(!by[x.mid]||(by[x.mid].ts||by[x.mid].d||'')<(x.ts||x.d||'')))by[x.mid]=x});(S.accounts||[]).forEach(a=>{if(a.mid&&!by[a.mid])by[a.mid]={d:null}});
  const on=M.filter(m=>by[m.id]),off=M.filter(m=>!by[m.id]),f=A().useF||'off';
  const row=m=>{const x=by[m.id];return `<div class="row-between jrow"><span><b>${esc(m.name)}</b> <span class="tiny">${esc(m.pos||'')}</span></span>${x?`<span class="tiny">${x.d?'마지막 접속 '+x.d.slice(5).replace('-','/')+(x.hm?' '+x.hm:''):'가입함'}</span>`:`<button class="btn sm" data-uinv="${m.id}">✉️ 초대 링크</button>`}</div>`};
@@ -1275,7 +1287,7 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
   <button class="btn" id="rmGo" style="width:100%;margin-top:8px">방 만들기</button></div>`}
  if(sub==='att')return `<div class="sec-h">${back}<b>📍 주일 출석</b><span></span></div>${attAdmin()}`;
  if(sub==='chal')return `<div class="sec-h">${back}<b>🏁 챌린지</b><span></span></div>${chalAdmin()}`;
- if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${useAdmin()}${joinAdmin()}${acctAdmin()}`;
+ if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${useAdmin()}${vlogAdmin()}${joinAdmin()}${acctAdmin()}`;
  if(sub==='todo')return `<div class="sec-h">${back}<b>✅ 처리할 일 ${todo.length}건</b><span></span></div>${todo.map(t=>`<div class="ph-card"><div><span class="pill">${t[0]} ${t[1]}</span></div><p>${esc(t[2])}</p>${t[3]}</div>`).join('')||'<div class="ph-card"><p class="tiny">처리할 일이 없습니다. 👍</p></div>'}`;
  const tiles=[['live','🔴',S.live?'방송 중':'방송 시작','유튜브 링크'],['notice','📢','공지 쓰기','전체·방별 공지'],['room','🚪','방 만들기','직분별·초대'],['att','📍','출석 현황','주일·새벽'],['join','👋',`입장 승인${(S.joinReqs||[]).filter(x=>x.status==='대기').length?' '+(S.joinReqs||[]).filter(x=>x.status==='대기').length:''}`,'링크·초대'],['todo','✅',`처리할 일${todo.length?' '+todo.length:''}`,'요청 승인'],
   ...(['pastor','staff'].includes(r)?[['event','📅','일정 올리기','교회 일정']]:[]),
@@ -1525,7 +1537,7 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
  <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
 
 function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모'],['fin2',2002,'여영호','집사']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
-function render(){if(innerWidth<=600)S.view='app';seenMark();try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
+function render(){if(innerWidth<=600)S.view='app';seenMark();setTimeout(vMark,0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
