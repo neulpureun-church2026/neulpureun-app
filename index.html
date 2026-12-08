@@ -1456,7 +1456,7 @@ function qtTodayCard(dt){const a=A(),pl=qtPlanOf(dt),r=pl&&qtParseRef(pl),adm=![
  const vs=qtVerses(r),open=a.qtOpen!==false;
  return `<div class="ph-card qtp"><div class="row-between"><span class="tiny">📖 매일성경 · ${Number(dt.slice(5,7))}월 ${Number(dt.slice(8))}일</span><span>${isLeadPastor()?'<button class="lnk" id="qtnRev">풀이 승인</button> ':''}${adm?'<button class="lnk" data-qtadm="1">본문 관리</button>':''}</span></div>
  <b class="qtref">${qtRefTxt(r)}</b>${r.title?`<div class="qttl">${esc(r.title.split(/\s*·\s*(?=찬송)/)[0])}</div>${/찬송\s*\d+/.test(r.title)?`<div class="tiny">🎵 ${esc(r.title.match(/찬송\s*\d+장?/)[0])}</div>`:''}`:''}
- ${qtNoteHtml(dt)}${open?`<div class="qtv">${vs.map(([c,v,t],i)=>{if(i>0&&vs[i-1][2]===t)return '';let e=v;while(vs[i+(e-v)+1]&&vs[i+(e-v)+1][2]===t)e++;return `<p><sup>${(i===0||v===0)&&r.c2!==r.c1?(c+1)+':':''}${v+1}${e>v?'-'+(e+1):''}</sup>${esc(t)}</p>`}).join('')}</div>`:''}
+ ${open?`<div class="qtv">${vs.map(([c,v,t],i)=>{if(i>0&&vs[i-1][2]===t)return '';let e=v;while(vs[i+(e-v)+1]&&vs[i+(e-v)+1][2]===t)e++;return `<p><sup>${(i===0||v===0)&&r.c2!==r.c1?(c+1)+':':''}${v+1}${e>v?'-'+(e+1):''}</sup>${esc(t)}</p>`}).join('')}</div>`:''}${qtNoteHtml(dt)}
  <div class="row-between"><button class="lnk" id="qtFold">${open?'본문 접기 ▲':'본문 펼치기 ▼ ('+vs.length+'절)'}</button><button class="lnk" data-go="${r.bi}|${r.c1}" data-tabgo="bible">성경에서 보기 ›</button></div></div>`}
 function qtAdmin(){const P=Object.assign({},QT_SEED,S.qtPlan||{}),ks=Object.keys(P).filter(k=>k>=today()&&P[k]!=='-').sort();return `<div class="rd-top"><button class="lnk" id="qtaBack">‹ 큐티</button><b>매일성경 본문 입력</b><span></span></div>
  <div class="ph-card"><div class="tiny">한 줄에 하루씩 붙여 넣으세요. 날짜 다음에 본문, 제목은 있어도 되고 없어도 돼요.</div>
