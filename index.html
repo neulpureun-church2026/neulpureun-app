@@ -211,7 +211,7 @@ const USERS=[
  {id:'u4',name:'여영신 안수집사',role:'auditor',label:'감사 담당'},
  {id:'u5',name:'이금복 안수집사',role:'staff',label:'행정 봉사자'},
  {id:'u6',name:'장미 집사',role:'member',label:'성도 (휴대폰)'},
- {id:'u0',name:'운영 관리자',role:'pastor',label:'운영 관리자 (재정·헌금 제외)'},
+ {id:'u0',name:'김병규 집사',role:'pastor',label:'운영 관리자 (재정·헌금 제외)'},
  {id:'u7',name:'처음 설치한 분',role:'guest',label:'로그인 전 (처음 설치)'},
  {id:'u8',name:'방송실',role:'member',label:'방송 송출 전용'}];
 const MENUS=[
@@ -1191,7 +1191,7 @@ function loginScreen(){const a=A(),r=(S.joinReqs||[]).find(x=>x.id===a.myReq);
  <div class="ph-card"><b>개인 초대 링크를 받으셨나요?</b><input class="ph-in" id="lgCode" value="${esc((()=>{try{return sessionStorage.getItem('npc-inv')||''}catch(_){return ''}})())}" placeholder="초대 코드 6자리 (예: AB12CD)" style="text-transform:uppercase"><button class="btn ghost" id="lgInv" style="width:100%">초대로 바로 들어가기</button><p class="tiny">초대 링크로 열었다면 코드가 이미 들어가 있어요. 버튼만 누르세요.</p></div>`}
 
 // 📱 앱 사용 현황: 하루 한 번 '마지막 접속'만 기록
-function seenMark(){try{const u=me();if(!u||u.role==='guest'||['u0','u8','u7'].includes(u.id))return;S.seen=S.seen||{};const d=today(),r=S.seen[u.id];if(r&&r.d===d)return;const base=u.base||u.name.split(' ')[0];const m=u.mid?S.members.find(x=>x.id===u.mid):S.members.find(x=>x.name===base&&x.status!=='예시');S.seen[u.id]={d,first:r?r.first:d,mid:m?m.id:null,name:u.name};setTimeout(save,0)}catch(_){}}
+function seenMark(){try{const u=me();if(!u||u.role==='guest'||['u8','u7'].includes(u.id))return;S.seen=S.seen||{};const d=today(),r=S.seen[u.id];if(r&&r.d===d)return;const base=u.base||u.name.split(' ')[0];const m=u.mid?S.members.find(x=>x.id===u.mid):S.members.find(x=>x.name===base&&x.status!=='예시');S.seen[u.id]={d,first:r?r.first:d,mid:m?m.id:null,name:u.name};setTimeout(save,0)}catch(_){}}
 function useAdmin(){const M=S.members.filter(m=>m.status!=='예시').sort((a,b)=>a.name.localeCompare(b.name,'ko'));const seen=Object.values(S.seen||{}),by={};seen.forEach(x=>{if(x.mid&&(!by[x.mid]||by[x.mid].d<x.d))by[x.mid]=x});(S.accounts||[]).forEach(a=>{if(a.mid&&!by[a.mid])by[a.mid]={d:null}});
  const on=M.filter(m=>by[m.id]),off=M.filter(m=>!by[m.id]),f=A().useF||'off';
  const row=m=>{const x=by[m.id];return `<div class="row-between jrow"><span><b>${esc(m.name)}</b> <span class="tiny">${esc(m.pos||'')}</span></span>${x?`<span class="tiny">${x.d?'마지막 접속 '+x.d.slice(5).replace('-','/'):'가입함'}</span>`:`<button class="btn sm" data-uinv="${m.id}">✉️ 초대 링크</button>`}</div>`};
