@@ -350,7 +350,7 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
   last=j;ver=res.data[0].updated_at;if(window._sbErr){window._sbErr=0;syncBadge('ok')}}
  function SYNCpush(){if(!ready)return;clearTimeout(t);t=setTimeout(()=>{t=null;up()},700)}
  sb.channel('npc').on('postgres_changes',{event:'*',schema:'public',table:'app_state',filter:'id=eq.'+ROW},m=>{const n=m.new;if(!n||n.by===ME)return;take(n.data,n.updated_at)}).subscribe();
- setInterval(async()=>{if(!ready||t||busyUp)return;const{data}=await sb.from('app_state').select('data,updated_at').eq('id',ROW).maybeSingle();if(data)take(data.data,data.updated_at)},20000);
+ setInterval(async()=>{if(!ready||t||busyUp||document.hidden)return;const h=await sb.from('app_state').select('updated_at').eq('id',ROW).maybeSingle();if(!h.data||h.data.updated_at===ver)return;const{data}=await sb.from('app_state').select('data,updated_at').eq('id',ROW).maybeSingle();if(data)take(data.data,data.updated_at)},20000);
  setTimeout(load,0);
  return{push:SYNCpush}})();
 function syncBadge(st,msg){let b=document.getElementById('syncBadge');if(!b){b=document.createElement('div');b.id='syncBadge';document.body.appendChild(b)}
