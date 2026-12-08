@@ -1346,7 +1346,7 @@ try{if(new URLSearchParams(location.search).get('install')==='1'){history.replac
 function instModal(){if(!window._wantInst)return;window._wantInst=0;$('mTitle').textContent='📲 바탕화면에 아이콘 만들기';$('mText').textContent='아래 [아이콘 만들기]를 누르고, 나오는 창에서 [설치]를 누르세요.';$('mYes').textContent='아이콘 만들기';$('mNo').style.display='';$('mNo').onclick=()=>$('modal').classList.remove('on');$('modal').classList.add('on');$('mYes').onclick=()=>{$('modal').classList.remove('on');document.getElementById('instBtn')&&document.getElementById('instBtn').click()}}
 window.addEventListener('beforeinstallprompt',()=>setTimeout(instModal,300));
 window.addEventListener('load',()=>setTimeout(()=>{if(window._wantInst&&!window._dp)instModal()},2500));
-function INST(){const st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;let done=false;try{done=localStorage.getItem('npc-inst')==='1'}catch(_){}return (st||done)?'':'<button class="instBtn" id="instBtn">📲 아이콘 만들기</button>'}
+function INST(){const st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;return st?'':'<button class="instBtn" id="instBtn">📲 아이콘 만들기</button>'}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#instBtn');if(!b)return;
  if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+'/?install=1');return}
  if(inAppName()){alertMsg('📲 '+inAppName()+' 안에서는 아이콘을 만들 수 없어요.\n\n오른쪽 위(또는 아래) ⋮ · ⋯ 메뉴 → [다른 브라우저로 열기]를 누른 뒤, 거기서 다시 [📲 아이콘 만들기]를 눌러 주세요.');return}
