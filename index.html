@@ -105,12 +105,17 @@ table.duty tr.past td{opacity:.5}table.duty tr.next td{background:#fbefd6;color:
 .ph-card.live.worship-now{animation-name:wnGlowR;border-color:#e0574a!important}
 .worship-now::after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:wnShine 3.6s ease-in-out infinite;pointer-events:none}
 .wn-tag{display:inline-block;font-size:12px;font-weight:700;color:#0E8F87;background:#E0F4F2;border-radius:99px;padding:2px 10px;margin-bottom:6px;animation:wnFade 3s ease-in-out infinite}
-.worship-now #attIn{animation:wnBtn 3s ease-in-out infinite}
+.worship-now #attIn{animation:wnBtn 4.5s ease-in-out infinite}
 @keyframes wnGlow{0%,100%{box-shadow:0 0 0 0 rgba(14,143,135,.0)}50%{box-shadow:0 0 0 6px rgba(14,143,135,.18),0 0 18px rgba(14,143,135,.35)}}
 @keyframes wnGlowR{0%,100%{box-shadow:0 0 0 0 rgba(217,48,37,0)}50%{box-shadow:0 0 0 6px rgba(217,48,37,.15),0 0 18px rgba(217,48,37,.3)}}
 @keyframes wnShine{0%{left:-60%}55%,100%{left:130%}}
 @keyframes wnFade{0%,100%{opacity:1}50%{opacity:.45}}
-@keyframes wnBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes wnBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+.ph-card.att.worship-now{animation:wnSoft 4.5s ease-in-out infinite;border-color:#9fd6d1!important}
+.ph-card.att.worship-now::after{display:none}
+.worship-now #attIn{position:relative;overflow:hidden}
+.worship-now #attIn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:wnShine 4.5s ease-in-out infinite}
+@keyframes wnSoft{0%,100%{box-shadow:0 0 0 0 rgba(14,143,135,0)}50%{box-shadow:0 0 10px rgba(14,143,135,.16)}}
 @media (prefers-reduced-motion:reduce){.worship-now,.worship-now::after,.wn-tag,.worship-now #attIn{animation:none}}@keyframes blink{50%{opacity:.25}}
 .serm-open{all:unset;cursor:pointer;flex:1;display:block}.serm-open:focus-visible{outline:2px solid #0E8F87;border-radius:6px}
 .cm-act{display:flex;gap:14px}.lnk.liked{color:#c0392b;font-weight:700}.cm-rep{margin:8px 0 0 10px;padding:8px 0 0 10px;border-left:3px solid #e3ebe6}.cm-rep p{margin:4px 0}
