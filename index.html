@@ -1432,8 +1432,8 @@ function appReader(){const a=A(),B=bible(),bk=B[a.book],ch=bk[2][a.ch],key=a.boo
  <div class="row-between"><button class="btn ghost sm" id="prevCh" ${a.book===0&&a.ch===0?'disabled':''}>‹ 이전 장</button><button class="btn sm" id="nextCh" ${a.book===65&&a.ch===B[65][2].length-1?'disabled':''}>다음 장 ›</button></div>`}
 function wonGrid(txt,cols=15,rows=6){const cs=[...txt.replace(/\n/g,' ')];const n=Math.max(rows,Math.ceil((cs.length+1)/cols))*cols;let h='';for(let i=0;i<n;i++)h+=`<span>${esc(cs[i]||'')}</span>`;return `<div class="wongo" style="grid-template-columns:repeat(${cols},1fr)">${h}</div>`}
 
-const QT_SEED={'2026-12-09':'이사야 48:1-11 새 일을 약속하시는 하나님 · 찬송 336장'};
-const qtPlanOf=d=>(S.qtPlan||{})[d]||QT_SEED[d];
+const QT_SEED={'2026-12-09':'이사야 48:1-11 새 일을 약속하시는 하나님 · 찬송 336장','2026-12-10':'이사야 48:12-22 처음이요 마지막이신 주 · 찬송 288장','2026-12-11':'이사야 49:1-13 감추어진 종, 열방의 빛 · 찬송 171장','2026-12-12':'이사야 49:14-50:3 손바닥에 새기신 이름 · 찬송 304장','2026-12-13':'이사야 50:4-51:8 흑암 속의 반석 · 찬송 336장','2026-12-14':'이사야 51:9-16 위로하는 자, 나 곧 나이니라 · 찬송 545장','2026-12-15':'이사야 51:17-52:12 왕의 귀환 · 찬송 585장','2026-12-16':'이사야 52:13-53:12 낮아진 얼굴, 존귀한 이름 · 찬송 150장','2026-12-17':'이사야 54:1-17 잠시의 버림, 영원한 자비 · 찬송 299장','2026-12-18':'이사야 55:1-13 헛되지 않은 말씀, 돌아오는 삶 · 찬송 528장','2026-12-19':'이사야 56:1-8 두 팔 벌려 모으시는 공동체 · 찬송 220장','2026-12-20':'이사야 56:9-57:13 제 길로 가는 사람들 · 찬송 322장','2026-12-21':'이사야 57:14-21 돋우고 돋우어 내주신 길 · 찬송 519장','2026-12-22':'이사야 58:1-14 참된 금식, 참된 경건 · 찬송 218장','2026-12-23':'이사야 59:1-21 어둠을 뚫고 오시는 구속자 · 찬송 274장','2026-12-24':'이사야 60:1-22 벅차오르고 또 화창하리니 · 찬송 550장','2026-12-25':'이사야 61:1-11 시온에 선포된 은혜의 해 · 찬송 115장','2026-12-26':'이사야 62:1-12 찾은 바 된 성읍, 거룩한 이름 · 찬송 620장','2026-12-27':'이사야 63:1-14 붉은 옷을 입으신 하나님 · 찬송 63장','2026-12-28':'이사야 63:15-64:12 주는 우리 아버지시라 · 찬송 280장','2026-12-29':'이사야 65:1-16 갈라진 운명 · 찬송 525장','2026-12-30':'이사야 65:17-25 새 하늘과 새 땅 · 찬송 177장','2026-12-31':'이사야 66:1-24 열방의 구원과 심판 · 찬송 69장'};
+const qtPlanOf=d=>{const v=(S.qtPlan||{})[d]||QT_SEED[d];return v==='-'?'':v};
 function qtParseRef(t){const B=bible();t=String(t||'').trim().replace(/\s+/g,' ');const m=t.match(/^([1-3]?\s?[가-힣]+)\s*(\d+)(?:\s*[:장]\s*(\d+)(?:절)?)?(?:\s*[-~]\s*(?:(\d+)\s*[:장]\s*)?(\d+)(?:절)?)?\s*(.*)$/);if(!m)return null;const nm=m[1].replace(/\s/g,'');let bi=B.findIndex(b=>b[0]===nm);if(bi<0)bi=B.findIndex(b=>b[1]===nm);if(bi<0)bi=B.findIndex(b=>b[0].startsWith(nm));if(bi<0)return null;
  const c1=+m[2]-1;if(!B[bi][2][c1])return null;let v1=m[3]?+m[3]-1:0,c2=c1,v2;if(m[5]){if(m[4])c2=+m[4]-1;v2=+m[5]-1;if(!m[3]){c2=+m[5]-1;v2=null}}else v2=m[3]?v1:null;if(!B[bi][2][c2])c2=c1;if(v2==null)v2=B[bi][2][c2].length-1;v2=Math.min(v2,B[bi][2][c2].length-1);
  return {bi,c1,v1,c2,v2,title:m[6].replace(/^[()\[\]·\-–\s]+|[()\[\]\s]+$/g,'')}}
@@ -1447,7 +1447,7 @@ function qtTodayCard(dt){const a=A(),pl=qtPlanOf(dt),r=pl&&qtParseRef(pl),adm=![
  <b class="qtref">${qtRefTxt(r)}</b>${r.title?`<div class="qttl">${esc(r.title.split(/\s*·\s*(?=찬송)/)[0])}</div>${/찬송\s*\d+/.test(r.title)?`<div class="tiny">🎵 ${esc(r.title.match(/찬송\s*\d+장?/)[0])}</div>`:''}`:''}
  ${open?`<div class="qtv">${vs.map(([c,v,t],i)=>{if(i>0&&vs[i-1][2]===t)return '';let e=v;while(vs[i+(e-v)+1]&&vs[i+(e-v)+1][2]===t)e++;return `<p><sup>${(i===0||v===0)&&r.c2!==r.c1?(c+1)+':':''}${v+1}${e>v?'-'+(e+1):''}</sup>${esc(t)}</p>`}).join('')}</div>`:''}
  <div class="row-between"><button class="lnk" id="qtFold">${open?'본문 접기 ▲':'본문 펼치기 ▼ ('+vs.length+'절)'}</button><button class="lnk" data-go="${r.bi}|${r.c1}" data-tabgo="bible">성경에서 보기 ›</button></div></div>`}
-function qtAdmin(){const P=S.qtPlan||{},ks=Object.keys(P).filter(k=>k>=today()).sort();return `<div class="rd-top"><button class="lnk" id="qtaBack">‹ 큐티</button><b>매일성경 본문 입력</b><span></span></div>
+function qtAdmin(){const P=Object.assign({},QT_SEED,S.qtPlan||{}),ks=Object.keys(P).filter(k=>k>=today()&&P[k]!=='-').sort();return `<div class="rd-top"><button class="lnk" id="qtaBack">‹ 큐티</button><b>매일성경 본문 입력</b><span></span></div>
  <div class="ph-card"><div class="tiny">한 줄에 하루씩 붙여 넣으세요. 날짜 다음에 본문, 제목은 있어도 되고 없어도 돼요.</div>
  <textarea class="ph-in" id="qtaText" rows="8" placeholder="12/9 마태복음 5:1-12 팔복&#10;12/10 마 5:13-20&#10;12/11 마 5:21-32"></textarea>
  <button class="btn" id="qtaGo" style="width:100%">저장하기</button><p class="tiny">날짜를 빼고 적으면 윗줄 다음 날로 들어가요. '마', '마태복음' 모두 됩니다.</p></div>
@@ -1517,7 +1517,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  document.querySelectorAll('[data-qtadm]').forEach(b=>b.onclick=()=>{a.qtAdm=true;top()});
  on('qtaBack',()=>{a.qtAdm=false;top()});on('qtFold',()=>{a.qtOpen=a.qtOpen===false;re()});
  on('qtaGo',()=>{const {out,bad}=qtBulk($('qtaText').value);const n=Object.keys(out).length;if(!n){alertMsg('읽을 수 있는 줄이 없어요.\n예) 12/9 마태복음 5:1-12');return}S.qtPlan=Object.assign(S.qtPlan||{},out);log('매일성경 본문 '+n+'일 입력');save();re();alertMsg(n+'일 본문을 저장했어요.'+(bad.length?'\n\n못 읽은 줄 '+bad.length+'개:\n'+bad.slice(0,5).join('\n'):''))});
- document.querySelectorAll('[data-qtdel]').forEach(b=>b.onclick=()=>{if(S.qtPlan){delete S.qtPlan[b.dataset.qtdel];save();re()}});
+ document.querySelectorAll('[data-qtdel]').forEach(b=>b.onclick=()=>{S.qtPlan=S.qtPlan||{};const k=b.dataset.qtdel;if(QT_SEED[k])S.qtPlan[k]='-';else delete S.qtPlan[k];save();re()});
  on('qtSave',()=>{const t=(a.qtDraft||'').trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}a.qt[today()]=t;a.qtDraft='';a.qtEdit=false;re()});
  on('qtEdit',()=>{a.qtEdit=true;a.qtDraft=a.qt[today()];re()});
  document.querySelectorAll('[data-mem]').forEach(b=>b.onclick=()=>{a.memOpen=Number(b.dataset.mem);top()});
