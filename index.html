@@ -892,7 +892,7 @@ const deptOf=g=>['셀','다음세대'].includes(g.cat)?'다음세대':['목장',
 const DEPTS=[['장년부','🌳 장년부',['목장','성인']],['다음세대','🌱 다음세대',['셀','다음세대']],['함께','🤝 함께하는 방',['교류방','팀']]];
 const gLead=c=>c==='목장'?'목자':c==='셀'?'셀리더':c==='팀'?'팀장':c==='교류방'?'방장':'리더';
 const CK=[['성경 1장','📖',1],['큐티','✍️',3],['암송 1개','🧠',2],['나눔 글','💬',2],['참석 응답','🙋',1]];
-function myCk(){const a=A();return [Object.keys(a.read||{}).length,Object.keys(a.qt||{}).length,Object.values(a.mem||{}).filter(Boolean).length,(a.posts||[]).filter(p=>p.mine).length,Object.values(a.rsvp||{}).filter(v=>v==='y').length]}
+function myCk(){const a=A();return [Object.keys(a.read||{}).length,Object.keys(myQt()||{}).length,Object.values(a.mem||{}).filter(Boolean).length,(a.posts||[]).filter(p=>p.mine).length,Object.values(a.rsvp||{}).filter(v=>v==='y').length]}
 const ckSum=arr=>arr.reduce((t,n,i)=>t+n*CK[i][2],0);
 const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%9973;return h};
 const ckOf=mid=>mid&&mid===myMid()?ckSum(myCk()):12+hsh(mid+'ck')%40;
@@ -1334,7 +1334,7 @@ function admTodo(){const r=me().role,out=[];
  if(r==='pastor'||S.user==='u0'){const n=(S.feedback||[]).filter(f=>f.status!=='완료').length;if(n)out.push(['💬','성도 의견',`새 의견 ${n}건`,`<button class="btn sm" data-adm="fb">보러 가기</button>`])}
  return out}
 const BK_MONEY=['opening','offerings','txns','expenses','budgets','budgetsY','rcpt','rreqs'];
-function bkData(){const o={};for(const k in S){if(LOCAL_KEYS.includes(k)||k==='app')continue;if(!moneyOK()&&BK_MONEY.includes(k))continue;o[k]=S[k]}o.app={};SHARED_APP.forEach(k=>{if(S.app&&S.app[k]!==undefined)o.app[k]=S.app[k]});return {_npc:'늘푸른교회 백업',_at:new Date().toISOString(),_by:me().name,_money:moneyOK(),data:JSON.parse(JSON.stringify(o))}}
+function bkData(){const o={};for(const k in S){if(LOCAL_KEYS.includes(k)||k==='app'||k==='qtMine')continue;if(!moneyOK()&&BK_MONEY.includes(k))continue;o[k]=S[k]}o.app={};SHARED_APP.forEach(k=>{if(S.app&&S.app[k]!==undefined)o.app[k]=S.app[k]});return {_npc:'늘푸른교회 백업',_at:new Date().toISOString(),_by:me().name,_money:moneyOK(),data:JSON.parse(JSON.stringify(o))}}
 function bkAdmin(){const last=S.lastBackup;return `<div class="ph-card"><b>💾 백업 받기</b><p class="tiny">교회 데이터 전체를 파일 하나로 저장해요. 마지막 백업: <b>${last?esc(new Date(last.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))+' ('+esc(last.by)+')':'아직 없음'}</b>${moneyOK()?'':'<br>헌금·재정 자료는 권한이 없어 빠지고 저장돼요.'}</p><button class="btn" id="bkGo" style="width:100%">💾 지금 백업 파일 받기</button><p class="tiny">일주일에 한 번 받아 두세요. 파일은 PC나 구글 드라이브 같은 안전한 곳에 보관해요.</p></div>
  <div class="ph-card"><b>♻️ 복원하기</b><p class="tiny">문제가 생겼을 때만 써요. 백업 파일을 고르면 그때 상태로 되돌려요. 파일에 없는 자료(예: 재정)는 그대로 둬요.</p><input type="file" id="bkFile" accept=".json,application/json" class="ph-in"></div>`}
 function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'live':a.adm,todo=admTodo();
@@ -1498,7 +1498,8 @@ function rsBtn(id){const on=rsOn(id);return `<button class="rsb ${on?'on':''}" d
 const YT_CH='UCajaGZFHIIVx7akKz_Mf_2g',YT_URL='https://www.youtube.com/@%EB%8A%98%ED%91%B8%EB%A5%B8%EA%B5%90%ED%9A%8C%EC%9D%B4%EB%AA%85%EC%84%A0';
 function ytCard(){const on=A().ytOn;return `<div class="ph-card ytc"><div class="row-between"><b>▶ 늘푸른교회 유튜브</b><a class="lnk" href="${YT_URL}" target="_blank" rel="noopener">채널 가기 ›</a></div>
  ${on?`<div class="ytw"><iframe src="https://www.youtube.com/embed/videoseries?list=UU${YT_CH.slice(2)}" title="늘푸른교회 최신 영상" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div><div class="tiny">최신 영상부터 차례로 나와요. 오른쪽 위 목록 버튼으로 다른 영상도 고를 수 있어요.</div>`:`<button class="btn sm" id="ytOn" style="margin-top:8px">📺 최신 설교 영상 보기</button><div class="tiny" style="margin-top:4px">채널에 새 영상이 올라오면 자동으로 여기에 나와요.</div>`}</div>`}
-function appQt(){const a=A(),B=bible(),dt=today(),done=Object.keys(a.mem).length;const saved=a.qt[dt];if(a.qtAdm)return qtAdmin();if(a.qtRev)return qtNoteReview();
+function myQt(){const a=A();S.qtMine=S.qtMine||{};let m=S.qtMine[S.user];if(!m){m=S.qtMine[S.user]={}}if(a.qt&&Object.keys(a.qt).length){let ch=0;for(const k in a.qt){if(m[k]==null){m[k]=a.qt[k];ch=1}}a.qt={};if(ch)setTimeout(()=>{try{save()}catch(_){}},800)}return m}
+function appQt(){const a=A(),B=bible(),dt=today(),done=Object.keys(a.mem).length;const saved=myQt()[dt];if(a.qtAdm)return qtAdmin();if(a.qtRev)return qtNoteReview();
  if(a.memOpen!==null){const i=a.memOpen,[b,c,v]=TEN[i],t=B[b][2][c][v],words=t.split(' ');
   return `<div class="rd-top"><button class="lnk" id="memBack">‹ 공부</button><b>십계명 ${i+1}계명</b><span></span></div>
   <div class="ph-card"><div class="tiny">${ref(b,c,v)} · 가려진 낱말을 눌러 확인하세요</div><p class="mem">${words.map((w,wi)=>wi%3===1&&!a.reveal[i+'-'+wi]?`<button class="blank" data-rv="${i}-${wi}">${'○'.repeat(Math.min(w.length,4))}</button>`:esc(w)).join(' ')}</p></div>
@@ -1506,8 +1507,8 @@ function appQt(){const a=A(),B=bible(),dt=today(),done=Object.keys(a.mem).length
  return `<h2 class="ttl">큐티·공부</h2>
  ${qtTodayCard(dt)}<div class="ph-card qt"><div class="row-between"><b>오늘의 큐티</b><span class="pill">${Number(dt.slice(5,7))}월 ${Number(dt.slice(8))}일 ${wk(dt)}요일</span></div>
  ${saved!=null&&!a.qtEdit?`<div class="qtsaved">${esc(saved)}</div>`:''}
- ${saved!=null&&!a.qtEdit?'<button class="btn sm ghost" id="qtEdit">고쳐 쓰기</button>':`<textarea class="ph-in qtta" id="qtText" rows="8" placeholder="① 하나님은 어떤 분입니까?&#10;② 나(우리)에게 주시는 교훈은?&#10;③ 나의 기도 &amp; 오늘의 감사">${esc(a.qtDraft||saved||'')}</textarea><button class="btn sm" id="qtSave">저장</button>`}</div>
- ${Object.keys(a.qt).filter(k=>k!==dt).length?`<div class="sec-h"><b>지난 큐티</b></div>${Object.keys(a.qt).filter(k=>k!==dt).sort().reverse().map(k=>`<div class="ph-card"><div class="tiny">${k}${qtPlanOf(k)&&qtParseRef(qtPlanOf(k))?' · 📖 '+qtRefTxt(qtParseRef(qtPlanOf(k))):''}</div><div class="qtsaved">${esc(a.qt[k])}</div></div>`).join('')}`:''}
+ ${saved!=null&&!a.qtEdit?`<div class="row-between"><button class="btn sm ghost" id="qtEdit">고쳐 쓰기</button>${(A().posts||[]).some(p=>p.qtd===dt&&p.by===S.user)?'<span class="tiny">✓ 나눔에 올렸어요</span>':'<button class="btn sm" id="qtShare">💬 나눔에 올리기</button>'}</div><div class="tiny" style="margin-top:6px">🔒 내 큐티는 나만 봐요. '나눔에 올리기'를 누른 것만 성도들에게 보여요.</div>`:`<textarea class="ph-in qtta" id="qtText" rows="8" placeholder="① 하나님은 어떤 분입니까?&#10;② 나(우리)에게 주시는 교훈은?&#10;③ 나의 기도 &amp; 오늘의 감사">${esc(a.qtDraft||saved||'')}</textarea><button class="btn sm" id="qtSave">저장</button>`}</div>
+ ${Object.keys(myQt()).filter(k=>k!==dt).length?`<div class="sec-h"><b>지난 큐티</b></div>${Object.keys(myQt()).filter(k=>k!==dt).sort().reverse().map(k=>`<div class="ph-card"><div class="tiny">${k}${qtPlanOf(k)&&qtParseRef(qtPlanOf(k))?' · 📖 '+qtRefTxt(qtParseRef(qtPlanOf(k))):''}</div><div class="qtsaved">${esc(myQt()[k])}</div></div>`).join('')}`:''}
  <div class="ph-card dark"><div class="tiny light">말씀 암송</div><div class="row-between"><b class="big">십계명</b><span>10개 중 ${done}개</span></div>
  <div class="steps10">${TEN.map((_,i)=>`<button data-mem="${i}" class="${a.mem[i]?'done':''}" aria-label="${i+1}계명">${i+1}</button>`).join('')}</div>
  <button class="btn sm light-btn" data-mem="${TEN.findIndex((_,i)=>!a.mem[i])===-1?0:TEN.findIndex((_,i)=>!a.mem[i])}">▶ ${done===10?'다시 복습':'이어서 외우기'}</button></div>
@@ -1570,8 +1571,9 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  on('qtnAll',()=>{if(!isLeadPastor())return;for(let i=0;i<10;i++){const d=new Date(Date.parse(today())+i*864e5).toISOString().slice(0,10);if(qtPlanOf(d)&&qtNote(d)&&!qtNote(d).ok){const n=qn(d);n.ok=1;n.by=me().name}}save();re()});on('qtFold',()=>{a.qtOpen=a.qtOpen===false;re()});
  on('qtaGo',()=>{const {out,bad}=qtBulk($('qtaText').value);const n=Object.keys(out).length;if(!n){alertMsg('읽을 수 있는 줄이 없어요.\n예) 12/9 마태복음 5:1-12');return}S.qtPlan=Object.assign(S.qtPlan||{},out);log('매일성경 본문 '+n+'일 입력');save();re();alertMsg(n+'일 본문을 저장했어요.'+(bad.length?'\n\n못 읽은 줄 '+bad.length+'개:\n'+bad.slice(0,5).join('\n'):''))});
  document.querySelectorAll('[data-qtdel]').forEach(b=>b.onclick=()=>{S.qtPlan=S.qtPlan||{};const k=b.dataset.qtdel;if(QT_SEED[k])S.qtPlan[k]='-';else delete S.qtPlan[k];save();re()});
- on('qtSave',()=>{const t=(a.qtDraft||'').trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}a.qt[today()]=t;a.qtDraft='';a.qtEdit=false;re()});
- on('qtEdit',()=>{a.qtEdit=true;a.qtDraft=a.qt[today()];re()});
+ on('qtSave',()=>{const t=(a.qtDraft||'').trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}myQt()[today()]=t;a.qtDraft='';a.qtEdit=false;save();re()});
+ on('qtShare',()=>{const t=myQt()[today()];if(!t)return;confirmBox('나눔에 올리기','오늘 큐티를 성도들과 나눌까요?',()=>{const pl=qtPlanOf(today()),r=pl&&qtParseRef(pl);a.posts=a.posts||[];a.posts.unshift({id:uid(),kind:'나눔',who:me().name,by:S.user,anon:false,qtd:today(),text:(r?'📖 '+qtRefTxt(r)+'\n':'')+t,amen:0,t:new Date().toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})});log('큐티 나눔');save();re();alertMsg('나눔에 올렸어요. 🙏')},'올리기')});
+ on('qtEdit',()=>{a.qtEdit=true;a.qtDraft=myQt()[today()];re()});
  document.querySelectorAll('[data-mem]').forEach(b=>b.onclick=()=>{a.memOpen=Number(b.dataset.mem);top()});
  document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{a.reveal[b.dataset.rv]=1;re()});
  on('memAll',()=>{const i=a.memOpen;bible()[TEN[i][0]][2][TEN[i][1]][TEN[i][2]].split(' ').forEach((_,wi)=>a.reveal[i+'-'+wi]=1);re()});
@@ -1593,12 +1595,12 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  document.querySelectorAll('[data-rsv]').forEach(b=>b.onclick=()=>{const id=b.dataset.rsv;S.rsvps=S.rsvps||{};S.rsvps[id]=S.rsvps[id]||{};S.rsvps[id][S.user]=S.rsvps[id][S.user]?0:1;save();re()});
  on('gnPost',()=>{const t=$('gnText').value.trim();if(!t)return;const g=grps().find(x=>x.id===a.group);const nt=$('gnNotice')&&$('gnNotice').checked;g.posts.unshift([me().name,t,nt]);log(g.name+(nt?' 공지':' 글')+' 등록');if(nt)alertMsg(`${g.name}에 공지를 올렸습니다. 실제 버전에서는 구성원에게 알림이 갑니다.`);re()});
  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{a.ck=b.dataset.ck;re()});
- on('cShare',()=>{const t=$('cText').value.trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}const k=a.ck||'감사';S.cfeed.push({id:uid(),gid:a.group,who:mName(myMid())||me().name,kind:k,text:t,date:today()});if(k==='큐티'&&!a.qt[today()])a.qt[today()]=t;log('셀 나눔: '+k);const n=cnt(mName(myMid()),k),gl=chal().goals[k];alertMsg(n===gl?`🎉 ${k} 목표 ${gl}회를 채웠습니다!`:`셀에 나눴습니다. 이번 달 ${k} ${n}/${gl}`);re()});
+ on('cShare',()=>{const t=$('cText').value.trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}const k=a.ck||'감사';S.cfeed.push({id:uid(),gid:a.group,who:mName(myMid())||me().name,kind:k,text:t,date:today()});if(k==='큐티'&&!myQt()[today()])myQt()[today()]=t;log('셀 나눔: '+k);const n=cnt(mName(myMid()),k),gl=chal().goals[k];alertMsg(n===gl?`🎉 ${k} 목표 ${gl}회를 채웠습니다!`:`셀에 나눴습니다. 이번 달 ${k} ${n}/${gl}`);re()});
  document.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>{const v=b.dataset.adm;if(v==='rooms'){a.tab='group';a.group=null;a.adm=null}else if(v==='word'){a.tab='home';a.adm=null}else a.adm=v;top()});
  document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=e=>{e.preventDefault();a.serm=b.dataset.sk;a.ckind='결단';a.tab='home';a.sub=null;top()});
  on('smBack',()=>{a.serm=null;a.replyTo=null;re()});
  document.querySelectorAll('[data-ckind]').forEach(b=>b.onclick=()=>{a.ckind=b.dataset.ckind;re()});
- on('cmGo',()=>{const t=$('cmText').value.trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}const kd=a.ckind||'결단',d=new Date();const x={id:uid(),kind:kd,who:myName(),text:t,share:kd==='댓글'||$('cmShare').checked,likes:[],replies:[],time:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};cList(a.serm).push(x);if(kd==='결단'){a.qt=a.qt||{};a.qt[today()]=(a.qt[today()]?a.qt[today()]+'\n':'')+'[설교 결단] '+t}log('설교 '+kd);re()});
+ on('cmGo',()=>{const t=$('cmText').value.trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}const kd=a.ckind||'결단',d=new Date();const x={id:uid(),kind:kd,who:myName(),text:t,share:kd==='댓글'||$('cmShare').checked,likes:[],replies:[],time:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};cList(a.serm).push(x);if(kd==='결단'){const q=myQt();q[today()]=(q[today()]?q[today()]+'\n':'')+'[설교 결단] '+t;save()}log('설교 '+kd);re()});
  const findC=id=>{for(const x of cList(a.serm)){if(x.id===id)return x;for(const r of x.replies||[])if(r.id===id)return r}};
  document.querySelectorAll('[data-cmlike]').forEach(b=>b.onclick=()=>{const o=findC(b.dataset.cmlike),n=myName();o.likes=o.likes||[];o.likes=o.likes.includes(n)?o.likes.filter(v=>v!==n):o.likes.concat(n);re()});
  document.querySelectorAll('[data-cmreply]').forEach(b=>b.onclick=()=>{a.replyTo=a.replyTo===b.dataset.cmreply?null:b.dataset.cmreply;re();setTimeout(()=>$('rpText')&&$('rpText').focus(),0)});
