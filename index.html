@@ -1507,7 +1507,7 @@ function ttsSay(t){return String(t)
  .replace(/[()\[\]「」『』]/g,' ')}
 function ttsKoVoices(){return (speechSynthesis.getVoices()||[]).filter(v=>/^ko/i.test(v.lang))}
 const ttsPref=k=>{try{return localStorage.getItem('npc-tts-'+k)}catch(_){return null}};const ttsSet=(k,v)=>{try{localStorage.setItem('npc-tts-'+k,v)}catch(_){}};
-function ttsVoice(){const vs=speechSynthesis.getVoices()||[];const want=ttsPref('voice');if(want){const w=vs.find(v=>v.voiceURI===want||v.name===want);if(w)return w}const male=vs.find(v=>/^ko/i.test(v.lang)&&/male|남|minsu|injoon|hyunsu|jinho|kod|koc|neural.*(c|d)\b/i.test(v.name+' '+v.voiceURI)&&!/female|여/i.test(v.name));if(male)return male;return vs.find(v=>/^ko/i.test(v.lang)&&/google|yuna|sora|heami|neural/i.test(v.name))||vs.find(v=>/^ko/i.test(v.lang))}
+function ttsVoice(){const vs=speechSynthesis.getVoices()||[];const want=ttsPref('voice');if(want){const w=vs.find(v=>v.voiceURI===want||v.name===want);if(w)return w}const male=vs.find(v=>/^ko/i.test(v.lang)&&/male|남|minsu|injoon|hyunsu|jinho|kod|koc|neural.*(c|d)\b/i.test(v.name+' '+v.voiceURI)&&!/female|여/i.test(v.name));if(want==='sys')return null;if(male)return male;return null}
 function ttsSel(){return TTS.where==='rd'?'.rd p[data-v]':'.qtv p'}
 function ttsMark(){if(TTS.on&&TTS.where==='rd'&&A().reading&&document.querySelector('[data-tts="rd"]')){const B=bible(),x=A(),t=B[x.book][0]+' '+(x.ch+1)+'장';if(t!==TTS.title){setTimeout(()=>ttsStart('rd'),0);return}}document.querySelectorAll('.tts-now').forEach(e=>e.classList.remove('tts-now'));const f=document.getElementById('ttsFloat');
  if(!TTS.on){if(f)f.remove();return}
@@ -1535,9 +1535,10 @@ function ttsBar(where){if(!ttsOK())return '';const on=TTS.on&&TTS.where===where,
  return `<div class="ttsbar" data-tts="${where}">${on?'<button class="tb stop" data-ttsstop="1">■ 멈춤</button>':`<button class="tb" data-ttsgo="${where}">🔊 읽어 주기</button>`}
  ${[[0.7,'느리게'],[0.9,'보통'],[1.15,'빠르게']].map(([v,l])=>`<button class="sp ${Math.abs(r-v)<.01?'on':''}" data-ttsrate="${v}">${l}</button>`).join('')}
  ${where==='rd'?`<label><input type="checkbox" id="ttsCont" ${ttsCont()?'checked':''}>다음 장 이어서</label>`:''}<button class="sp" data-ttsvc="1">🗣 목소리</button></div>${A().ttsVc?ttsVcPanel():''}`}
-function ttsVcPanel(){const vs=ttsKoVoices(),cur=(ttsVoice()||{}).voiceURI,low=ttsPref('low')==='1';
+function ttsVcPanel(){const vs=ttsKoVoices(),cur=ttsPref('voice')==='sys'||!ttsVoice()?'sys':(ttsVoice()||{}).voiceURI,low=ttsPref('low')==='1';
  return `<div class="ph-card vcp" style="margin:0 0 10px"><b>목소리 고르기</b><div class="tiny" style="margin:4px 0 8px">이 휴대폰에 있는 한국어 목소리예요. 눌러서 들어 보고 고르세요.</div>
- ${vs.length?vs.map(v=>`<button class="sp ${v.voiceURI===cur?'on':''}" style="margin:0 6px 6px 0" data-ttsv="${esc(v.voiceURI)}">${esc(v.name.replace(/Korean|한국어|\(.*?\)|Microsoft|Google/gi,'').trim()||v.name)}</button>`).join(''):'<div class="tiny">한국어 목소리를 찾지 못했어요.</div>'}
+ <button class="sp ${cur==='sys'?'on':''}" style="margin:0 6px 6px 0" data-ttsv="sys">📱 휴대폰 기본 목소리</button>${vs.length?vs.map(v=>`<button class="sp ${v.voiceURI===cur?'on':''}" style="margin:0 6px 6px 0" data-ttsv="${esc(v.voiceURI)}">${esc(v.name.replace(/Korean|한국어|\(.*?\)|Microsoft|Google/gi,'').trim()||v.name)}</button>`).join('')
+ :''}
  <div style="margin-top:6px"><label class="tiny"><input type="checkbox" id="ttsLow" ${low?'checked':''}> 목소리 살짝 낮게</label></div>
  <div class="tiny" style="margin-top:8px;line-height:1.6">남자 목소리가 목록에 없으면 휴대폰 설정에서 추가할 수 있어요.<br>· 갤럭시: 설정 → 일반 → 텍스트 음성 변환 → 기본 엔진을 <b>Google</b>로 → ⚙ → 음성 설치 → 한국어 → 남성 음성 선택<br>· 아이폰: 설정 → 손쉬운 사용 → 콘텐츠 말하기 → 음성 → 한국어 → 남성 음성 내려받기</div>
  <button class="btn sm" style="margin-top:8px" data-ttsvc="0">닫기</button></div>`}
