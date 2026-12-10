@@ -1033,7 +1033,7 @@ function syncRooms(){const G=S.groups,mem=S.members.filter(m=>m.status!=='예시
  if(g.auto==='elders')g.members=mem.filter(m=>['목사','장로','안수집사'].includes(m.pos)).map(m=>m.id);
  if(g.auto==='staff')g.members=mem.filter(m=>['목사','장로','안수집사','권사','집사'].includes(m.pos)).map(m=>m.id)})}
 const NG_MGRS=['최형규'];const ngMgr=()=>{const u=me()||{};return NG_MGRS.includes(String(u.base||u.name||'').split(' ')[0])};const ngG=g=>!!g&&['셀','다음세대'].includes(g.cat);
-const canSeeG=g=>{if(g.cat==='전체')return true;if(ngMgr()&&ngG(g))return true;if(gToggle()?!!(S.app&&S.app.gAll):me().role==='pastor')return true;if(g.auto==='rule'&&g.rule.min==='안수집사'&&g.id==='room2')return ['finance','approver','auditor','staff'].includes(me().role)||g.members.includes(myMid());return seeAllG()&&!g.auto||g.members.includes(myMid())||g.leader===myMid()};
+const canSeeG=g=>{if(g.cat==='전체')return true;if(ngMgr()&&ngG(g))return true;if(ngMgr()&&g.id==='room2')return g.members.includes(myMid());if(gToggle()?!!(S.app&&S.app.gAll):me().role==='pastor')return true;if(g.auto==='rule'&&g.rule.min==='안수집사'&&g.id==='room2')return ['finance','approver','auditor','staff'].includes(me().role)||g.members.includes(myMid());return seeAllG()&&!g.auto||g.members.includes(myMid())||g.leader===myMid()};
 function grps(){if(!S.groups||S.gv!==4){S.groups=null;S.gv=4;const jm=(S.members.find(m=>m.name==='장미')||{}).id;const G=JSON.parse(JSON.stringify(GROUPS));
   const cat={all:'전체',women:'성인',choir:'성인',youth:'다음세대'};G.forEach(g=>{g.cat=cat[g.id];g.leader='';g.members=[];delete g.n});
   
@@ -1057,7 +1057,7 @@ const myMid=()=>{const n=me().name.split(' ')[0];return (S.members.find(m=>m.nam
 const gCount=g=>g.cat==='전체'?S.members.filter(m=>m.status!=='예시').length:g.members.length;
 const opAdm=()=>S.user==='u0'||/안수집사/.test((me()||{}).name||'');
 const isLeader=g=>g.leader&&g.leader===myMid();
-const gToggle=()=>opAdm()||['approver','auditor','staff'].includes(me().role)||/안수집사/.test(me().name||'')||(()=>{const m=S.members&&S.members.find(x=>x.id===myMid());return !!(m&&/안수집사/.test(m.pos||''))})();
+const gToggle=()=>opAdm()||ngMgr()||['approver','auditor','staff'].includes(me().role)||/안수집사/.test(me().name||'')||(()=>{const m=S.members&&S.members.find(x=>x.id===myMid());return !!(m&&/안수집사/.test(m.pos||''))})();
 const seeAllG=()=>gToggle()?!!(S.app&&S.app.gAll):me().role==='pastor';
 const SERMONS=[['주일 오후예배','오늘 오후 예배','밴드에서 보기','2026-12-06','https://band.us/band/3003960/post/1267868878'],['주일예배','오늘 주일 예배','밴드에서 보기','2026-12-06','https://band.us/band/3003960/post/1267868877'],['주일예배','한 번 더 사랑하라','요일 4:7-12','2026-11-29'],['연합금요기도회','기도의 자리를 지키라','눅 18:1-8','2026-12-04'],['주일예배','감사의 제사','시 50:14-23','2026-11-22'],['수요예배','빛과 소금','마 5:13-16','2026-11-25']];
 const TEN=[[1,19,2],[1,19,3],[1,19,6],[1,19,7],[1,19,11],[1,19,12],[1,19,13],[1,19,14],[1,19,15],[1,19,16]];
