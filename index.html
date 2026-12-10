@@ -1514,7 +1514,11 @@ function ttsMark(){if(TTS.on&&TTS.where==='rd'&&A().reading&&document.querySelec
  const it=TTS.list[TTS.i];if(it&&it.k>=0){const p=document.querySelectorAll(ttsSel())[it.k];if(p){p.classList.add('tts-now');const r=p.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-120)p.scrollIntoView({block:'center',behavior:'smooth'})}}
  const inView=!!document.querySelector('[data-tts="'+TTS.where+'"]');
  if(!inView){if(!f){const d=document.createElement('div');d.id='ttsFloat';d.className='ttsfloat';d.innerHTML='<span>🔊 '+esc(TTS.title)+' 읽는 중</span><button>■ 멈춤</button>';d.querySelector('button').onclick=()=>ttsStop();document.body.appendChild(d)}}else if(f)f.remove()}
-function ttsListFrom(sel,title){const out=[{t:title,k:-1}];document.querySelectorAll(sel).forEach((p,k)=>{const c=p.cloneNode(true);c.querySelectorAll('sup').forEach(s=>s.remove());const t=c.textContent.trim();if(t)out.push({t,k})});return out}
+function ttsChunks(t){const w=t.split(/\s+/).filter(Boolean),out=[];let cur='';
+ w.forEach((x,i)=>{cur=cur?cur+' '+x:x;const last=i===w.length-1;if(last)return;
+  if(/[,;:]$/.test(x)||(cur.length>=12&&/(고|며|매|되|니|면|나|요|여|라|니라|도다|더라|하라|로다|으니|는데|거늘|은즉|므로)$/.test(x))||cur.length>=34){out.push(cur);cur=''}});
+ if(cur)out.push(cur);return out}
+function ttsListFrom(sel,title){const out=[{t:title,k:-1,p:800}];document.querySelectorAll(sel).forEach((p,k)=>{const c=p.cloneNode(true);c.querySelectorAll('sup').forEach(s=>s.remove());const t=c.textContent.trim();if(!t)return;const cs=ttsChunks(t);cs.forEach((x,j)=>out.push({t:x,k,p:j===cs.length-1?650:260}))});return out}
 function ttsStart(where){if(!ttsOK()){alertMsg('이 휴대폰에서는 읽어 주기를 쓸 수 없어요.');return}
  speechSynthesis.cancel();const a=A(),B=bible();let title='';
  if(where==='rd')title=B[a.book][0]+' '+(a.ch+1)+'장';else{const el=document.querySelector('.qtref');title=el?el.textContent:'오늘 본문'}
@@ -1522,7 +1526,7 @@ function ttsStart(where){if(!ttsOK()){alertMsg('이 휴대폰에서는 읽어 �
 function ttsSpeak(){if(!TTS.on)return;const tok=TTS.tok;
  if(TTS.i>=TTS.list.length){if(TTS.where==='rd'&&ttsCont()&&A().reading){const n=document.getElementById('nextCh');if(n&&!n.disabled){n.click();return}}ttsStop();return}
  const u=new SpeechSynthesisUtterance(ttsSay(TTS.list[TTS.i].t));u.lang='ko-KR';const v=ttsVoice();if(v)u.voice=v;u.rate=ttsRate();u.pitch=ttsPref('low')==='0'?1:0.68;
- const nx=()=>{if(!TTS.on||tok!==TTS.tok)return;TTS.i++;ttsSpeak()};u.onend=nx;u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;nx()};
+ const it=TTS.list[TTS.i],nx0=()=>{if(!TTS.on||tok!==TTS.tok)return;TTS.i++;ttsSpeak()},nx=()=>setTimeout(nx0,(it.p||300)/Math.max(.6,ttsRate()));u.onend=nx;u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;nx()};
  speechSynthesis.speak(u);ttsMark()}
 function ttsDemo(){if(TTS.on)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('태초에 하나님이 천지를 창조하시니라');u.lang='ko-KR';const v=ttsVoice();if(v)u.voice=v;u.rate=ttsRate();u.pitch=ttsPref('low')==='0'?1:0.68;speechSynthesis.speak(u)}catch(_){}}
 function ttsStop(){TTS.on=false;TTS.tok++;try{speechSynthesis.cancel()}catch(_){}ttsMark();render()}
