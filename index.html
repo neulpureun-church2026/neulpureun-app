@@ -1571,7 +1571,12 @@ function qtParseRef(t){const B=bible();t=String(t||'').trim().replace(/\s+/g,' '
 function qtRefTxt(r){const B=bible();return `${B[r.bi][0]} ${r.c1+1}:${r.v1+1}${r.c2!==r.c1?'-'+(r.c2+1)+':'+(r.v2+1):r.v2!==r.v1?'-'+(r.v2+1):''}`}
 function qtVerses(r){const B=bible(),out=[];for(let c=r.c1;c<=r.c2;c++){const ch=B[r.bi][2][c];const s0=c===r.c1?r.v1:0,e0=c===r.c2?r.v2:ch.length-1;for(let v=s0;v<=e0;v++)out.push([c,v,ch[v]])}return out}
 function qtBulk(txt){const y0=new Date().getFullYear(),out={},bad=[];let last=null;String(txt).split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{const m=line.match(/^(?:(\d{4})[.\-\/년]\s*)?(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?\s*(?:\([^)]*\))?\s*[.:)\-]?\s*(.+)$/);let d,rest;if(m){const y=m[1]?+m[1]:(+m[2]<new Date().getMonth()-5?y0+1:y0);d=`${y}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;rest=m[4]}else if(last){const t=new Date(Date.parse(last)+864e5);d=t.toISOString().slice(0,10);rest=line}else{bad.push(line);return}const r=qtParseRef(rest);if(!r){bad.push(line);return}out[d]=rest.trim();last=d});return {out,bad}}
-function qtTodayCard(dt){const a=A(),pl=qtPlanOf(dt),r=pl&&qtParseRef(pl),adm=!['member','guest'].includes(me().role);
+function qtAuto(d){if(window._qtA===d||location.protocol==='file:')return;window._qtA=d;const cur=qtPlanOf(d)||'';if(/찬송\s*\d+/.test(cur))return;
+ fetch('/api/qt?k='+d).then(r=>r.json()).then(j=>{if(!j||!j.ok||j.date!==d)return;const r0=cur&&qtParseRef(cur);let ref=r0?qtRefTxt(r0):'';
+  if(!ref){const f=j.from.split(':'),t=j.to.split(':');ref=`${j.book} ${j.from}-${f[0]===t[0]?t[1]:j.to}`}
+  if(r0&&!new RegExp(bible()[r0.bi][0]).test(j.book))return;
+  S.qtPlan=S.qtPlan||{};if(/찬송\s*\d+/.test(S.qtPlan[d]||''))return;S.qtPlan[d]=`${ref} ${j.title} · 찬송 ${j.hymn}장`;save();render()}).catch(()=>{})}
+function qtTodayCard(dt){if(dt===today())setTimeout(()=>qtAuto(dt),300);const a=A(),pl=qtPlanOf(dt),r=pl&&qtParseRef(pl),adm=!['member','guest'].includes(me().role);
  if(!r)return `<div class="ph-card qtp"><div class="tiny">📖 매일성경 오늘 본문</div><p class="tiny">아직 오늘 본문이 올라오지 않았어요.</p>${adm?'<button class="btn sm" data-qtadm="1">본문 입력하기</button>':''}</div>`;
  const vs=qtVerses(r),open=a.qtOpen!==false;
  return `<div class="ph-card qtp"><div class="row-between"><span class="tiny">📖 매일성경 · ${Number(dt.slice(5,7))}월 ${Number(dt.slice(8))}일</span><span>${isLeadPastor()?'<button class="lnk" id="qtnRev">풀이 승인</button> ':''}${adm?'<button class="lnk" data-qtadm="1">본문 관리</button>':''}</span></div>
