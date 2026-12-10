@@ -149,7 +149,7 @@ body:not(.isadm) .who{display:none!important}
 .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:10px}.chgrid button{min-height:40px;border:1px solid #d5ddd8;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;color:#17221d}.chgrid button.rd{background:#E0F4F2;color:#0E8F87;font-weight:700}
 .res{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eef1ef;padding:8px 0;font-size:13px;color:#0E8F87;font-weight:700;cursor:pointer}.res span{font-weight:400;color:#17221d}
 .rd-top{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:#f7f8f6;padding:8px 0;z-index:2}
-.rd p{margin:0 0 10px;line-height:1.75;cursor:pointer;border-radius:4px;color:#17221d}.rd sup{color:#8a9a92;font-size:.65em;margin-right:4px}.rd p.hl{background:#fff1a8}
+.rd p{margin:0 0 10px;line-height:1.75;cursor:pointer;border-radius:4px;color:#17221d}.rd sup{color:#8a9a92;font-size:.65em;margin-right:4px}.rd p.hl{background:#fff1a8}.tts-now{background:#d8f1e4!important;box-shadow:inset 3px 0 0 #1f7a55}.ttsbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}.ttsbar .tb{border:1px solid #1f7a55;background:#1f7a55;color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}.ttsbar .tb.stop{background:#fff;color:#c0392b;border-color:#c0392b}.ttsbar .sp{border:1px solid #d5ddd8;background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer;color:#17221d}.ttsbar .sp.on{background:#e6f4ec;border-color:#1f7a55;color:#1f7a55;font-weight:700}.ttsbar label{font-size:12px;color:#55665e;display:flex;align-items:center;gap:3px}.ttsfloat{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:60;background:#17221d;color:#fff;border-radius:999px;padding:8px 8px 8px 14px;font-size:13px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}.ttsfloat button{border:0;background:#c0392b;color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
 .wongo{display:grid;border-top:1px solid #9bb7a8;border-left:1px solid #9bb7a8;margin:10px 0;background:#fff}.wongo span{aspect-ratio:1;border-right:1px solid #cddbd3;border-bottom:1px solid #cddbd3;display:flex;align-items:center;justify-content:center;font-size:13px;color:#17221d}
 .qt .pill{background:#0E8F87;color:#fff}
 .steps10{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.steps10 button{width:34px;height:34px;border-radius:50%;border:2px solid #9fb8c6;background:transparent;color:#fff;cursor:pointer}.steps10 button.done{background:#fff;color:#0C5F5A;border-color:#fff;font-weight:700}
@@ -1472,7 +1472,7 @@ function appBible(){const a=A(),B=bible();if(a.reading)return appReader();
  ${SHELF.map(([s,e,nm],gi)=>`<div class="shelf-h">${nm}</div><div class="shelf">${B.slice(s,e).map((x,i)=>{const bi=s+i,rd=x[2].filter((_,ci)=>a.read[bi+'-'+ci]).length;return `<button class="spine g${gi%4} ${a.book===bi?'on':''}" data-book="${bi}" title="${x[0]}"><span>${x[0]}</span><small>${x[2].length}</small>${rd?`<i style="height:${rd/x[2].length*100}%"></i>`:''}</button>`}).join('')}</div>`).join('')}
  <div class="ph-card"><b>${B[a.book][0]}</b> <span class="tiny">장을 고르세요</span><div class="chgrid">${B[a.book][2].map((_,ci)=>`<button data-go="${a.book}|${ci}" class="${a.read[a.book+'-'+ci]?'rd':''}">${ci+1}</button>`).join('')}</div></div>`}
 function appReader(){const a=A(),B=bible(),bk=B[a.book],ch=bk[2][a.ch],key=a.book+'-'+a.ch;
- return `<div class="rd-top"><button class="lnk" id="rdBack">‹ 목록</button><b>${bk[0]} ${a.ch+1}장</b><span><button class="lnk" id="fsDown" aria-label="글자 작게">가-</button><button class="lnk" id="fsUp" aria-label="글자 크게">가+</button><button class="lnk" id="bmk" aria-label="책갈피">${a.bm[key]?'★':'☆'}</button></span></div>
+ return `<div class="rd-top"><button class="lnk" id="rdBack">‹ 목록</button><b>${bk[0]} ${a.ch+1}장</b><span><button class="lnk" id="fsDown" aria-label="글자 작게">가-</button><button class="lnk" id="fsUp" aria-label="글자 크게">가+</button><button class="lnk" id="bmk" aria-label="책갈피">${a.bm[key]?'★':'☆'}</button></span></div>${ttsBar('rd')}
  <div class="rd" style="font-size:${a.fs}px">${ch.map((t,vi)=>{if(vi>0&&ch[vi-1]===t)return '';let e=vi;while(ch[e+1]===t)e++;return `<p class="${a.hl[key+'-'+vi]?'hl':''}" data-v="${vi}"><sup>${vi+1}${e>vi?'-'+(e+1):''}</sup>${esc(t)}</p>`}).join('')}</div>
  <p class="tiny">절을 누르면 형광펜이 칠해집니다.</p><p class="tiny">성경전서 개역개정판 © 대한성서공회 · 허락을 받아 사용 (침례 표기)</p>
  <div class="row-between"><button class="btn ghost sm" id="prevCh" ${a.book===0&&a.ch===0?'disabled':''}>‹ 이전 장</button><button class="btn sm" id="nextCh" ${a.book===65&&a.ch===B[65][2].length-1?'disabled':''}>다음 장 ›</button></div>`}
@@ -1491,6 +1491,40 @@ function qtNoteReview(){const ds=[];for(let i=0;i<10;i++){const d=new Date(Date.
  return `<div class="rd-top"><button class="lnk" id="qtaBack">‹ 큐티</button><b>풀이 승인</b><span></span></div><div class="ph-card tiny">앞으로 10일 치예요. 고칠 곳은 바로 고치고 '승인'을 누르세요. 승인한 날만 성도들에게 보여요.${pend.length?`<br><button class="btn sm" id="qtnAll" style="margin-top:8px">대기 ${pend.length}일 모두 승인</button>`:''}</div>
  ${ds.map(d=>{const r=qtParseRef(qtPlanOf(d));return `<div class="ph-card"><b>${Number(d.slice(5,7))}/${Number(d.slice(8))} (${wk(d)}) ${r?qtRefTxt(r):''}</b>${qtNoteHtml(d)}</div>`}).join('')}`}
 const BSK='gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng isa jer lam ezk dan hos jol amo oba jnh mic nam hab zep hag zec mal mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev'.split(' ');
+
+const TTS={on:false,where:'',list:[],i:0,tok:0,title:''};
+const ttsOK=()=>'speechSynthesis' in window;
+const ttsRate=()=>{try{return +(localStorage.getItem('npc-tts-rate')||0.9)}catch(_){return 0.9}};
+const ttsCont=()=>{try{return localStorage.getItem('npc-tts-cont')!=='0'}catch(_){return true}};
+function ttsVoice(){const vs=speechSynthesis.getVoices()||[];return vs.find(v=>/^ko/i.test(v.lang)&&/google|yuna|sora|heami|neural/i.test(v.name))||vs.find(v=>/^ko/i.test(v.lang))}
+function ttsSel(){return TTS.where==='rd'?'.rd p[data-v]':'.qtv p'}
+function ttsMark(){if(TTS.on&&TTS.where==='rd'&&A().reading&&document.querySelector('[data-tts="rd"]')){const B=bible(),x=A(),t=B[x.book][0]+' '+(x.ch+1)+'장';if(t!==TTS.title){setTimeout(()=>ttsStart('rd'),0);return}}document.querySelectorAll('.tts-now').forEach(e=>e.classList.remove('tts-now'));const f=document.getElementById('ttsFloat');
+ if(!TTS.on){if(f)f.remove();return}
+ const it=TTS.list[TTS.i];if(it&&it.k>=0){const p=document.querySelectorAll(ttsSel())[it.k];if(p){p.classList.add('tts-now');const r=p.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-120)p.scrollIntoView({block:'center',behavior:'smooth'})}}
+ const inView=!!document.querySelector('[data-tts="'+TTS.where+'"]');
+ if(!inView){if(!f){const d=document.createElement('div');d.id='ttsFloat';d.className='ttsfloat';d.innerHTML='<span>🔊 '+esc(TTS.title)+' 읽는 중</span><button>■ 멈춤</button>';d.querySelector('button').onclick=()=>ttsStop();document.body.appendChild(d)}}else if(f)f.remove()}
+function ttsListFrom(sel,title){const out=[{t:title,k:-1}];document.querySelectorAll(sel).forEach((p,k)=>{const c=p.cloneNode(true);c.querySelectorAll('sup').forEach(s=>s.remove());const t=c.textContent.trim();if(t)out.push({t,k})});return out}
+function ttsStart(where){if(!ttsOK()){alertMsg('이 휴대폰에서는 읽어 주기를 쓸 수 없어요.');return}
+ speechSynthesis.cancel();const a=A(),B=bible();let title='';
+ if(where==='rd')title=B[a.book][0]+' '+(a.ch+1)+'장';else{const el=document.querySelector('.qtref');title=el?el.textContent:'오늘 본문'}
+ Object.assign(TTS,{on:true,where,title,i:0,list:ttsListFrom(where==='rd'?'.rd p[data-v]':'.qtv p',title)});TTS.tok++;ttsSpeak();render()}
+function ttsSpeak(){if(!TTS.on)return;const tok=TTS.tok;
+ if(TTS.i>=TTS.list.length){if(TTS.where==='rd'&&ttsCont()&&A().reading){const n=document.getElementById('nextCh');if(n&&!n.disabled){n.click();return}}ttsStop();return}
+ const u=new SpeechSynthesisUtterance(TTS.list[TTS.i].t);u.lang='ko-KR';const v=ttsVoice();if(v)u.voice=v;u.rate=ttsRate();
+ const nx=()=>{if(!TTS.on||tok!==TTS.tok)return;TTS.i++;ttsSpeak()};u.onend=nx;u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;nx()};
+ speechSynthesis.speak(u);ttsMark()}
+function ttsStop(){TTS.on=false;TTS.tok++;try{speechSynthesis.cancel()}catch(_){}ttsMark();render()}
+function ttsFrom(k){if(!TTS.on)return;const j=TTS.list.findIndex(x=>x.k===k);if(j<0)return;TTS.tok++;speechSynthesis.cancel();TTS.i=j;ttsSpeak()}
+function ttsBar(where){if(!ttsOK())return '';const on=TTS.on&&TTS.where===where,r=ttsRate();
+ return `<div class="ttsbar" data-tts="${where}">${on?'<button class="tb stop" data-ttsstop="1">■ 멈춤</button>':`<button class="tb" data-ttsgo="${where}">🔊 읽어 주기</button>`}
+ ${[[0.7,'느리게'],[0.9,'보통'],[1.15,'빠르게']].map(([v,l])=>`<button class="sp ${Math.abs(r-v)<.01?'on':''}" data-ttsrate="${v}">${l}</button>`).join('')}
+ ${where==='rd'?`<label><input type="checkbox" id="ttsCont" ${ttsCont()?'checked':''}>다음 장 이어서</label>`:''}</div>`}
+function bindTts(){document.querySelectorAll('[data-ttsgo]').forEach(b=>b.onclick=()=>{const w=b.dataset.ttsgo;if(w==='qt'&&A().qtOpen===false){A().qtOpen=true;render();setTimeout(()=>ttsStart('qt'),50)}else ttsStart(w)});
+ document.querySelectorAll('[data-ttsstop]').forEach(b=>b.onclick=()=>ttsStop());
+ document.querySelectorAll('[data-ttsrate]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('npc-tts-rate',b.dataset.ttsrate)}catch(_){}if(TTS.on){TTS.tok++;speechSynthesis.cancel();ttsSpeak()}render()});
+ const c=document.getElementById('ttsCont');if(c)c.onchange=()=>{try{localStorage.setItem('npc-tts-cont',c.checked?'1':'0')}catch(_){}};
+ if(TTS.on)document.querySelectorAll(ttsSel()).forEach((p,k)=>{p.ondblclick=()=>ttsFrom(k)})}
+if(ttsOK()){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(_){}}
 const gaeUrl=(bi,ch,v)=>`https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${BSK[bi]}&chap=${ch+1}&sec=${(v||0)+1}`;
 const gaeBtn=(bi,ch,v)=>`<a class="gaeb" href="${gaeUrl(bi,ch,v)}" target="_blank" rel="noopener">📖 개역개정으로 보기</a>`;
 function qtParseRef(t){const B=bible();t=String(t||'').trim().replace(/\s+/g,' ');const m=t.match(/^([1-3]?\s?[가-힣]+)\s*(\d+)(?:\s*[:장]\s*(\d+)(?:절)?)?(?:\s*[-~]\s*(?:(\d+)\s*[:장]\s*)?(\d+)(?:절)?)?\s*(.*)$/);if(!m)return null;const nm=m[1].replace(/\s/g,'');let bi=B.findIndex(b=>b[0]===nm);if(bi<0)bi=B.findIndex(b=>b[1]===nm);if(bi<0)bi=B.findIndex(b=>b[0].startsWith(nm));if(bi<0)return null;
@@ -1504,7 +1538,7 @@ function qtTodayCard(dt){const a=A(),pl=qtPlanOf(dt),r=pl&&qtParseRef(pl),adm=![
  const vs=qtVerses(r),open=a.qtOpen!==false;
  return `<div class="ph-card qtp"><div class="row-between"><span class="tiny">📖 매일성경 · ${Number(dt.slice(5,7))}월 ${Number(dt.slice(8))}일</span><span>${isLeadPastor()?'<button class="lnk" id="qtnRev">풀이 승인</button> ':''}${adm?'<button class="lnk" data-qtadm="1">본문 관리</button>':''}</span></div>
  <b class="qtref">${qtRefTxt(r)}</b>${r.title?`<div class="qttl">${esc(r.title.split(/\s*·\s*(?=찬송)/)[0])}</div>${/찬송\s*\d+/.test(r.title)?`<div class="tiny">🎵 ${esc(r.title.match(/찬송\s*\d+장?/)[0])}</div>`:''}`:''}
- ${open?`<div class="qtv">${vs.map(([c,v,t],i)=>{if(i>0&&vs[i-1][2]===t)return '';let e=v;while(vs[i+(e-v)+1]&&vs[i+(e-v)+1][2]===t)e++;return `<p><sup>${(i===0||v===0)&&r.c2!==r.c1?(c+1)+':':''}${v+1}${e>v?'-'+(e+1):''}</sup>${esc(t)}</p>`}).join('')}</div>`:''}${qtNoteHtml(dt)}
+ ${ttsBar('qt')}${open?`<div class="qtv">${vs.map(([c,v,t],i)=>{if(i>0&&vs[i-1][2]===t)return '';let e=v;while(vs[i+(e-v)+1]&&vs[i+(e-v)+1][2]===t)e++;return `<p><sup>${(i===0||v===0)&&r.c2!==r.c1?(c+1)+':':''}${v+1}${e>v?'-'+(e+1):''}</sup>${esc(t)}</p>`}).join('')}</div>`:''}${qtNoteHtml(dt)}
  <div class="row-between"><button class="lnk" id="qtFold">${open?'본문 접기 ▲':'본문 펼치기 ▼ ('+vs.length+'절)'}</button><button class="lnk" data-go="${r.bi}|${r.c1}" data-tabgo="bible">성경에서 보기 ›</button></div><div class="tiny" style="margin-top:4px">성경전서 개역개정판 © 대한성서공회 · 허락을 받아 사용</div></div>`}
 function qtAdmin(){const P=Object.assign({},QT_SEED,S.qtPlan||{}),ks=Object.keys(P).filter(k=>k>=today()&&P[k]!=='-').sort();return `<div class="rd-top"><button class="lnk" id="qtaBack">‹ 큐티</button><b>매일성경 본문 입력</b><span></span></div>
  <div class="ph-card"><div class="tiny">한 줄에 하루씩 붙여 넣으세요. 날짜 다음에 본문, 제목은 있어도 되고 없어도 돼요.</div>
@@ -1734,7 +1768,7 @@ V.settings=()=>`<div class="grid"><div class="card"><h3>교회 서버</h3><table
  <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
 
 function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모'],['fin2',2002,'여영호','집사']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
-function render(){if(innerWidth<=600)S.view='app';seenMark();setTimeout(vMark,0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
+function render(){if(innerWidth<=600)S.view='app';seenMark();setTimeout(vMark,0);setTimeout(()=>{try{bindTts();ttsMark()}catch(_){}},0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
