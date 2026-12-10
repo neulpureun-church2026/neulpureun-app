@@ -1127,10 +1127,10 @@ function bindPastor(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f}
  on('pmMore',()=>{a.pmAll=!a.pmAll;re()});
 }
 
-const QUICK=[['bulletin','📰','주보'],['swap','🔁','봉사 교대'],['giving','🧾','내 헌금'],['prayer','🙏','기도·심방 요청'],['newfam','👋','새가족 등록'],['about','⛪','교회 안내']];
+const QUICK=[['praise','🎵','찬양 듣기'],['bulletin','📰','주보'],['swap','🔁','봉사 교대'],['giving','🧾','내 헌금'],['prayer','🙏','기도·심방 요청'],['newfam','👋','새가족 등록'],['about','⛪','교회 안내']];
 const myName=()=>me().name.replace(/ (성도|목사|안수집사|집사|권사)$/,'');
 const quickGrid=()=>`<div class="qgrid">${QUICK.map(q=>`<button data-sub="${q[0]}"><span>${q[1]}</span>${q[2]}</button>`).join('')}</div>`;
-function subPage(){const a=A(),k=a.sub,t=(QUICK.find(q=>q[0]===k)||[])[2];const head=`<div class="rd-top"><button class="lnk" id="subBack">‹ 홈</button><b>${t}</b><span></span></div>`;
+function subPage(){const a=A(),k=a.sub,t=(QUICK.find(q=>q[0]===k)||[])[2];const head=`<div class="rd-top"><button class="lnk" id="subBack">‹ 홈</button><b>${t}</b><span></span></div>`;if(k==='praise'){const P=(S.praise||[]).slice().sort((x,y)=>x.date<y.date?1:-1),cur=praiseCur();return head+praiseCard(true)+(P.filter(x=>x!==cur).length?`<div class="sec-h"><b>지난 찬양</b></div>`+P.filter(x=>x!==cur).map(x=>`<div class="ph-card"><div class="tiny">${Number(x.date.slice(5,7))}월 ${Number(x.date.slice(8))}일</div>${x.items.map((s,i)=>`<div class="drow"><span>${i+1}. ${esc(s.t)}</span>${s.id?`<a class="lnk" href="https://youtu.be/${s.id}" target="_blank" rel="noopener">▶</a>`:''}</div>`).join('')}</div>`).join(''):'')}
  return head+(k==='bulletin'?subBulletin():k==='swap'?subSwap():k==='giving'?subGiving():k==='prayer'?subPrayer():k==='newfam'?subNewfam():subAbout())}
 function bArch(){if(!S.bArchive){const ex=[['2026-11-15','시편 23:1-6','여호와는 나의 목자시니'],['2026-11-22','데살로니가전서 5:16-18','범사에 감사하라'],['2026-11-29','이사야 9:6-7','기다림의 계절']];S.bArchive=ex.map(([d,t,sm])=>({date:d,title:'주일 예배',sermon:sm,text:t,preacher:'이명선 목사',prayer:'(예시)',notices:'(지난 주보 예시입니다)',duties:[],offeringTotal:'',demo:true}))}
  const L=S.bArchive.slice();if(S.bulletin.published&&!L.some(x=>x.date===S.bulletin.published.date))L.push(S.bulletin.published);return L.sort((a,b)=>a.date<b.date?1:-1)}
@@ -1492,10 +1492,10 @@ function praiseParse(txt){const L=String(txt).split(/\n/).map(x=>x.trim()).filte
  out.items=songs.length?songs.concat(links.filter(x=>!x.used).map(x=>({t:x.t+' (참고 영상)',id:x.id}))):links.map(x=>({t:x.t,id:x.id}));
  out.items.forEach(x=>{delete x.used});return out}
 function praiseCur(){const P=(S.praise||[]).slice().sort((x,y)=>x.date<y.date?-1:1);return P.find(x=>x.date>=today())||P[P.length-1]||null}
-function praiseCard(){const a=A(),p=praiseCur(),ok=praiseOK();if(!p&&!ok)return '';
+function praiseCard(force){const a=A(),p=praiseCur(),ok=praiseOK();if(!p&&!ok&&!force)return '';
  const head=`<div class="row-between"><b>🎵 ${p?(p.date>=today()?(p.date===today()?'오늘':Number(p.date.slice(5,7))+'월 '+Number(p.date.slice(8))+'일')+' 예배 찬양 미리 듣기':'지난 '+Number(p.date.slice(5,7))+'/'+Number(p.date.slice(8))+' 예배 찬양'):'예배 찬양 미리 듣기'}</b>${ok?`<button class="lnk" id="prEdit">${a.prEdit?'닫기':'＋ 올리기'}</button>`:''}</div>`;
  const form=ok&&a.prEdit?`<div style="margin-top:8px"><textarea class="ph-in" id="prText" rows="7" placeholder="12월 13일&#10;[찬양 제목]&#10;https://www.youtube.com/watch?v=...&#10;&#10;카톡에 올리던 그대로 붙여 넣으세요">${esc(a.prDraft||'')}</textarea>${(()=>{const q=praiseParse(a.prDraft||'');return a.prDraft?`<div class="tiny" style="margin:4px 0">${q.date?'📅 '+q.date:'⚠ 날짜를 못 찾았어요 (예: 12월 13일)'} · 🎵 ${q.items.length}곡 (영상 ${q.items.filter(x=>x.id).length}개)</div>`:''})()}<button class="btn sm" id="prGo">올리기</button></div>`:'';
- if(!p)return `<div class="ph-card praise">${head}${form||'<p class="tiny">아직 올라온 찬양이 없어요.</p>'}</div>`;
+ if(!p)return `<div class="ph-card praise">${head}${form||'<p class="tiny">아직 올라온 찬양이 없어요. 찬양팀이 콘티를 올리면 여기서 들을 수 있어요.</p>'}</div>`;
  const ids=p.items.map(x=>x.id).filter(Boolean);
  return `<div class="ph-card praise">${head}${form}
  ${ids.length>1?`<a class="prall" href="https://www.youtube.com/watch_videos?video_ids=${ids.join(',')}" target="_blank" rel="noopener">▶ ${ids.length}곡 이어 듣기</a>`:''}
