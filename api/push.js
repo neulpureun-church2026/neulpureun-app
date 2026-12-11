@@ -70,8 +70,8 @@ module.exports = async (req, res) => {
     } else if (b.type === 'live') {
       const L = S.live; if (!L || L.date !== k.ds) return res.status(200).send('{"ok":false,"why":"no live"}');
       const subs = subsOf(P, p => p.live);
-      const cs = curSvc(S, k);
-      if (subs.length && await once(`live|${L.date}|${cs ? cs.id : L.start}`)) out.sent.push(await send(subs, liveMsg(L.title)));
+      const cs = curSvc(S, k); if (!cs) return res.status(200).send('{"ok":false,"why":"not service time"}');
+      if (subs.length && await once(`live|${L.date}|${cs.id}`)) out.sent.push(await send(subs, liveMsg(L.title)));
     } else if (b.type === 'join') { // 새 입장 요청 → 관리자에게
       const R = (S.joinReqs || []).filter(x => x.status === '대기');
       const A = new Set(['u0', 'u1']); (S.accounts || []).forEach(a => { if (a.role && !['member', 'guest'].includes(a.role)) A.add(a.id); });
