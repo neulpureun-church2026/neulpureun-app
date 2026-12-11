@@ -2014,7 +2014,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').classLis
 $('menuBtn').onclick=()=>$('side').classList.toggle('open');
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(MENUS.some(m=>m[0]===v))go(v)});
 try{const n=localStorage.getItem('npc-admname');if(n){const u=USERS.find(x=>x.id==='u0');u.name=n;u.label='운영 관리자'}}catch(_){}
-try{const q=new URLSearchParams(location.search);if(q.get('admin')==='npc2026'){localStorage.setItem('npc-admin','1');S.user='u0';history.replaceState(null,'',location.pathname+'#app')}
+try{const q=new URLSearchParams(location.search);if(q.get('install')==='1')window._wantInst=1;if(q.get('admin')==='npc2026'){localStorage.setItem('npc-admin','1');S.user='u0';history.replaceState(null,'',location.pathname+'#app')}
  if(q.get('inv')){sessionStorage.setItem('npc-inv',q.get('inv').toUpperCase());history.replaceState(null,'',location.pathname+'#app')}
  if(q.get('booth')==='npc-live'){localStorage.setItem('npc-acct','2');S.user='u8';const a=A();a.tab='admin';a.adm='live';history.replaceState(null,'',location.pathname+'#app')}
  if(q.get('logout')==='1'){localStorage.removeItem('npc-admin');S.user='u7';history.replaceState(null,'',location.pathname+'#app')}
