@@ -248,7 +248,7 @@ const MENUS=[
  ['budget','예산·결산',['pastor','finance']],
  ['receipts','기부금 영수증',['pastor','finance']],
  ['bulletin','주보',['pastor','staff']],
- ['events','일정·봉사',['pastor','staff']],
+ ['events','일정·봉사',['pastor','staff','finance','approver','auditor']],
  ['upload','📂 자료 올리기',['pastor','finance','staff']],
  ['pastoral','목회 (기도·새가족)',['pastor']],
  ['settings','설정',['pastor']]];
@@ -1468,7 +1468,7 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
  if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${useAdmin()}${vlogAdmin()}${joinAdmin()}${acctAdmin()}`;
  if(sub==='todo')return `<div class="sec-h">${back}<b>✅ 처리할 일 ${todo.length}건</b><span></span></div>${todo.map(t=>`<div class="ph-card"><div><span class="pill">${t[0]} ${t[1]}</span></div><p>${esc(t[2])}</p>${t[3]}</div>`).join('')||'<div class="ph-card"><p class="tiny">처리할 일이 없습니다. 👍</p></div>'}`;
  const tiles=[['live','🔴',S.live||AUTO_LIVE?'방송 중':'방송 확인','자동 감지 · 비상용'],['notice','📢','공지 쓰기','전체·방별 공지'],['room','🚪','방 만들기','직분별·초대'],['att','📍','출석 현황','주일·새벽'],['join','👋',`입장 승인${(S.joinReqs||[]).filter(x=>x.status==='대기').length?' '+(S.joinReqs||[]).filter(x=>x.status==='대기').length:''}`,'링크·초대'],['todo','✅',`처리할 일${todo.length?' '+todo.length:''}`,'요청 승인'],
-  ...(['pastor','staff'].includes(r)?[['event','📅','일정 올리기','교회 일정']]:[]),
+  ...(['pastor','staff','finance','approver','auditor'].includes(r)?[['event','📅','일정 올리기','교회 일정']]:[]),
   ...(r==='pastor'?[['word','✍️','목사님 말씀','홈 화면에']]:[]),
   ['chal','🏁','챌린지','만들기·시상'],['rooms','👥','모임 관리','초대·글쓰기'],...(r==='pastor'||opAdm()?[['backup','💾','백업','받기·복원']]:[]),...(r==='pastor'||opAdm()?[['fb','💬',`의견 함${(S.feedback||[]).filter(f=>f.status!=='완료').length?' '+(S.feedback||[]).filter(f=>f.status!=='완료').length:''}`,'성도 의견']]:[])];
  return `<div class="ph-card dark"><div class="tiny light">${esc(me().name)} · 관리자 ${S.user==='u0'?'<button class="lnk" id="admName" style="color:#CDEFEC;font-size:12px">✏️ 내 이름 바꾸기</button>':''}</div><b style="font-size:18px">휴대폰에서도 바로 운영하세요</b><div class="tiny light" style="margin-top:4px">PC와 같은 서버라 여기서 한 일이 PC에도 바로 반영됩니다.</div></div>
