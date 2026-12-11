@@ -72,6 +72,11 @@ module.exports = async (req, res) => {
       const subs = subsOf(P, p => p.live);
       const cs = curSvc(S, k);
       if (subs.length && await once(`live|${L.date}|${cs ? cs.id : L.start}`)) out.sent.push(await send(subs, liveMsg(L.title)));
+    } else if (b.type === 'join') { // 새 입장 요청 → 관리자에게
+      const R = (S.joinReqs || []).filter(x => x.status === '대기');
+      const A = new Set(['u0', 'u1']); (S.accounts || []).forEach(a => { if (a.role && !['member', 'guest'].includes(a.role)) A.add(a.id); });
+      const subs = Object.keys(P).filter(u => A.has(u) && P[u].on !== 0).flatMap(u => P[u].subs || []);
+      for (const r of R) if (subs.length && await once(`join|${r.id}`)) out.sent.push(await send(subs, { title: '👋 앱 입장 요청이 왔어요', body: `${r.name}님이 들어오고 싶어 해요. 눌러서 승인해 주세요.`, tag: 'join', url: './index.html?go=join#app' }));
     } else if (b.type === 'test' && b.uid && b.ep) {
       const p = P[b.uid]; const subs = (p && p.subs || []).filter(s => s.endpoint === b.ep);
       out.sent.push(await send(subs, { title: '🔔 예배 알림이 켜졌어요', body: '예배 시작 전에 이렇게 알려 드릴게요.', tag: 'test' }));
