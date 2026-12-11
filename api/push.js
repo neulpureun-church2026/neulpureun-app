@@ -20,7 +20,7 @@ async function once(k) {
 const kst = () => { const d = new Date(Date.now() + 9 * 3600e3); return { ds: d.toISOString().slice(0, 10), m: d.getUTCHours() * 60 + d.getUTCMinutes(), dow: d.getUTCDay(), date: d.getUTCDate() }; };
 const hm = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 const fmt = m => { const h = Math.floor(m / 60); return `${h < 12 ? '오전' : '오후'} ${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')}`; };
-const isToday = (v, k) => v.date ? v.date === k.ds : (v.days || []).includes(k.dow) && (!v.nth || Math.ceil(k.date / 7) === v.nth);
+const isToday = (v, k) => (v.skip || []).includes(k.ds) ? false : (v.add || []).includes(k.ds) ? true : v.date ? v.date === k.ds : (v.days || []).includes(k.dow) && (!v.nth || Math.ceil(k.date / 7) === v.nth);
 const YT = 'UCajaGZFHIIVx7akKz_Mf_2g';
 async function ytLive() { try { const r = await fetch(`https://www.youtube.com/channel/${YT}/live`, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' }, redirect: 'follow' }); return require('./live.js').parse(await r.text()); } catch (e) { return { live: false, err: 1 }; } }
 const curSvc = (S, k) => (S.services || []).find(v => v.start && isToday(v, k) && k.m >= hm(v.start) - 30 && k.m <= hm(v.start) + Math.max(v.after || 0, 90));
