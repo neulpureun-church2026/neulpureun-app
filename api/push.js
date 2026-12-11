@@ -21,6 +21,16 @@ const kst = () => { const d = new Date(Date.now() + 9 * 3600e3); return { ds: d.
 const hm = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 const fmt = m => { const h = Math.floor(m / 60); return `${h < 12 ? '오전' : '오후'} ${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')}`; };
 const isToday = (v, k) => v.date ? v.date === k.ds : (v.days || []).includes(k.dow) && (!v.nth || Math.ceil(k.date / 7) === v.nth);
+const YT = 'UCajaGZFHIIVx7akKz_Mf_2g';
+async function ytLive() { try { const r = await fetch(`https://www.youtube.com/channel/${YT}/live`, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' }, redirect: 'follow' }); return require('./live.js').parse(await r.text()); } catch (e) { return { live: false, err: 1 }; } }
+const curSvc = (S, k) => (S.services || []).find(v => v.start && isToday(v, k) && k.m >= hm(v.start) - 30 && k.m <= hm(v.start) + Math.max(v.after || 0, 90));
+function boothUids(S) { // 방송 담당: 운영관리자·담임목사·방송실 + 방송팀장·방송 권한자
+  const ids = new Set(['u0', 'u1', 'u8']), mem = S.members || [], acc = S.accounts || [];
+  const t = (S.groups || []).find(g => g.id === 'team5'); const mids = new Set(S.livePerm || []); if (t && t.leader) mids.add(t.leader);
+  mids.forEach(mid => { const m = mem.find(x => x.id === mid); if (!m) return; acc.filter(a => (a.name || '').split(' ')[0] === m.name).forEach(a => ids.add(a.id)); });
+  return ids;
+}
+const liveMsg = t => ({ title: '🔴 예배 방송이 시작됐어요', body: (t || '예배 실황') + ' · 눌러서 함께 예배드려요', tag: 'live' });
 const DEF = { sun: 1, sunpm: 1, wed: 1, fri: 1, dawn: 0 };
 const pref = p => ({ svc: Object.assign({}, DEF, p.svc || {}), off: p.off || 30, live: p.live !== 0 });
 const subsOf = (P, f) => Object.keys(P).filter(u => P[u] && P[u].on !== 0 && (P[u].subs || []).length && f(pref(P[u]))).flatMap(u => P[u].subs);
@@ -39,6 +49,14 @@ module.exports = async (req, res) => {
   try {
     const S = await state(), P = S.push || {}, k = kst();
     if (q.cron) {
+      const cs = curSvc(S, k);
+      if (cs) { // 예배 시간대: 유튜브 라이브 자동 감지
+        const y = await ytLive(); out.yt = y.live;
+        if (y.live) { const subs = subsOf(P, p => p.live); if (subs.length && await once(`live|${k.ds}|${cs.id}`)) out.sent.push({ live: 1, ...(await send(subs, liveMsg(y.title))) }); }
+        else if (!y.err) { const st = hm(cs.start); const manual = S.live && S.live.date === k.ds;
+          if (!manual && k.m >= st + 10 && k.m < st + 30) { const B = boothUids(S); const subs = Object.keys(P).filter(u => B.has(u) && P[u].on !== 0).flatMap(u => P[u].subs || []);
+            if (subs.length && await once(`nolive|${k.ds}|${cs.id}`)) out.sent.push({ warn: 1, ...(await send(subs, { title: '⚠ 방송이 자동으로 안 잡혔어요', body: `${cs.name} 시작 10분이 지났는데 유튜브 라이브가 안 보여요. 방송 중이면 눌러서 알려 주세요.`, tag: 'nolive', url: './index.html?go=live#app' })) }); } }
+      }
       for (const v of (S.services || [])) {
         if (!v.start || !isToday(v, k)) continue;
         const st = hm(v.start);
@@ -52,7 +70,8 @@ module.exports = async (req, res) => {
     } else if (b.type === 'live') {
       const L = S.live; if (!L || L.date !== k.ds) return res.status(200).send('{"ok":false,"why":"no live"}');
       const subs = subsOf(P, p => p.live);
-      if (subs.length && await once(`live|${L.date}|${L.start}`)) out.sent.push(await send(subs, { title: '🔴 예배 방송이 시작됐어요', body: (L.title || '예배 실황') + ' · 눌러서 함께 예배드려요', tag: 'live' }));
+      const cs = curSvc(S, k);
+      if (subs.length && await once(`live|${L.date}|${cs ? cs.id : L.start}`)) out.sent.push(await send(subs, liveMsg(L.title)));
     } else if (b.type === 'test' && b.uid && b.ep) {
       const p = P[b.uid]; const subs = (p && p.subs || []).filter(s => s.endpoint === b.ep);
       out.sent.push(await send(subs, { title: '🔔 예배 알림이 켜졌어요', body: '예배 시작 전에 이렇게 알려 드릴게요.', tag: 'test' }));
