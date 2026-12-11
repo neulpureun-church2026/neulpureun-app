@@ -1241,8 +1241,12 @@ function subAbout(){S.church=S.church||Object.assign({},CH_DEF);if(!S.church.add
  <div class="ph-card"><b>예배 시간</b>${c.times?`<div class="svct">${String(c.times).split('\n').filter(s=>s.trim()).map(l=>{const[n,t]=l.split(/\s+[—-]\s+/);return t?`<div class="svcr"><span>${esc(n)}</span><b>${esc(t)}</b></div>`:`<div class="svcr"><span>${esc(l)}</span></div>`}).join('')}</div>`:`<p>${blank}</p>`}</div>
  <div class="ph-card"><b>오시는 길</b><p style="margin:6px 0">${c.address?esc(c.address):blank}</p></div>
  <div class="ph-card"><b>연락처</b><p style="margin:6px 0">${c.phone?esc(c.phone):blank}</p></div>
+ <button class="btn kbtn" id="abShare" style="width:100%;margin-bottom:10px">💬 교회 안내 카톡으로 보내기</button>
  ${isP?'<button class="btn sm ghost" id="abEdit">✎ 교회 안내 고치기</button>':''}`}
-function bindSub(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};const re=()=>{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y};const top=()=>{render();if($('phBody'))$('phBody').scrollTop=0};
+async function abShare(){const c=S.church||{};const t=`⛪ 늘푸른교회 예배 안내\n\n${String(c.times||'').split('\n').filter(s=>s.trim()).join('\n')}${c.address?`\n\n📍 ${c.address}`:''}${c.phone?`\n☎ ${c.phone}`:''}\n\n함께 예배드려요 🌿`;
+ if(navigator.share){try{await navigator.share({title:'늘푸른교회 예배 안내',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(t);alertMsg('예배 안내를 복사했어요.\n카카오톡 채팅방에 길게 눌러 붙여 넣기 하세요.')}catch(_){alertMsg(t)}}
+function bindSub(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};on('abShare',abShare);const re=()=>{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y};const top=()=>{render();if($('phBody'))$('phBody').scrollTop=0};
  document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{a.sub=b.dataset.sub;a.swapSel=null;a.bDate=null;top()});on('subBack',()=>{a.sub=null;a.aboutEdit=false;top()});
  document.querySelectorAll('[data-swq]').forEach(b=>b.onclick=()=>{a.swapSel=b.dataset.swq;a.swPick=null;a.swMode='swap';re()});on('swCancel',()=>{a.swapSel=null;re()});
  on('swSend',()=>{const sw=(a.swMode||'swap')==='swap';let to,sd2='';if(sw){if(!a.swPick){alertMsg('바꿀 날짜를 골라 주세요.');return}[sd2,to]=a.swPick.split('|')}else{to=$('swTo').value;if(!to){alertMsg('대신해 주실 분을 골라 주세요.');return}}const[d,r]=a.swapSel.split('|');S.swaps.push({id:uid(),date:d,role:r,from:myName(),to,swapDate:sd2,reason:$('swWhy').value.trim(),status:'요청'});a.swPick=null;a.swapSel=null;log(`봉사 교대 요청 ${d} ${r}`);alertMsg('교대 요청을 보냈습니다. 행정 담당이 확인하면 봉사표가 바뀝니다.');re()});
