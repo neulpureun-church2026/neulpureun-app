@@ -1697,7 +1697,7 @@ function appQt(){const a=A(),B=bible(),dt=today(),done=Object.keys(a.mem).length
   return `<div class="rd-top"><button class="lnk" id="memBack">‹ 공부</button><b>십계명 ${i+1}계명</b><span></span></div>
   <div class="ph-card"><div class="tiny">${ref(b,c,v)} · 가려진 낱말을 눌러 확인하세요</div><p class="mem">${words.map((w,wi)=>wi%3===1&&!a.reveal[i+'-'+wi]?`<button class="blank" data-rv="${i}-${wi}">${'○'.repeat(Math.min(w.length,4))}</button>`:esc(w)).join(' ')}</p></div>
   <div class="row-between"><button class="btn ghost sm" id="memAll">모두 보기</button><button class="btn sm" id="memDone">${a.mem[i]?'외웠어요 ✓':'외웠어요'}</button></div>`}
- return `<h2 class="ttl">매일성경</h2>
+ return `<h2 class="ttl">매일성경 큐티</h2>
  ${qtTodayCard(dt)}<div class="ph-card qt"><div class="row-between"><b>오늘의 큐티</b><span class="pill">${Number(dt.slice(5,7))}월 ${Number(dt.slice(8))}일 ${wk(dt)}요일</span></div>
  ${saved!=null&&!a.qtEdit?`<div class="qtsaved">${esc(saved)}</div>`:''}
  ${saved!=null&&!a.qtEdit?`<div class="row-between"><button class="btn sm ghost" id="qtEdit">고쳐 쓰기</button>${(A().posts||[]).some(p=>p.qtd===dt&&p.by===S.user)?'<span class="tiny">✓ 나눔에 올렸어요</span>':'<button class="btn qtsharebig" id="qtShare">💬 오늘 받은 은혜 성도들과 나누기</button>'}</div><div class="tiny" style="margin-top:6px">🔒 내 큐티는 나만 봐요. '나눔에 올리기'를 누른 것만 성도들에게 보여요.</div>`:`<textarea class="ph-in qtta" id="qtText" rows="8" placeholder="① 하나님은 어떤 분입니까?&#10;② 나(우리)에게 주시는 교훈은?&#10;③ 나의 기도 &amp; 오늘의 감사">${esc(a.qtDraft||saved||'')}</textarea><button class="btn sm" id="qtSave">저장</button>`}</div>
