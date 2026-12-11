@@ -1244,7 +1244,7 @@ function subAbout(){S.church=S.church||Object.assign({},CH_DEF);if(!S.church.add
  <button class="btn kbtn" id="abShare" style="width:100%;margin-bottom:10px">💬 교회 안내 카톡으로 보내기</button>
  ${isP?'<button class="btn sm ghost" id="abEdit">✎ 교회 안내 고치기</button>':''}`}
 async function abShare(){const c=S.church||{};const t=`⛪ 늘푸른교회 예배 안내\n\n${String(c.times||'').split('\n').filter(s=>s.trim()).join('\n')}${c.address?`\n\n📍 ${c.address}`:''}${c.phone?`\n☎ ${c.phone}`:''}\n\n함께 예배드려요 🌿`;
- if(navigator.share){try{await navigator.share({title:'늘푸른교회 예배 안내',text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(t);alertMsg('예배 안내를 복사했어요.\n카카오톡 채팅방에 길게 눌러 붙여 넣기 하세요.')}catch(_){alertMsg(t)}}
 function bindSub(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};on('abShare',abShare);const re=()=>{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y};const top=()=>{render();if($('phBody'))$('phBody').scrollTop=0};
  document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{a.sub=b.dataset.sub;a.swapSel=null;a.bDate=null;top()});on('subBack',()=>{a.sub=null;a.aboutEdit=false;top()});
@@ -1377,7 +1377,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
 function acctAdmin(){const L=S.accounts||[];return `<div class="ph-card"><b>👥 앱 사용자 권한 ${L.length}명</b><p class="tiny">승인되어 들어온 분들입니다. 권한을 바꾸면 그분 앱에 바로 반영돼요.</p>${L.map(u=>`<div class="row-between jrow"><span><b>${esc(u.name)}</b></span><select class="ph-in" style="width:auto;margin:0" data-acr="${u.id}">${ROLE_OPTS.filter(o=>moneyOK()||!['finance','pastor'].includes(o[0])||u.role===o[0]).map(o=>`<option value="${o[0]}" ${u.role===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')||'<p class="tiny">아직 없습니다.</p>'}</div>`}
 async function kShare(code){const all=code==='all',iv=all?null:(S.invites||[]).find(x=>x.code===code),nm=iv?mName(iv.mid):'',url=all?CHURCH_LINK:CHURCH_LINK+'?inv='+code;
  const txt=all?`🌿 늘푸른교회 성도앱이 생겼어요!\n\n아래 링크를 눌러 이름과 휴대폰 뒷번호 4자리를 넣으면, 관리자가 확인 후 들어오실 수 있어요.\n들어오신 뒤 '홈 화면에 추가'를 누르면 앱처럼 쓰실 수 있어요.`:`🌿 ${nm}님, 늘푸른교회 성도앱에 초대합니다!\n\n아래 링크를 누르면 바로 들어오실 수 있어요. (7일 안에 한 번만 쓸 수 있는 ${nm}님 전용 링크예요)\n들어오신 뒤 '홈 화면에 추가'를 누르면 앱처럼 쓰실 수 있어요.`;
- if(navigator.share){try{await navigator.share({title:'늘푸른교회 성도앱',text:txt+'\n',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(navigator.share){try{await navigator.share({text:txt+'\n'+url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(txt+'\n'+url);alertMsg('초대 글과 링크를 복사했어요.\n카카오톡 채팅방에 길게 눌러 붙여 넣기 하세요.')}catch(_){alertMsg(txt+'\n'+url)}}
 function joinAdmin(){S.joinReqs=S.joinReqs||[];S.invites=S.invites||[];const pend=S.joinReqs.filter(x=>x.status==='대기'),okN=pend.filter(x=>matchReq(x)[0]==='ok').length;const pool=S.members.filter(m=>m.status!=='예시').sort((a,b)=>a.name.localeCompare(b.name,'ko'));
  return `<div class="ph-card"><b>🔗 교회 공통 링크</b><div class="linkbox">${CHURCH_LINK}</div><button class="btn sm kbtn" data-kshare="all">💬 카톡으로 보내기</button> <button class="btn sm ghost" data-copy="${CHURCH_LINK}">복사</button><p class="tiny">교회 단톡방에 보내면 누구나 이름·뒷번호 4자리로 들어오고, 관리자가 승인해요.</p></div>
