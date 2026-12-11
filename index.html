@@ -1661,7 +1661,7 @@ const hymnLink=n=>`<a class="hymnb" href="${hymnUrl(n)}" target="_blank" rel="no
 const CLOUD={ok:null};
 function cloudCheck(){if(CLOUD.ok!==null||!/^https?:/.test(location.protocol))return;CLOUD.ok=false;fetch('/api/tts?check=1',{cache:'no-store'}).then(r=>r.json()).then(j=>{CLOUD.ok=!!(j&&j.ok);if(CLOUD.ok&&A().ttsVc)render()}).catch(()=>{})}
 const useCloud=()=>CLOUD.ok===true&&ttsPref('engine')!=='phone';
-const cloudUrl=it=>{const[b,c,v]=it.bcv;return `/api/tts?b=${b}&c=${c}&v=${v}&vc=${ttsPref('cvoice')==='f'?'f':'m'}`};
+const cloudUrl=it=>{const[b,c,v]=it.bcv;return `/api/tts?b=${b}&c=${c}&v=${v}&vc=${['m','m2','m3','m4','f'].includes(ttsPref('cvoice'))?ttsPref('cvoice'):'m'}`};
 const TTS={on:false,where:'',list:[],i:0,tok:0,title:''};
 const ttsOK=()=>'speechSynthesis' in window;
 const ttsRate=()=>{try{return +(localStorage.getItem('npc-tts-rate')||0.9)}catch(_){return 0.9}};
@@ -1713,8 +1713,8 @@ function ttsBar(where){cloudCheck();if(!ttsOK()&&!useCloud())return '';const on=
  ${[[0.7,'느리게'],[0.9,'보통'],[1.15,'빠르게']].map(([v,l])=>`<button class="sp ${Math.abs(r-v)<.01?'on':''}" data-ttsrate="${v}">${l}</button>`).join('')}
  ${where==='rd'?`<label><input type="checkbox" id="ttsCont" ${ttsCont()?'checked':''}>다음 장 이어서</label>`:''}<button class="sp" data-ttsvc="1">🗣 목소리</button></div>${A().ttsVc?ttsVcPanel():''}`}
 function ttsVcPanel(){const vs=ttsKoVoices(),cur=ttsPref('voice')==='sys'||!ttsVoice()?'sys':(ttsVoice()||{}).voiceURI,low=ttsPref('low')==='1';
- const cl=CLOUD.ok===true,eng=ttsPref('engine'),cv=ttsPref('cvoice')==='f'?'f':'m';
- return `<div class="ph-card vcp" style="margin:0 0 10px"><b>목소리 고르기</b>${cl?`<div style="margin:8px 0 4px"><div class="tiny">☁ 자연스러운 AI 목소리 (추천)</div><button class="sp ${eng!=='phone'&&cv==='m'?'on':''}" style="margin:4px 6px 4px 0" data-ttscv="m">👨 중후한 남자</button><button class="sp ${eng!=='phone'&&cv==='f'?'on':''}" style="margin:4px 6px 4px 0" data-ttscv="f">👩 차분한 여자</button></div><div class="tiny">📱 휴대폰 목소리</div>`:''}<div class="tiny" style="margin:4px 0 8px">이 휴대폰에 있는 한국어 목소리예요. 눌러서 들어 보고 고르세요.</div>
+ const cl=CLOUD.ok===true,eng=ttsPref('engine'),cv=['m','m2','m3','m4','f'].includes(ttsPref('cvoice'))?ttsPref('cvoice'):'m';
+ return `<div class="ph-card vcp" style="margin:0 0 10px"><b>목소리 고르기</b>${cl?`<div style="margin:8px 0 4px"><div class="tiny">☁ 자연스러운 AI 목소리 (추천)</div>${[['m','👨 기본 남자'],['m2','🎙 깊고 낮은 남자'],['m3','📖 차분한 낭독 남자'],['m4','🕊 묵직한 남자'],['f','👩 차분한 여자']].map(([k,l])=>`<button class="sp ${eng!=='phone'&&cv===k?'on':''}" style="margin:4px 6px 4px 0" data-ttscv="${k}">${l}</button>`).join('')}</div><div class="tiny">📱 휴대폰 목소리</div>`:''}<div class="tiny" style="margin:4px 0 8px">이 휴대폰에 있는 한국어 목소리예요. 눌러서 들어 보고 고르세요.</div>
  <button class="sp ${cur==='sys'?'on':''}" style="margin:0 6px 6px 0" data-ttsv="sys">📱 휴대폰 기본</button>${vs.length?vs.map(v=>`<button class="sp ${v.voiceURI===cur?'on':''}" style="margin:0 6px 6px 0" data-ttsv="${esc(v.voiceURI)}">${esc(v.name.replace(/Korean|한국어|\(.*?\)|Microsoft|Google/gi,'').trim()||v.name)}</button>`).join('')
  :''}
  <div style="margin-top:6px"><label class="tiny"><input type="checkbox" id="ttsLow" ${low?'checked':''}> 목소리 살짝 낮게</label></div>
