@@ -1144,16 +1144,21 @@ const pushOnHere=()=>{const p=(S.push||{})[S.user];return !!(p&&p.on!==0&&pushSu
 const PN_DEF={sun:1,sunpm:1,wed:1,fri:1,dawn:0};
 const u8k=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 async function pushKey(){if(PUSH.key)return PUSH.key;try{const j=await (await fetch('/api/push?key=1',{cache:'no-store'})).json();if(j.ok)PUSH.key=j.key}catch(e){}return PUSH.key}
-async function pushOn(){
- if(!pushSup()){alertMsg(isIOS()?'아이폰은 사파리에서 공유 버튼 → 홈 화면에 추가한 뒤, 홈 화면의 늘푸른교회 아이콘으로 들어와서 다시 눌러 주세요.':'이 브라우저에서는 알림을 받을 수 없어요. 크롬으로 열어 주세요.');return}
- const k=await pushKey();if(!k){alertMsg('알림 준비가 아직 덜 됐어요. 조금 뒤에 다시 눌러 주세요.');return}
- const perm=await Notification.requestPermission();if(perm!=='granted'){alertMsg('알림이 꺼져 있어요. 주소창 왼쪽 아이콘(또는 휴대폰 설정 → 애플리케이션 → 늘푸른교회) → 알림 허용으로 바꾼 뒤 다시 눌러 주세요.');return}
+async function pushOn(silent){
+ if(!pushSup()){if(silent)return;alertMsg(isIOS()?'아이폰은 사파리에서 공유 버튼 → 홈 화면에 추가한 뒤, 홈 화면의 늘푸른교회 아이콘으로 들어와서 다시 눌러 주세요.':'이 브라우저에서는 알림을 받을 수 없어요. 크롬으로 열어 주세요.');return}
+ const perm=await Notification.requestPermission();if(perm!=='granted'){if(silent)return;alertMsg('알림이 꺼져 있어요. 주소창 왼쪽 아이콘(또는 휴대폰 설정 → 애플리케이션 → 늘푸른교회) → 알림 허용으로 바꾼 뒤 다시 눌러 주세요.');return}
+ const k=await pushKey();if(!k){if(silent)return;alertMsg('알림 준비가 아직 덜 됐어요. 조금 뒤에 다시 눌러 주세요.');return}
  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
   const mk=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8k(k)});
   if(!sub)sub=await mk();else{try{const o=sub.options&&sub.options.applicationServerKey;if(o&&btoa(String.fromCharCode(...new Uint8Array(o))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==k){await sub.unsubscribe();sub=await mk()}}catch(e){}}
   const j=sub.toJSON(),p=myPush();p.subs=(p.subs||[]).filter(s=>s.endpoint!==j.endpoint).concat([{endpoint:j.endpoint,keys:j.keys}]).slice(-3);p.on=1;A().pushEp=j.endpoint;save();re();
-  setTimeout(()=>fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'test',uid:S.user,ep:j.endpoint})}).catch(()=>{}),3000);
- }catch(e){alertMsg('알림을 켜지 못했어요: '+(e&&e.message||e))}}
+  if(!silent)setTimeout(()=>fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'test',uid:S.user,ep:j.endpoint})}).catch(()=>{}),3000);
+ }catch(e){if(silent)return;alertMsg('알림을 켜지 못했어요: '+(e&&e.message||e))}}
+// 기본은 알림 켜짐: 허용돼 있으면 조용히 연결, 처음이면 한 번만 물어봄. 끄기는 본인이 나의 방에서.
+function pushAuto(){try{if(!pushSup()||!S.user||me().role==='guest'||S.view!=='app')return;const p=(S.push||{})[S.user]||{};if(p.on===0||pushOnHere())return;
+ if(Notification.permission==='granted'){pushOn(true);return}
+ const a=A();if(Notification.permission==='default'&&!a.pushAsked&&!document.getElementById('modal').classList.contains('on')){a.pushAsked=1;save();confirmBox('🔔 예배 알림을 보내 드릴게요','예배 시작 30분 전과 예배 방송이 시작될 때 휴대폰으로 알려 드려요.\n\n아래 [알림 받기]를 누른 뒤, 나오는 창에서 [허용]을 눌러 주세요.\n\n원하지 않으시면 나중에 나의 방 → 예배 알림에서 끌 수 있어요.',()=>pushOn(),'알림 받기')}}catch(_){}}
+setTimeout(()=>{pushKey()},1500);setTimeout(pushAuto,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pushAuto,2000)});
 function pushNudge(){const a=A();if(!pushSup()||pushOnHere()||a.pushNo||((S.push||{})[S.user]||{}).on===0)return '';return `<div class="ph-card pnudge"><div class="row-between"><b>🔔 예배 알림 받기</b><button class="lnk" id="pnLater">나중에</button></div><p class="tiny">예배 시작 30분 전과 방송이 시작될 때 휴대폰으로 알려 드려요.</p><button class="btn" id="pnOn" style="width:100%">알림 켜기</button></div>`}
 function subAlarm(){const p=(S.push||{})[S.user]||{},here=pushOnHere(),on=here&&p.on!==0,sv=Object.assign({},PN_DEF,p.svc||{}),off=p.off||30;
  const dn=['일','월','화','수','목','금','토'],when=v=>v.date?Number(v.date.slice(5,7))+'/'+Number(v.date.slice(8)):(v.nth?'첫째 주 ':'매주 ')+(v.days||[]).map(d=>dn[d]).join('·');
