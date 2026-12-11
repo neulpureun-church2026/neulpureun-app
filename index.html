@@ -1571,6 +1571,24 @@ function praiseCur(){praiseSeed();const P=(S.praise||[]).slice().sort((x,y)=>x.d
 const mdTxt=d=>Number(d.slice(5,7))+'월 '+Number(d.slice(8))+'일';
 function prItems(p,a){return p.items.map((x,i)=>`<div class="pri"><span class="prn">${i+1}</span><b>${esc(x.t)}${x.auto?`<span class="tiny prauto">${x.fia?'피아버전':'자동 검색'}</span>`:''}</b>${x.id?`<button class="prp ${a.prPlay===x.id?'on':''}" data-prplay="${x.id}">${a.prPlay===x.id?'■':'▶'}</button>`:`<a class="prp prs" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' 피아버전')}" target="_blank" rel="noopener" aria-label="유튜브에서 찾기">🔍</a>`}</div>${(x.ref||[]).map(r=>`<div class="prref">참고: ${esc(r.t)} <button class="lnk" data-prplay="${r.id}">${a.prPlay===r.id?'■ 닫기':'▶ 듣기'}</button></div>${a.prPlay===r.id?prFrame(r):''}`).join('')}${a.prPlay===x.id?prFrame(x):''}`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prplay]');if(!b)return;const a=A();a.prPlay=a.prPlay===b.dataset.prplay?null:b.dataset.prplay;save();const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y});
+
+// 📱 휴대폰 뒤로 가기 = 앱 안 뒤로 가기 (홈 첫 화면에서만 두 번 누르면 종료)
+(function(){let lastBack=0;const push=()=>{try{history.pushState({npc:1},'',location.href)}catch(_){}};
+ function inner(){try{const m=document.getElementById('modal');if(m&&m.classList.contains('on')){m.classList.remove('on');return true}
+  if(typeof S==='undefined'||S.view!=='app')return false;const a=A();
+  if(a.myOpen||a.myInfo){a.myOpen=false;a.myInfo=false;return true}
+  if(a.serm){a.serm=null;return true}
+  if(a.sub){a.sub=null;a.aboutEdit=false;return true}
+  if(a.tab==='admin'&&a.adm&&!(me().role==='member')){a.adm=null;return true}
+  if(a.reading){a.reading=false;return true}
+  if(a.group){a.group=null;return true}
+  if(a.memOpen){a.memOpen=null;return true}
+  if(a.tab&&a.tab!=='home'){a.tab='home';return true}
+  return false}catch(_){return false}}
+ window.addEventListener('popstate',()=>{if(inner()){try{save()}catch(_){}try{render();const b=document.getElementById('phBody');if(b)b.scrollTop=0}catch(_){}push();return}
+  const now=Date.now();if(now-lastBack<2000)return; // 두 번째 → 그대로 종료
+  lastBack=now;push();try{const t=document.createElement('div');t.textContent='한 번 더 누르면 앱이 닫혀요';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9999';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}catch(_){}});
+ window.addEventListener('load',()=>setTimeout(push,300));})();
 const prFrameAll=ids=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed/${ids[0]}?playlist=${ids.slice(1).join(',')}&autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="찬양 전체 듣기"></iframe><div class="tiny" style="margin-top:4px">한 곡이 끝나면 다음 곡이 자동으로 이어져요.</div></div>`;
 const prFrame=x=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.t)}"></iframe></div>`;
 function praiseCard(force){const a=A(),L=praiseCur(),ok=praiseOK();if(!L.length&&!ok&&!force)return '';
