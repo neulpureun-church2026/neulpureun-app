@@ -202,7 +202,7 @@ function nextWeek(){if(!confirm('날짜를 다음 주로 넘기고, 본문·설�
  const hit=lines(D.duty).map(cells).find(c=>Number(c[0])===d.getMonth()+1&&Number(c[1])===d.getDate());
  D.prayer=hit?hit[2]:'';D.special=hit?hit[3]:'';D.text=D.page=D.sermon=D.songs=D.resp=D.score=D.stext=D.other=D.bday='';D.stitle=DEF.stitle;D.pmode='score';autoFill();save();form();draw()}
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;D[k]=e.target.value;if(k==='date'){autoFill();syncInputs()}save();draw()});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='flip'){try{localStorage.setItem('npc-jubo-flip',t.checked?'1':'0')}catch(_){}document.body.classList.toggle('flip',t.checked)}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='flip'){if(!confirm('이 컴퓨터의 뒷면 인쇄 방향을 바꿀까요?\n인쇄해서 접었을 때 바르게 나온다면 「취소」를 누르세요.')){t.checked=!t.checked;return}try{localStorage.setItem('npc-jubo-flip',t.checked?'1':'0')}catch(_){}document.body.classList.toggle('flip',t.checked)}
  if(t.dataset.mode){D.pmode=t.dataset.mode;save();form();draw()}
  if(t.dataset.img&&t.files[0])readImg(t.files[0],t.dataset.img);
  if((t.id==='imp'||t.classList.contains('imp'))&&t.files[0])t.files[0].text().then(x=>{try{D={...DEF,...JSON.parse(x)};autoFill();save();form();draw()}catch(_){alert('불러올 수 없는 파일이에요.')}})});
