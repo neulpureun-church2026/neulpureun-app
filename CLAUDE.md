@@ -10,6 +10,7 @@
   - 양면 인쇄 방향은 웹에서 못 정해요. 뒷면이 거꾸로 나오면 "뒷면이 거꾸로" 체크(localStorage `npc-jubo-flip`)로 뒷면만 180° 돌려요.
   - 대표기도·안내/헌금·점심·교회청소는 앱의 연중 봉사표에서, 생일(음력은 dangi 달력)은 성도 명단에서, 설교 제목·본문은 발행된 앱 주보에서 자동으로 채워요. 앱이 저장한 localStorage(`npc-test1`)만 읽고, 직접 고친 칸은 같은 주에는 덮어쓰지 않아요.
   - 4페이지는 '악보 / 다른 내용'(제목·글·사진) 중에서 골라요.
+  - PC 잠금(`S.pcLock`)이 켜져 있으면 jubo.html도 PC 로그인(`npc-pc`)한 사람만 열려요.
 - **데이터:** Supabase `app_state` 테이블의 행 하나(id='main', data jsonb)에 통째로 저장하고, 모든 기기에 실시간으로 공유해요. `config.js`에 Supabase 주소와 공개(anon) 키가 있어요.
 - **서버 함수:** Vercel `api/` 폴더예요.
   - `push.js`: 웹 푸시. `?key=1`(공개키), `?cron=1`(5분마다 예배 알림·방송 자동 감지), POST type live/test/join. 중복 발송은 `push_sent` 표로 막아요.

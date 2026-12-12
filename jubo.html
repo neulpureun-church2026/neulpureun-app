@@ -84,6 +84,9 @@ td:first-child,th:first-child{border-left:0}
  <div class="wrap"><div class="sheet" id="s2"></div></div>
 </div>
 <script>
+/* 앱의 PC 로그인 잠금이 켜져 있으면, 로그인한 분만 주보 화면을 열어요. */
+(()=>{let S,s;try{S=JSON.parse(localStorage.getItem('npc-test1'));s=JSON.parse(localStorage.getItem('npc-pc'))}catch(_){}
+ if(S&&S.pcLock===true&&!(s&&s.exp>Date.now()&&(!Array.isArray(S.pcNames)||S.pcNames.includes(s.n)))){document.documentElement.style.display='none';location.replace('./index.html#bulletin')}})();
 const KEY='npc-jubo-v1';
 const DEF={"no": "", "date": "", "time": "오전 10시 50분", "lead": "담임목사", "open": "†참회의 기도", "team": "찬양팀", "songs": "", "prayer": "", "special": "", "page": "", "text": "", "preacher": "", "sermon": "", "resp": "", "bless": "담임목사", "news": "", "family": "", "duty": "", "clean": "", "verse": "\"하나님은 영이시니\n예배하는 자가 영과 진리로\n예배할지니라\"(요4:24)", "motto": "영혼을 구원하여 제자삼는 교회", "offer": "(※ 헌금은 들어오시면서 봉헌함에 넣어주세요.)", "welcome": "좋은 교회를 만나면\n삶이 행복해집니다...\n우리 늘푸른교회는\n당신의 작은 문제에\n관심을 기울이지 못할 만큼\n큰 교회가 아닙니다.\n당신의 큰 문제를\n해결하지 못할 만큼\n작은 교회도 아닙니다.", "join": "늘푸른교회 주일예배는 누구나 참석하실 수 있습니다. 예배와 설교를 충분히 경험하신 후에 교회의 회원으로 등록하기 원하실 경우에 등록카드를 작성하여 주시면, 등록교인이 되실 수 있습니다.", "meet": "주일예배 | 오전 10:50\n†11시에 드리는 예배를 10분 일찍 찬양으로 시작합니다.\n수요저녁예배 | 저녁 8:00\n†성경강해\n목장모임 | 금요일 정한시간\n†금요일(주중 정한시간)에 목장별로 말씀과 함께 살아가는 삶의 이야기를 나누고, 서로를 축복하는 기도를 통해 힘을 얻는 시간입니다.\n금요 목장연합기도회 |\n†매월 첫번째 금요일 저녁 9:00\n†모든 성도가 함께 모여 기도합니다.\n새벽기도회 | 새벽 5:00\n†매일성경 큐티 교재를 통해 말씀을 묵상하며, 하루를 시작합니다.\n(※ 토요일과 월요일 새벽은 쉽니다.)\n어린이주일학교예배 | 주일오후 1:30\n학생부예배 | 주일오후 1:30\n청년부예배 | 주일오후 1:30\n주일오후예배 | 주일오후 1:30\n†모든 성도가 다음세대(학생/청년)와 연합예배로 드립니다.", "servants": "", "addr": "(15202) 경기도 안산시 상록구 수암길 19 (수암동) ☎.031)401-8463", "score": "", "pmode": "score", "stitle": "알림", "other": "", "stext": "", "bday": "", "cover": "", "love": ""};
 let D={...DEF};
