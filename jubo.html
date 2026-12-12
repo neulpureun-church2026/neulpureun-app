@@ -19,6 +19,7 @@ summary{font-weight:700;cursor:pointer;font-size:14px}
 button{font:inherit;padding:9px 12px;border:1px solid #0E8F87;background:#fff;color:#0E8F87;border-radius:6px;cursor:pointer;margin:4px 4px 0 0}
 button.main{background:#0E8F87;color:#fff;font-weight:700;width:100%;font-size:15px}
 .pick{display:flex;gap:8px;margin-top:8px}.pick label{flex:1;margin:0;border:1px solid #0E8F87;border-radius:6px;padding:9px;text-align:center;cursor:pointer}.pick input{width:auto;margin:0 4px 0 0}.pick label:has(input:checked){background:#0E8F87;color:#fff}
+.fliplab{display:flex;gap:6px;align-items:center;margin-top:8px;font-weight:700}.fliplab input{width:18px;height:18px;margin:0;flex:none}
 .tip{background:#eef7f6;border-radius:6px;padding:8px;margin-top:8px;line-height:1.5}
 #warn{color:#b00;font-weight:700;margin-top:6px}
 .wrap{margin:0 auto 16px}
@@ -70,6 +71,8 @@ td:first-child,th:first-child{border-left:0}
  .sheet{transform:none!important;box-shadow:none;height:209.5mm;break-after:page}
  .wrap:last-child .sheet{break-after:auto}
  .empty{display:none}
+ body.flip .wrap:last-child .sheet{flex-direction:row-reverse}
+ body.flip .wrap:last-child .fit{transform:rotate(180deg)}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -138,11 +141,14 @@ function syncInputs(){document.querySelectorAll('[data-k]').forEach(el=>{if(el!=
 function save(){const m=$('saved')||{};try{localStorage.setItem(KEY,JSON.stringify(D));m.textContent='자동 저장됨'}catch(_){m.textContent='⚠ 자동 저장이 안 돼요. "파일로 저장"을 눌러 주세요.'}}
 const F=(k,t,rows,hint)=>`<label>${t}${hint?` <small>${hint}</small>`:''}${rows?`<textarea rows="${rows}" data-k="${k}">${esc(D[k])}</textarea>`:`<input data-k="${k}" ${k==='date'?'type="date"':''} value="${esc(D[k])}">`}</label>`;
 const IMG=(k,t)=>`<label>${t}<input type="file" accept="image/*" data-img="${k}"></label>${D[k]?`<button data-del="${k}">그림 빼기</button>`:''}`;
+/* 프린터마다 다른 뒷면 방향. 이 컴퓨터에 따로 기억해요. */
+const flip=()=>{try{return localStorage.getItem('npc-jubo-flip')==='1'}catch(_){return false}};
+document.body.classList.toggle('flip',flip());
 function form(){$('form').innerHTML=`<a href="./index.html#bulletin">‹ 앱으로 돌아가기</a><h1>🌿 주보 만들기</h1>
 ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내용」 파일을 불러오세요.<input type="file" id="imp" accept=".json"></div>'}
 <button class="main" id="print">🖨 인쇄하기 (A4 양면)</button>
 <button id="next">➡ 다음 주 주보 시작</button>
-<div class="tip">인쇄 창에서 <b>양면 인쇄 · 짧은 가장자리에서 넘김 · 가로 · 여백 없음 · 배율 100%</b>로 하고, 반으로 접으세요.</div>
+<div class="tip"><b>인쇄는 이렇게</b><br>1. 위의 <b>인쇄하기</b>를 누릅니다.<br>2. <b>설정 더보기</b>에서 <b>양면 인쇄</b>를 켭니다. (한 번 켜면 보통 다음에도 그대로예요)<br>3. <b>인쇄</b>를 누르고, 나온 종이를 반으로 접습니다.<label class="fliplab"><input type="checkbox" id="flip" ${flip()?'checked':''}> 뒷면이 거꾸로 나왔어요 (체크하고 다시 인쇄)</label></div>
 <div id="warn"></div><div id="saved" style="color:#0E8F87;margin-top:4px"></div>
 <details open><summary>① 이번 주 예배</summary>${F('date','주일 날짜')}<div class="tip"><span id="automsg">${autoMsg}</span><br><button id="refill">↻ 일정에서 다시 채우기</button></div>${F('no','호수')}${F('songs','찬양 곡 (한 줄에 한 곡)',5)}${F('prayer','대표기도')}${F('special','특송')}${F('text','성경 본문')}${F('page','성경 쪽수')}${F('sermon','설교 제목')}${F('resp','결단과 헌신 찬양')}</details>
 <details open><summary>② 교회 소식</summary>${F('news','소식',12,'● 로 시작하면 제목')}${F('family','늘푸른 가족',3)}${F('bday','이번 주 생일',2,'자동')}${F('duty','주일 섬김이',3,'자동 · 월 | 일 | 기도 | 특송 | 안내/헌금 | 점심')}${F('clean','교회청소')}</details>
@@ -196,7 +202,8 @@ function nextWeek(){if(!confirm('날짜를 다음 주로 넘기고, 본문·설�
  const hit=lines(D.duty).map(cells).find(c=>Number(c[0])===d.getMonth()+1&&Number(c[1])===d.getDate());
  D.prayer=hit?hit[2]:'';D.special=hit?hit[3]:'';D.text=D.page=D.sermon=D.songs=D.resp=D.score=D.stext=D.other=D.bday='';D.stitle=DEF.stitle;D.pmode='score';autoFill();save();form();draw()}
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;D[k]=e.target.value;if(k==='date'){autoFill();syncInputs()}save();draw()});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.mode){D.pmode=t.dataset.mode;save();form();draw()}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='flip'){try{localStorage.setItem('npc-jubo-flip',t.checked?'1':'0')}catch(_){}document.body.classList.toggle('flip',t.checked)}
+ if(t.dataset.mode){D.pmode=t.dataset.mode;save();form();draw()}
  if(t.dataset.img&&t.files[0])readImg(t.files[0],t.dataset.img);
  if((t.id==='imp'||t.classList.contains('imp'))&&t.files[0])t.files[0].text().then(x=>{try{D={...DEF,...JSON.parse(x)};autoFill();save();form();draw()}catch(_){alert('불러올 수 없는 파일이에요.')}})});
 document.addEventListener('click',e=>{const t=e.target;
