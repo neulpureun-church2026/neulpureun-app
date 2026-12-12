@@ -20,6 +20,7 @@ details{margin-top:12px;border-top:1px solid #ddd;padding-top:8px}
 summary{font-weight:700;cursor:pointer;font-size:14px}
 button{font:inherit;padding:9px 12px;border:1px solid #0E8F87;background:#fff;color:#0E8F87;border-radius:6px;cursor:pointer;margin:4px 4px 0 0}
 button.main{background:#0E8F87;color:#fff;font-weight:700;width:100%;font-size:15px}
+.pick{display:flex;gap:8px;margin-top:8px}.pick label{flex:1;margin:0;border:1px solid #0E8F87;border-radius:6px;padding:9px;text-align:center;cursor:pointer}.pick input{width:auto;margin:0 4px 0 0}.pick label:has(input:checked){background:#0E8F87;color:#fff}
 .tip{background:#eef7f6;border-radius:6px;padding:8px;margin-top:8px;line-height:1.5}
 #warn{color:#b00;font-weight:700;margin-top:6px}
 .wrap{margin:0 auto 16px}
@@ -109,7 +110,7 @@ table.serv{border-top:1.5px solid #222;border-bottom:1.5px solid #222}
 </div>
 <script>
 const KEY='npc-jubo-v1';
-const DEF={"no": "", "date": "", "time": "오전 10시 50분", "lead": "담임목사", "open": "†참회의 기도", "team": "찬양팀", "songs": "", "prayer": "", "special": "", "page": "", "text": "", "preacher": "", "sermon": "", "resp": "", "bless": "담임목사", "news": "", "family": "", "duty": "", "clean": "", "verse": "\"하나님은 영이시니\n예배하는 자가 영과 진리로\n예배할지니라\"(요4:24)", "motto": "영혼을 구원하여 제자삼는 교회", "offer": "(※ 헌금은 들어오시면서 봉헌함에 넣어주세요.)", "welcome": "좋은 교회를 만나면\n삶이 행복해집니다...\n우리 늘푸른교회는\n당신의 작은 문제에\n관심을 기울이지 못할 만큼\n큰 교회가 아닙니다.\n당신의 큰 문제를\n해결하지 못할 만큼\n작은 교회도 아닙니다.", "join": "늘푸른교회 주일예배는 누구나 참석하실 수 있습니다. 예배와 설교를 충분히 경험하신 후에 교회의 회원으로 등록하기 원하실 경우에 등록카드를 작성하여 주시면, 등록교인이 되실 수 있습니다.", "meet": "주일예배 | 오전 10:50\n†11시에 드리는 예배를 10분 일찍 찬양으로 시작합니다.\n수요저녁예배 | 저녁 8:00\n†성경강해\n목장모임 | 금요일 정한시간\n†금요일(주중 정한시간)에 목장별로 말씀과 함께 살아가는 삶의 이야기를 나누고, 서로를 축복하는 기도를 통해 힘을 얻는 시간입니다.\n금요 목장연합기도회 |\n†매월 첫번째 금요일 저녁 9:00\n†모든 성도가 함께 모여 기도합니다.\n새벽기도회 | 새벽 5:00\n†매일성경 큐티 교재를 통해 말씀을 묵상하며, 하루를 시작합니다.\n(※ 토요일과 월요일 새벽은 쉽니다.)\n어린이주일학교예배 | 주일오후 1:30\n학생부예배 | 주일오후 1:30\n청년부예배 | 주일오후 1:30\n주일오후예배 | 주일오후 1:30\n†모든 성도가 다음세대(학생/청년)와 연합예배로 드립니다.", "servants": "", "addr": "(15202) 경기도 안산시 상록구 수암길 19 (수암동) ☎.031)401-8463", "score": "", "stitle": "오늘의 찬양", "stext": "", "bday": "", "cover": ""};
+const DEF={"no": "", "date": "", "time": "오전 10시 50분", "lead": "담임목사", "open": "†참회의 기도", "team": "찬양팀", "songs": "", "prayer": "", "special": "", "page": "", "text": "", "preacher": "", "sermon": "", "resp": "", "bless": "담임목사", "news": "", "family": "", "duty": "", "clean": "", "verse": "\"하나님은 영이시니\n예배하는 자가 영과 진리로\n예배할지니라\"(요4:24)", "motto": "영혼을 구원하여 제자삼는 교회", "offer": "(※ 헌금은 들어오시면서 봉헌함에 넣어주세요.)", "welcome": "좋은 교회를 만나면\n삶이 행복해집니다...\n우리 늘푸른교회는\n당신의 작은 문제에\n관심을 기울이지 못할 만큼\n큰 교회가 아닙니다.\n당신의 큰 문제를\n해결하지 못할 만큼\n작은 교회도 아닙니다.", "join": "늘푸른교회 주일예배는 누구나 참석하실 수 있습니다. 예배와 설교를 충분히 경험하신 후에 교회의 회원으로 등록하기 원하실 경우에 등록카드를 작성하여 주시면, 등록교인이 되실 수 있습니다.", "meet": "주일예배 | 오전 10:50\n†11시에 드리는 예배를 10분 일찍 찬양으로 시작합니다.\n수요저녁예배 | 저녁 8:00\n†성경강해\n목장모임 | 금요일 정한시간\n†금요일(주중 정한시간)에 목장별로 말씀과 함께 살아가는 삶의 이야기를 나누고, 서로를 축복하는 기도를 통해 힘을 얻는 시간입니다.\n금요 목장연합기도회 |\n†매월 첫번째 금요일 저녁 9:00\n†모든 성도가 함께 모여 기도합니다.\n새벽기도회 | 새벽 5:00\n†매일성경 큐티 교재를 통해 말씀을 묵상하며, 하루를 시작합니다.\n(※ 토요일과 월요일 새벽은 쉽니다.)\n어린이주일학교예배 | 주일오후 1:30\n학생부예배 | 주일오후 1:30\n청년부예배 | 주일오후 1:30\n주일오후예배 | 주일오후 1:30\n†모든 성도가 다음세대(학생/청년)와 연합예배로 드립니다.", "servants": "", "addr": "(15202) 경기도 안산시 상록구 수암길 19 (수암동) ☎.031)401-8463", "score": "", "pmode": "score", "stitle": "알림", "other": "", "stext": "", "bday": "", "cover": ""};
 let D={...DEF};
 try{D={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(_){}
 if(!D.date){const n=new Date();n.setDate(n.getDate()+(7-n.getDay())%7);D.date=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
@@ -173,11 +174,13 @@ ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내
 <div id="warn"></div><div id="saved" style="color:#0E8F87;margin-top:4px"></div>
 <details open><summary>① 이번 주 예배</summary>${F('date','주일 날짜')}<div class="tip"><span id="automsg">${autoMsg}</span><br><button id="refill">↻ 일정에서 다시 채우기</button></div>${F('no','호수')}${F('songs','찬양 곡 (한 줄에 한 곡)',5)}${F('prayer','대표기도')}${F('special','특송')}${F('text','성경 본문')}${F('page','성경 쪽수')}${F('sermon','설교 제목')}${F('resp','결단과 헌신 찬양')}</details>
 <details open><summary>② 교회 소식</summary>${F('news','소식',12,'● 로 시작하면 제목')}${F('family','늘푸른 가족',3)}${F('bday','이번 주 생일',2,'자동')}${F('duty','주일 섬김이',3,'자동 · 월 | 일 | 기도 | 특송 | 안내/헌금 | 점심')}${F('clean','교회청소')}</details>
-<details open><summary>③ 오늘의 찬양 칸</summary><div class="tip">평소에는 악보 그림만 넣으세요. 다른 것을 실을 때는 제목을 바꾸고 글이나 그림을 넣으면 돼요.</div>${F('stitle','칸 제목')}${F('stext','글 (선택)',6,'● 로 시작하면 소제목')}${IMG('score','악보·사진·포스터 그림 (선택)')}</details>
+<details open><summary>③ 4페이지에 올릴 것</summary><div class="pick"><label><input type="radio" name="pm" data-mode="score" ${D.pmode!=='other'?'checked':''}> 🎵 악보</label><label><input type="radio" name="pm" data-mode="other" ${D.pmode==='other'?'checked':''}> 📄 다른 내용</label></div>
+${D.pmode==='other'?F('stitle','제목')+F('stext','글',8,'● 로 시작하면 소제목')+IMG('other','사진·포스터 (선택)'):IMG('score','악보 사진이나 그림 파일')}</details>
 <details><summary>④ 가끔 바꾸는 내용</summary>${F('time','예배 시간')}${F('lead','인도')}${F('open','묵상기도 옆')}${F('team','찬양 담당')}${F('preacher','설교자')}${F('bless','축복기도')}${F('verse','표지 성구',3)}${F('motto','표어')}${F('offer','봉헌 안내',3)}${F('welcome','환영 글',8)}${F('join','새가족 등록 안내',4)}${F('meet','예배 및 모임',10,'제목 | 시간')}${F('servants','섬기는 이들',6,'구분 | 이름')}${F('addr','주소·전화')}${IMG('cover','표지 마크 바꾸기 (선택)')}</details>
 <details><summary>백업</summary><button id="exp">파일로 저장</button><label>저장한 파일 불러오기<input type="file" class="imp" accept=".json"></label><button id="reset">처음 상태로</button></details>`}
 const fmt=d=>{const p=String(d).split('-');return p.length===3?`${p[0]}년 ${p[1]}월 ${p[2]}일`:d};
 const MARK="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAGCCAAAAADoWJOBAAAGvUlEQVR4Xu2dy2tddRDHf/c2ppYW2lJQa7ViERGKUcRNYkpFpAhVkWJQUdGNgo+N4Krgo7hICfkDhJJVpQuhi1pqEVdBbBe6EJdqqLVR6aLUhYptc3Pk3If3PGbmNzP3lzME57PLfcznzvc8fufB+SVkWi49Hnq8pq2QZUH71YE7Z1ZbpJX1OxCyYbX4hamvhV/vo7S3KrbJcyp9W/Wtieq3zn+gqqPq/eSzdZdqCap6fwVo9GVN85reM/Ana5rX9H5C0yaIxn4KrHRW8Zs09uug55+G7CvJUtT0flDRZbrlfpep/ZqpXbO00iWfjnR9aHC7Fesv+ephVQ/4VZr113s6vHcrPHkrPHkrPHkZHfDj8Kvpx7gdYEn4VZox/O3Lp85m4zObShdoQgid7fPgd+ZWr25Ait302e+th565H3gXu9z0UeRnK3iu5kLs14lMRuBMxQ/bl0YwkFSu7IF2+AQ9CR+Xugev25QvBabl2nihHrSvO1xdzVNyX7EY1Lvm2JhP8doW0Puv/EoajtDJn9TU5HOm+NH63uYpfiUVBSOQfIODLqC6WdURm430cn+aXUjFPnq5ay73ClgoLHdoe9/yl6CYmMj2Ho6LKwp4ovRZaHyHjgNSER9l1nBf+9vOYhvwxg3ffUjAUkmO7Vo6xZt9ydiW7anUwo7rlpP7935ec1F3hW58AQ30ne3zpYFiwMF30WPaPOIH74AixHonWITqhEVFJc2QcgW0w6/SaOzwSQN2KkGhsafD7VZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48lZ48jLgvDQpar6TDrdb4clb4clb4clb4clb4clb4clb4clb4clb4clb4clb4clb4clbsf6St30adyu4oOBXaTTJvweWVD1WJ3/eYArp56i8lNx+CA1zTqwX248SS/IHqV5qp+QhXBDqhXb48e8hF2V66mmdOj/eG9mEwuVbYp8oIrL/fHe8tOjJQsn2/gtDLntsRtB7h/lMvKB7Qe/Fh7cpBI9R8+38x9IfiK8dfdj2Fv+x9O8f4eq5dtEDwue4eqZ9n2zWOLaetXPChjWc91l1WXa5PPDGW479Te5KVIIz3DPs9LCGcyweftyulXPG26j9GBn7J+S70eE+Zr9All/KzpPvx4b7iJ2W573RC2aFXva0/SIjWFLfHsVOyk/3K9Pdk3ryXXJMHW7P9P6A0lNvkp0Xdyb0vpDQE++R8vI0OaR+EtfjdvCJ8QH7KxVJ/RSqR+3CeuRvRfWYXSiPTNFRjWoAYt9PLfQJMEnBahKxz5KlQHnG3T6LgKWU+w/2Fkr2TsrHkc6zLLJfHuwaI72f1sTeJT4mVagnT5egx0ypvmaXFihD51b76VU7Z0ylkK2wVTu5zBnHibJVtmInT5I5x8gRfeVoo2yXb7EA+CW1HHyLI+W8c6MccozYiG3vtf+kUAQfJuuQ+unC5wtJiIc1nGkqxUIfQzv7B3MoTthVY6j/z06uK6WFxYJchQ4NSgzssr0EA/KyxGDb7duTyzOWvmcf5XwEg77K1Ou+a/+WXEqrjJwh6CGjO3Fmbqc/FjsPxYnXDVkkIr081tZqd90gR5afdqsu2vTYTV56yL3ZDFV+XrnMB8xRxWcy+oqy/D5PFXJrysIC8et4AzoNdWqwEA7g9rdHjL0HcVp0IGxC7ZIxlQIfvjbjnaeSk0cb2GhAnPOLmcR6bLXh/XFbM700CnZfA2l9LKk8dBAN8vKNEfZwEB145YbtzHtfAp4EPwvb+XeAuMDTPDPvy4wMfJOuKTuM263w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K3w5K1oKnnY05Qdxu1WePJWePJWePJWePJWePJWePJWePJWePJWePJWePJWePJWePJWePJWePJWGCdvqm+vWKWeY3vPALY3FQhsj052noj2DqgQMf1IUtpvQeUOJ3XgtI8A743tbMoeXqibvmxIHtrhRG0ijJlHm7OHvyvr/fSnTcm7W1xnT1H34leNyXvb+9Jw+p8ti/Qkz4npT1bzzUu3tcf2vnNFPHcNE3iKuMF8Kg8fT9wVC9MB1u1m+HJfe5B5q9Ze3EUyp1N6vgNLCv7Hykj8n2dVuhVMrqm17jHIPt6U/Q3I/nxTax242v3RVO/hw3rz92xtrPdw53LVnzW21oVwqRrzcqNHF51tpeaXdzVqD1dfHeonsl35H8xj0kTM3p47N7/+Z6/ev8Lgb9U2ctsmAAAAAElFTkSuQmCC";
+const p4=()=>D.pmode==='other'?(D.stitle||'알림'):'오늘의 찬양';
 function draw(){
  const meet=[];lines(D.meet).forEach(l=>{if(l.includes('|')){const c=cells(l);meet.push({n:c[0],t:c[1],x:[]})}else if(meet.length)meet[meet.length-1].x.push(l.replace(/^†\s*/,''))});
  const serv=lines(D.servants).map(l=>{const c=cells(l);return c.length>=4?`<tr><td>${esc(c[0])}</td><td>${esc(c[1])}</td><td class="k">${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`:`<tr><td>${esc(c[0])}</td><td colspan="3">${esc(c[1]||'').replace(/ \/\/ /g,'<br>')}</td></tr>`}).join('');
@@ -198,26 +201,28 @@ function draw(){
  <div class="news">${lines(D.news).map(l=>l.startsWith('●')?`<b class="h">${esc(l.replace(/^●\s*/,''))}</b>`:`<div style="white-space:pre-wrap">${esc(l)}</div>`).join('')}
  ${D.family.trim()||D.bday.trim()?`<div class="fam"><b>늘푸른 가족</b><div class="pre">${esc(lines(D.family).map(x=>x.replace(/^\s*\+\s*/,'').replace('▍',' · ')).concat(D.bday.trim()?['생일 · '+D.bday.trim()]:[]).join('\n'))}</div></div>`:''}</div>
  <div class="duty"><div class="t"><span>주일 섬김이</span><span>교회청소 ${esc(D.clean)}</span></div><table><tr><th colspan="2">날짜</th><th>기도</th><th>특송(헌금찬양)</th><th>안내/헌금</th><th>점심식사</th></tr>${duty.map(c=>`<tr>${[0,1,2,3,4,5].map(i=>`<td>${esc(c[i]||'')}</td>`).join('')}</tr>`).join('')}</table></div></div></div>`;
- const free=lines(D.stext).map(l=>l.startsWith('●')?`<b class="h">${esc(l.replace(/^●\s*/,''))}</b>`:`<div>${esc(l)}</div>`).join('');
- const pic=D.score?`<div class="score"><img src="${D.score}" alt=""></div>`:free?'':'<div class="score"><div class="empty">왼쪽 ③에서<br>그림이나 글을 넣어 주세요</div></div>';
- const song=`<div class="half"><div class="fit" data-base="10.5"><div class="sec">${esc(D.stitle||'오늘의 찬양')}</div>${free?`<div class="free">${free}</div>`:''}${pic}</div></div>`;
+ const other=D.pmode==='other',img=other?D.other:D.score;
+ const free=other?lines(D.stext).map(l=>l.startsWith('●')?`<b class="h">${esc(l.replace(/^●\s*/,''))}</b>`:`<div>${esc(l)}</div>`).join(''):'';
+ const pic=img?`<div class="score"><img src="${img}" alt=""></div>`:free?'':`<div class="score"><div class="empty">왼쪽 ③에서<br>${other?'글이나 사진을':'악보 그림을'} 넣어 주세요</div></div>`;
+ const song=`<div class="half"><div class="fit" data-base="10.5"><div class="sec">${esc(p4())}</div>${free?`<div class="free">${free}</div>`:''}${pic}</div></div>`;
  $('s1').innerHTML=back+front;$('s2').innerHTML=news+song;
  fit();
 }
-function fit(){const names=['교회소개','주일예배','교회소식',D.stitle||'오늘의 찬양'],over=[];
+function fit(){const names=['교회소개','주일예배','교회소식',p4()],over=[];
  document.querySelectorAll('.fit').forEach((el,i)=>{let s=Number(el.dataset.base);el.style.fontSize=s+'pt';while(el.scrollHeight>el.clientHeight+1&&s>7.5){s-=.25;el.style.fontSize=s+'pt'}if(el.scrollHeight>el.clientHeight+1)over.push(names[i])});
  const w=$('warn');if(w)w.textContent=over.length?'⚠ 글이 넘쳐요. 줄여 주세요: '+over.join(', '):'';
  scale()}
 function scale(){const k=Math.min(1,($('view').clientWidth-32)/$('s1').offsetWidth);document.querySelectorAll('.sheet').forEach(s=>{s.style.transform=`scale(${k})`;s.parentNode.style.width=s.offsetWidth*k+'px';s.parentNode.style.height=s.offsetHeight*k+'px'})}
 function readImg(file,k){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);D[k]=c.toDataURL('image/jpeg',.88);save();form();draw()};i.src=r.result};r.readAsDataURL(file)}
-function nextWeek(){if(!confirm('날짜를 다음 주로 넘기고, 본문·설교·찬양·③ 칸을 비울까요?'))return;
+function nextWeek(){if(!confirm('날짜를 다음 주로 넘기고, 본문·설교·찬양·4페이지를 비울까요?'))return;
  const d=new Date(D.date+'T12:00:00');d.setDate(d.getDate()+7);
  D.date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  D.no=D.no.replace(/(\d+)\s*$/,n=>Number(n)+1);
  const hit=lines(D.duty).map(cells).find(c=>Number(c[0])===d.getMonth()+1&&Number(c[1])===d.getDate());
- D.prayer=hit?hit[2]:'';D.special=hit?hit[3]:'';D.text=D.page=D.sermon=D.songs=D.resp=D.score=D.stext=D.bday='';D.stitle=DEF.stitle;autoFill();save();form();draw()}
+ D.prayer=hit?hit[2]:'';D.special=hit?hit[3]:'';D.text=D.page=D.sermon=D.songs=D.resp=D.score=D.stext=D.other=D.bday='';D.stitle=DEF.stitle;D.pmode='score';autoFill();save();form();draw()}
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;D[k]=e.target.value;if(k==='date'){autoFill();syncInputs()}save();draw()});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.img&&t.files[0])readImg(t.files[0],t.dataset.img);
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.mode){D.pmode=t.dataset.mode;save();form();draw()}
+ if(t.dataset.img&&t.files[0])readImg(t.files[0],t.dataset.img);
  if((t.id==='imp'||t.classList.contains('imp'))&&t.files[0])t.files[0].text().then(x=>{try{D={...DEF,...JSON.parse(x)};autoFill();save();form();draw()}catch(_){alert('불러올 수 없는 파일이에요.')}})});
 document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='print')window.print();
