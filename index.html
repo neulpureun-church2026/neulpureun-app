@@ -278,7 +278,7 @@ function genOfferings(){let r=7;const rnd=(a,b)=>{r=(r*16807)%2147483647;return 
 const NRM=s=>String(s??'').replace(/\s+/g,'').toLowerCase();
 const DICTS={
  offering:{label:'헌금 내역',fields:[['date','날짜',['날짜','일자','헌금일','주일','date']],['name','이름',['이름','성명','기부자','성도명','헌금자','교인','name']],['type','헌금 종류',['헌금종류','종류','구분','항목','type']],['amount','금액',['금액','액수','헌금액','amount']],['method','방법',['방법','입금방법','결제','현금/이체','입금','method']]]},
- plan:{label:'연중행사계획',fields:[['month','월',['월']],['day','일',['일']],['date','날짜',['날짜','일자','date']],['worship','예배',['예배']],['prayer','대표기도',['대표기도','기도']],['special','특별행사',['특별행사','행사']],['meeting','정기모임',['정기모임','모임','회의']],['offering','헌금위원',['헌금위원','헌금/안내','헌금']],['cleaning','교회청소',['교회청소','청소']],['lunch','중식 봉사',['중식봉사','중식','식당','점심']]]},
+ plan:{label:'연중행사계획',fields:[['month','월',['월']],['day','일',['일']],['date','날짜',['날짜','일자','date']],['worship','예배',['예배']],['prayer','대표기도',['대표기도','기도']],['special','특별행사',['특별행사','행사']],['meeting','정기모임',['정기모임','모임','회의']],['offering','헌금위원',['헌금위원','헌금/안내','헌금','안내/헌금','안내 헌금','안내']],['cleaning','교회청소',['교회청소','청소']],['lunch','중식 봉사',['중식봉사','중식','식당','점심','주방','점심식사']]]},
  members:{label:'성도 명단',fields:[['name','이름',['이름','성명','name']],['pos','직분',['직분','직책']],['phone','연락처',['연락처','전화','휴대폰','핸드폰','phone']],['birth','생일',['생일','생년월일','생년','birth']],['dept','부서',['부서','소속','구역','교구']],['note','비고',['비고','메모']]]}};
 const TYPE_HINTS=TYPES.filter(t=>t!=='기타');
 const synHit=(n,s,exact)=>exact?n===s:(s.length>=2&&n.includes(s));
@@ -844,9 +844,10 @@ V.events=()=>{const tab=S.eTab||'month';const tb=tabBar('et',tab,[['month','월�
  if(tab==='duty')return tb+rb+dutyYear();if(tab==='year')return tb+rb+form+evYear();return tb+rb+form+evMonth()};
 
 // 🎂 생일 → 달력 자동 표시 (음력은 그해 양력 날짜로 바꿔서)
-const _lunFmt=(()=>{try{return new Intl.DateTimeFormat('ko-KR-u-ca-chinese',{month:'numeric',day:'numeric'})}catch(_){return null}})();
+const _lunFmt=(()=>{for(const c of ['dangi','chinese']){try{const f=new Intl.DateTimeFormat('ko-KR-u-ca-'+c,{month:'numeric',day:'numeric'});if(f.resolvedOptions().calendar===c)return f}catch(_){}}return null})();
 const _lunCache={};
-function lunarToSolar(y,mm,dd){const k=y+'-'+mm+'-'+dd;if(k in _lunCache)return _lunCache[k];let r=null;if(_lunFmt){const d=new Date(y,0,1);for(let i=0;i<400&&!r;i++){const pr=_lunFmt.formatToParts(d);const m=Number((pr.find(x=>x.type==='month')||{}).value),dy=Number((pr.find(x=>x.type==='day')||{}).value),leap=/윤|bis/.test((pr.find(x=>x.type==='month')||{}).value||'')||pr.some(x=>x.type==='relatedYear'&&false);if(m===mm&&dy===dd&&!leap&&d.getFullYear()===y)r=d.toISOString?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:null;d.setDate(d.getDate()+1)}}return _lunCache[k]=r}
+/* 음력 y년 mm월 dd일 → 양력. 설날(1/1)을 먼저 찾고 거기서부터 세어요. 11·12월 생일이 다음 해 1월로 넘어가도 빠지지 않아요. */
+function lunarToSolar(y,mm,dd){const k=y+'-'+mm+'-'+dd;if(k in _lunCache)return _lunCache[k];let r=null;if(_lunFmt){const at=d=>{const p=_lunFmt.formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;return [Number(g('month')),Number(g('day'))]};const d=new Date(y,0,20,12);for(let i=0;i<40;i++){const l=at(d);if(l[0]===1&&l[1]===1)break;d.setDate(d.getDate()+1)}for(let i=0;i<385&&!r;i++){const l=at(d);if(l[0]===mm&&l[1]===dd)r=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;d.setDate(d.getDate()+1)}}return _lunCache[k]=r}
 let _bdC={k:'',v:[]};
 function bdEvents(){if(S.showBd===false)return [];const ms=(S.members||[]).filter(m=>m.birth&&m.status!=='예시');const k=ms.map(m=>m.id+m.birth+(m.lunar?1:0)+m.name).join('|');if(_bdC.k===k)return _bdC.v;const Y=Number(today().slice(0,4)),out=[];
  [Y-1,Y,Y+1].forEach(y=>ms.forEach(m=>{const mm=Number(m.birth.slice(0,2)),dd=Number(m.birth.slice(3,5));if(!mm||!dd)return;const d=m.lunar?lunarToSolar(y,mm,dd):`${y}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;if(d)out.push({id:'bd'+m.id+y,date:d,title:`🎂 ${m.name} 생일${m.lunar?' (음)':''}`,who:'',kind:'생일',src:'birth'})}));
