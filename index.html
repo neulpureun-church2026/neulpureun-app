@@ -648,7 +648,7 @@ function rcShow(list,y){const html=`<style>@media print{body>*:not(#report){disp
 
 V.bulletin=()=>{const b=S.bulletin,locked=b.status==='발행';const pub=locked?b.published:b;const isP=me().role==='pastor';
  const ev=Object.values(S.duty.plan[b.date]||{}).filter(Boolean);
- return (flash?`<div class="msg ${flash[0]}">${esc(flash[1])}</div>`:'')+`<div class="two"><div class="card">
+ return (flash?`<div class="msg ${flash[0]}">${esc(flash[1])}</div>`:'')+`<div class="card" style="margin-bottom:12px"><a class="btn" href="./jubo.html" style="display:inline-block;text-decoration:none">🖨 인쇄용 주보 만들기 (A4 양면)</a> <span class="demo">아래는 성도 앱에 보이는 주보예요.</span></div><div class="two"><div class="card">
  <h3>주보 편집 <span class="pill ${locked?'ok':'w'}">${b.status}</span></h3>
  ${locked?'<div class="msg ok">발행된 주보는 고정됩니다. 성도·헌금 데이터가 바뀌어도 발행본은 그대로입니다.</div>':''}
  <div class="form">
