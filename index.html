@@ -647,7 +647,6 @@ function rcShow(list,y){const html=`<style>@media print{body>*:not(#report){disp
  if(t.closest('#rPrintAll')){rcShow(rcUnits(y),y);return}})})();
 
 V.bulletin=()=>{const b=S.bulletin,locked=b.status==='발행';const pub=locked?b.published:b;const isP=me().role==='pastor';
- const week=S.offerings.filter(o=>o.date===lastSunday()&&o.status==='확정').reduce((s,o)=>s+o.amount,0);
  const ev=Object.values(S.duty.plan[b.date]||{}).filter(Boolean);
  return (flash?`<div class="msg ${flash[0]}">${esc(flash[1])}</div>`:'')+`<div class="two"><div class="card">
  <h3>주보 편집 <span class="pill ${locked?'ok':'w'}">${b.status}</span></h3>
@@ -658,13 +657,13 @@ V.bulletin=()=>{const b=S.bulletin,locked=b.status==='발행';const pub=locked?b
  <label>성경 본문<input data-b="text" value="${esc(b.text)}" ${locked?'disabled':''}></label>
  <label>대표기도<input data-b="prayer" value="${esc(b.prayer)}" ${locked?'disabled':''}></label>
  <label style="flex-basis:100%">공지<textarea rows="4" data-b="notices" ${locked?'disabled':''}>${esc(b.notices)}</textarea></label></div>
- ${locked?'':`<div class="msg info" style="margin-top:12px">자동 채움 후보: 지난 주일(${lastSunday()}) 헌금 총액 <b>${won(week)}</b>, ${b.date} 봉사 ${ev.length}명<br><button class="btn sm" id="bFill" style="margin-top:8px">반영하기</button></div>`}
+ ${locked?'':`<div class="msg info" style="margin-top:12px">자동 채움 후보: ${b.date} 봉사 ${ev.length}명<br><button class="btn sm" id="bFill" style="margin-top:8px">반영하기</button></div>`}
  <div class="form" style="margin-top:8px">${locked?(isP?'<button class="btn ghost" id="bUnpub">발행 취소</button>':''):'<button class="btn ghost" id="bClone">지난주 복제</button>'+(isP?'<button class="btn" id="bPub">발행</button>':'<span class="demo">발행은 목사님만 할 수 있습니다.</span>')}</div></div>
  <div><div class="paper" aria-label="A4 미리보기">${locked?'<div class="stamp">발행</div>':''}
  <h2>늘푸른교회 주보</h2><div class="d">${pub.date} · ${esc(pub.title)}</div>
  <table><tr><td>예배로의 부름</td><td>인도자</td></tr><tr><td>찬송</td><td>다같이</td></tr><tr><td>대표기도</td><td>${esc(pub.prayer)}</td></tr><tr><td>성경봉독</td><td>${esc(pub.text)}</td></tr><tr><td>설교</td><td>「${esc(pub.sermon)}」 ${esc(pub.preacher)}</td></tr><tr><td>헌금</td><td>다같이</td></tr><tr><td>축도</td><td>${esc(pub.preacher)}</td></tr></table>
  <p style="margin-top:12px;font-weight:700;color:#0E8F87">교회 소식</p><p style="white-space:pre-line">${esc(pub.notices)}</p>
- ${pub.offeringTotal?`<p style="font-size:12px;color:#555">지난주 헌금 총액 ${esc(pub.offeringTotal)}</p>`:''}
+ 
  ${(pub.duties||[]).length?`<p style="font-weight:700;color:#0E8F87">이번 주 봉사</p><p>${pub.duties.map(esc).join(' · ')}</p>`:''}
  </div><p class="demo">A4 미리보기. 실제 버전은 한글 폰트를 넣은 PDF로 출력합니다.</p></div></div>`};
 
@@ -1191,7 +1190,7 @@ function subBulletin(){const L=bArch(),a=A();if(!L.length)return '<div class="ph
  <div class="drow"><span>대표기도</span><b>${esc(b.prayer)}</b></div><div class="drow"><span>성경봉독</span><b>${esc(b.text)}</b></div><div class="drow"><span>설교</span><b>「${esc(b.sermon)}」</b></div><div class="drow"><span>설교자</span><b>${esc(b.preacher)}</b></div>
  <div class="sec-h"><b>교회 소식</b></div><p style="white-space:pre-line;margin:0">${esc(b.notices)}</p>
  ${(b.duties||[]).length?`<div class="sec-h"><b>이번 주 봉사</b></div>${b.duties.map(x=>`<div class="tiny">${esc(x)}</div>`).join('')}`:''}
- ${b.offeringTotal?`<p class="tiny">지난주 헌금 총액 ${esc(b.offeringTotal)}</p>`:''}</div><p class="tiny">발행된 주보만 보입니다. 발행 후에 바뀐 내용은 반영되지 않습니다.${b.demo?' 이 주보는 시제품 예시입니다.':''}</p>`}
+ </div><p class="tiny">발행된 주보만 보입니다. 발행 후에 바뀐 내용은 반영되지 않습니다.${b.demo?' 이 주보는 시제품 예시입니다.':''}</p>`}
 function applySwap(x){const r1=S.duty.plan[x.date]||(S.duty.plan[x.date]={});r1[x.role]=nmList(r1[x.role]||x.from).map(n=>n===x.from?x.to:n).join(' ');if(x.swapDate){const r2=S.duty.plan[x.swapDate]||(S.duty.plan[x.swapDate]={});r2[x.role]=nmList(r2[x.role]||x.to).map(n=>n===x.to?x.from:n).join(' ')}}
 function subSwap(){const nm=myName(),mine=Object.entries(S.duty.plan).filter(([d,row])=>d>=today()&&NAME_ROLES.some(r=>nmList(row[r]).includes(nm))).sort().slice(0,8);S.swaps=S.swaps||[];
  const pend=S.swaps.filter(x=>x.from===nm);const others=S.members.filter(m=>m.name!==nm&&m.pos!=='예시').map(m=>m.name);const sel=A().swapSel;
@@ -2150,7 +2149,7 @@ function bind(){
  document.querySelectorAll('[data-perm]').forEach(b=>b.onchange=()=>{if(!permBoss())return;const[k,n]=b.dataset.perm.split('|');S.perm=S.perm||{};const L=new Set(permList(k));b.checked?L.add(n):L.delete(n);S.perm[k]=[...L];log(`권한 변경: ${k==='money'?'재정':'성도 관리'} ${b.checked?'+':'-'} ${n}`);save();render()});
  on('bkNow',()=>{S.lastBackup=new Date().toLocaleString('ko-KR');log('수동 백업 실행');render()});
  on('bkTest',()=>confirmBox('복구 시험','백업본을 시험용 PC에 되살려 성도 수와 장부 합계가 맞는지 확인했다고 기록합니다.',()=>{S.restoreTest=today();log('백업 복구 시험 완료');render()}));
- on('bFill',()=>{const b=S.bulletin;b.offeringTotal=won(S.offerings.filter(o=>o.date===lastSunday()&&o.status==='확정').reduce((s,o)=>s+o.amount,0));b.duties=Object.entries(S.duty.plan[b.date]||{}).filter(x=>x[1]).map(x=>x[0]+' '+x[1]);flash=['ok','헌금 총액과 봉사 순번을 반영했습니다. (출처: 헌금·일정 화면)'];render()});
+ on('bFill',()=>{const b=S.bulletin;b.offeringTotal='';b.duties=Object.entries(S.duty.plan[b.date]||{}).filter(x=>x[1]).map(x=>x[0]+' '+x[1]);flash=['ok','봉사 순번을 반영했습니다. (출처: 일정 화면)'];render()});
  on('bClone',()=>{flash=['ok','지난주 주보 양식을 복제했습니다. 날짜는 다음 주일로 맞춰집니다.'];S.bulletin.date=nextSunday();render()});
  on('bPub',()=>confirmBox('주보 발행','발행하면 내용이 고정되고 공개 링크가 열립니다.',()=>{const b=S.bulletin;b.published=JSON.parse(JSON.stringify(b));b.status='발행';bArch();S.bArchive=S.bArchive.filter(x=>x.date!==b.date).concat([b.published]);log('주보 발행 '+b.date);render()}));
  on('bUnpub',()=>confirmBox('발행 취소','공개 링크가 닫히고 다시 편집할 수 있습니다.',()=>{S.bulletin.status='작성';S.bulletin.published=null;log('주보 발행 취소');render()}));
