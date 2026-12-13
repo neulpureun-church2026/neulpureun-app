@@ -1,3 +1,4 @@
 {
-  "git": { "deploymentEnabled": { "backups": false } }
+  "git": { "deploymentEnabled": { "backups": false } },
+  "functions": { "api/tts.js": { "includeFiles": "config.js" } }
 }

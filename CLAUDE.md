@@ -15,7 +15,7 @@
 - **데이터:** Supabase `app_state` 테이블의 행 하나(id='main', data jsonb)에 통째로 저장하고, 모든 기기에 실시간으로 공유해요. `config.js`에 Supabase 주소와 공개(anon) 키가 있어요.
 - **서버 함수:** Vercel `api/` 폴더예요.
   - `push.js`: 웹 푸시. `?key=1`(공개키), `?cron=1`(5분마다 예배 알림·방송 자동 감지), POST type live/test/join. 중복 발송은 `push_sent` 표로 막아요.
-  - `tts.js`: 구글 AI 음성(Chirp3 HD). 목소리 m(Charon), m2(Orus), m3(Iapetus), m4(Algenib), f(Aoede). `?check=1`로 키를 확인해요.
+  - `tts.js`: 구글 AI 음성(Chirp3 HD). 목소리 m(Charon), m2(Orus), m3(Iapetus), m4(Algenib), f(Aoede). `?check=1`로 키와 음성 창고를 확인해요. 만든 음성은 Storage `photos` 버킷 `tts/` 폴더에 저장해 다시 쓰어요(성경 전체 한 목소리 ≈1.1GB, 무료 1GB를 사진과 함께 써요. 모자라면 `tts/`만 지워요). 서버 보안 작업 때 음성 전용 버킷(서버만 쓰기)으로 옮겨요.
   - `live.js`: 유튜브 방송 감지. `qt.js`: 매일성경. `videos.js`, `ytsearch.js`: 유튜브.
 - **Vercel 환경변수:** `VAPID_SEED`, `GOOGLE_TTS_KEY`. 값은 절대 채팅이나 코드에 쓰지 마세요.
 - **Supabase 예약 작업(pg_cron):** `npc-push`(5분마다 /api/push?cron=1), `npc-backup`(매일 03:17 KST, `app_backup` 표에 90일 보관).
