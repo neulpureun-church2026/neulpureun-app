@@ -1792,8 +1792,14 @@ function ttsSel(){return TTS.where==='rd'?'.rd p[data-v]':'.qtv p'}
 function ttsMark(){if(TTS.on&&TTS.where==='rd'&&A().reading&&document.querySelector('[data-tts="rd"]')){const B=bible(),x=A(),t=B[x.book][0]+' '+(x.ch+1)+'장';if(t!==TTS.title){setTimeout(()=>ttsStart('rd'),0);return}}document.querySelectorAll('.tts-now').forEach(e=>e.classList.remove('tts-now'));const f=document.getElementById('ttsFloat');
  if(!TTS.on){if(f)f.remove();return}
  const it=TTS.list[TTS.i];if(it&&it.k>=0){const p=document.querySelectorAll(ttsSel())[it.k];if(p){p.classList.add('tts-now');const r=p.getBoundingClientRect();if(!A().ttsVc&&(r.top<80||r.bottom>innerHeight-120))p.scrollIntoView({block:'center',behavior:'smooth'})}}
- const inView=!!document.querySelector('[data-tts="'+TTS.where+'"]');
- if(!inView){if(!f){const d=document.createElement('div');d.id='ttsFloat';d.className='ttsfloat';d.innerHTML='<span>🔊 '+esc(TTS.title)+' 읽는 중</span><button>■ 멈춤</button>';d.querySelector('button').onclick=()=>ttsStop();document.body.appendChild(d)}}else if(f)f.remove()}
+ if(f)f.remove();
+ // 읽던 화면에서 벗어나면 끕니다
+ if(!document.querySelector('[data-tts="'+TTS.where+'"]')){ttsStop();return}
+ ttsAwake()}
+/* 읽어 주기는 앱을 보고 있을 때만: 다른 앱·창으로 가거나 화면을 끄면 멈춤. 읽는 동안은 화면이 저절로 꺼지지 않게 */
+let ttsLock=null,ttsLocking=false;
+function ttsAwake(){if(ttsLock||ttsLocking||!navigator.wakeLock||document.hidden)return;ttsLocking=true;navigator.wakeLock.request('screen').then(l=>{ttsLocking=false;if(!TTS.on){l.release().catch(()=>{});return}ttsLock=l;l.addEventListener('release',()=>{ttsLock=null})}).catch(()=>{ttsLocking=false})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&TTS.on)ttsStop()});window.addEventListener('pagehide',()=>{if(TTS.on)ttsStop()});
 function ttsChunks(t){const w=t.split(/\s+/).filter(Boolean),out=[];let cur='';
  w.forEach((x,i)=>{cur=cur?cur+' '+x:x;const last=i===w.length-1;if(last)return;
   if(/[,;:]$/.test(x)||(cur.length>=12&&/(고|며|매|되|니|면|나|요|여|라|니라|도다|더라|하라|로다|으니|는데|거늘|은즉|므로)$/.test(x))||cur.length>=34){out.push(cur);cur=''}});
@@ -1818,7 +1824,7 @@ function ttsCloud(it,tok){const au=TTS.au||(TTS.au=new Audio());au.src=cloudUrl(
  au.onended=nx;au.onerror=()=>{if(tok!==TTS.tok)return;CLOUD.ok=false;ttsSpeak()};
  const p=au.play();if(p&&p.catch)p.catch(()=>{if(tok!==TTS.tok)return;CLOUD.ok=false;ttsSpeak()});
  const n=TTS.list[TTS.i+1];if(n&&n.bcv){const pre=new Audio();pre.preload='auto';pre.src=cloudUrl(n)}ttsMark()}
-function ttsStop(){TTS.on=false;TTS.tok++;try{if(TTS.au)TTS.au.pause()}catch(_){}try{speechSynthesis.cancel()}catch(_){}ttsMark();render()}
+function ttsStop(){TTS.on=false;TTS.tok++;try{if(ttsLock){ttsLock.release().catch(()=>{});ttsLock=null}}catch(_){}try{if(TTS.au)TTS.au.pause()}catch(_){}try{speechSynthesis.cancel()}catch(_){}ttsMark();render()}
 function ttsFrom(k){if(!TTS.on)return;const j=TTS.list.findIndex(x=>x.k===k);if(j<0)return;TTS.tok++;try{speechSynthesis.cancel();if(TTS.au)TTS.au.pause()}catch(_){}TTS.i=j;ttsSpeak()}
 function ttsBar(where){cloudCheck();if(!ttsOK()&&!useCloud())return '';const on=TTS.on&&TTS.where===where,r=ttsRate();
  return `<div class="ttsbar" data-tts="${where}">${on?'<button class="tb stop" data-ttsstop="1">■ 멈춤</button>':`<button class="tb" data-ttsgo="${where}">🔊 읽어 주기</button>`}
