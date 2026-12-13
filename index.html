@@ -1739,7 +1739,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(depth()){rewinding=true;history.go(-depth())}
   try{const t=document.createElement('div');t.textContent='한 번 더 누르면 앱이 닫혀요';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9999';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}catch(_){}});
 })();
-const prFrameAll=ids=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed/${ids[0]}?playlist=${ids.slice(1).join(',')}&autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="찬양 전체 듣기"></iframe><div class="tiny" style="margin-top:4px">한 곡이 끝나면 다음 곡이 자동으로 이어져요.</div></div>`;
+const prFrameAll=ids=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed?playlist=${ids.join(',')}&autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="찬양 전체 듣기"></iframe><div class="tiny" style="margin-top:4px">한 곡이 끝나면 다음 곡이 자동으로 이어져요.</div></div>`;
 const prFrame=x=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.t)}"></iframe><div class="tiny" style="margin-top:4px"><a href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">안 나오면 유튜브에서 열기 ›</a></div></div>`;
 function praiseCard(force){const a=A(),L=praiseCur(),ok=praiseOK();if(!L.length&&!ok&&!force)return '';
  const head=`<div class="row-between"><b>🎵 예배 찬양 미리 듣기</b>${ok?`<button class="lnk" id="praEdit">${a.prEdit?'닫기':'＋ 올리기'}</button>`:''}</div>`;
