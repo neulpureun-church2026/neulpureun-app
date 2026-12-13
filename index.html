@@ -461,7 +461,7 @@ V.members=()=>{S.families=S.families||[];const tab=S.mTab||'list',edit=['pastor'
  const tb=tabBar('mt',tab,[['list','전체 명단'],['family','가족별'],['group','모임·목장'],['join','앱 입장']]);
  if(tab==='family')return tb+famView(edit);
  if(tab==='group')return tb+grpView(edit);
- if(tab==='join')return tb+`<div class="pcjoin">${useAdmin()}${vlogAdmin()}${joinAdmin()}${acctAdmin()}</div>`;
+ if(tab==='join')return tb+`<div class="pcjoin">${admMove()}${useAdmin()}${vlogAdmin()}${joinAdmin()}${acctAdmin()}</div>`;
  const q=(S.q||'').trim();const list=S.members.filter(m=>!q||m.name.includes(q)||m.dept.includes(q)||m.pos.includes(q)||((famOf(m.id)||{}).name||'').includes(q)).slice().sort((a,b)=>posRank(a.pos)-posRank(b.pos)||a.name.localeCompare(b.name,'ko'));
  const dup=n=>S.members.filter(m=>m.name===n).length>1;
  const counts=POS_ORDER.map(p=>[p,S.members.filter(m=>m.pos===p).length]).filter(x=>x[1]);
@@ -1446,6 +1446,13 @@ function autoJoin(n,l){const mr=matchReq({name:n,last4:l});if(mr[0]!=='ok')retur
  if((S.accounts||[]).some(x=>x.mid===m.id||x.base===nm)||Object.values(S.seen||{}).some(x=>x.mid===m.id))return null;
  if((S.joinReqs||[]).some(x=>x.name===n&&x.status==='거절'))return null;
  return m}
+/* 관리자 화면을 다른 기기로 옮기기: 관리자 기기에서만 만들 수 있고, 30분 안에 한 번만 씀. 코드에는 고정 비밀이 없음 */
+function admMove(){return isAdmDev()?`<div class="ph-card"><b>🔑 다른 폰·PC에서 관리자 열기</b><p class="tiny">30분 안에 한 번만 쓸 수 있는 연결 주소를 만들어요. 본인 기기에만 보내세요.</p><button class="btn sm ghost" data-admmove="1">연결 주소 만들기</button></div>`:''}
+document.addEventListener('click',async e=>{if(!(e.target.closest&&e.target.closest('[data-admmove]'))||!isAdmDev())return;const code=[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');S.adminKey={h:await pcHash(code,'adm'),exp:Date.now()+30*60000};log('관리자 연결 주소 만듦');save();const url=CHURCH_LINK+'?adm='+code;
+ try{if(navigator.share){await navigator.share({text:url});return}}catch(x){if(x&&x.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);alertMsg('연결 주소를 복사했어요. 30분 안에 다른 기기의 인터넷 주소창에 붙여 넣으세요.\n\n'+url)}catch(_){alertMsg(url)}});
+let admBusy=false;
+async function admRedeem(){let code='';try{code=sessionStorage.getItem('npc-adm')||''}catch(_){}if(!code||admBusy||!S.adminKey)return;admBusy=true;try{const h=await pcHash(code,'adm'),k=S.adminKey;if(k&&k.h===h){sessionStorage.removeItem('npc-adm');delete S.adminKey;if(Date.now()<k.exp){localStorage.setItem('npc-admin','1');S.user='u0';log('관리자 연결 사용');save();render();alertMsg('이 기기에서 관리자 화면이 열렸어요.')}else{save();alertMsg('연결 주소의 30분이 지났어요. 다시 만들어 주세요.')}}}finally{admBusy=false}}
 function joinAdmin(){S.joinReqs=S.joinReqs||[];S.invites=S.invites||[];const pend=S.joinReqs.filter(x=>x.status==='대기'),okN=pend.filter(x=>matchReq(x)[0]==='ok').length;const pool=S.members.filter(m=>m.status!=='예시').sort((a,b)=>a.name.localeCompare(b.name,'ko'));
  return `<div class="ph-card"><b>🔗 교회 공통 링크</b><div class="linkbox">${CHURCH_LINK}</div><button class="btn sm kbtn" data-kshare="all">💬 카톡으로 보내기</button> <button class="btn sm ghost" data-copy="${CHURCH_LINK}">복사</button><p class="tiny">교회 단톡방에 보내면 이름·뒷번호 4자리로 들어와요. 명단에 있으면 바로, 직분 맡은 분이나 확인이 필요한 분은 관리자가 승인해요.</p></div>
  <div class="ph-card"><div class="row-between"><b>👋 입장 승인 대기 ${pend.length}명</b>${okN?`<button class="btn sm" id="jAll">✓ 일치 ${okN}명 모두 승인</button>`:''}</div>
@@ -1534,7 +1541,7 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
  if(sub==='backup')return `<div class="sec-h">${back}<b>💾 백업</b><span></span></div>${bkAdmin()}`;
  if(sub==='att')return `<div class="sec-h">${back}<b>📍 주일 출석</b><span></span></div>${attAdmin()}`;
  if(sub==='chal')return `<div class="sec-h">${back}<b>🏁 챌린지</b><span></span></div>${chalAdmin()}`;
- if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${useAdmin()}${vlogAdmin()}${joinAdmin()}${acctAdmin()}`;
+ if(sub==='join')return `<div class="sec-h">${back}<b>👋 성도 입장</b><span></span></div>${admMove()}${useAdmin()}${vlogAdmin()}${joinAdmin()}${acctAdmin()}`;
  if(sub==='todo')return `<div class="sec-h">${back}<b>✅ 처리할 일 ${todo.length}건</b><span></span></div>${todo.map(t=>`<div class="ph-card"><div><span class="pill">${t[0]} ${t[1]}</span></div><p>${esc(t[2])}</p>${t[3]}</div>`).join('')||'<div class="ph-card"><p class="tiny">처리할 일이 없습니다. 👍</p></div>'}`;
  const tiles=[['live','🔴',S.live||AUTO_LIVE?'방송 중':'방송 확인','자동 감지 · 비상용'],['notice','📢','공지 쓰기','전체·방별 공지'],['room','🚪','방 만들기','직분별·초대'],['att','📍','출석 현황','주일·새벽'],['join','👋',`입장 승인${(S.joinReqs||[]).filter(x=>x.status==='대기').length?' '+(S.joinReqs||[]).filter(x=>x.status==='대기').length:''}`,'링크·초대'],['todo','✅',`처리할 일${todo.length?' '+todo.length:''}`,'요청 승인'],
   ...(['pastor','staff','finance','approver','auditor'].includes(r)?[['event','📅','일정 올리기','교회 일정']]:[]),
@@ -1619,7 +1626,7 @@ const grpNewOf=g=>{const a=A(),seen=((a.gSeen||{})[g.id])||a.gSeen0||0;return (g
 const grpNew=()=>{try{return grps().filter(g=>canSeeG(g)&&(g.cat==='전체'||g.members.includes(myMid())||g.leader===myMid())).reduce((s,g)=>s+grpNewOf(g),0)}catch(_){return 0}};
 const shareNewN=()=>{const a=A(),seen=a.shareSeen||0;return (a.posts||[]).filter(p=>p.by!==S.user&&(p.ts||0)>seen).length};
 function iconBadge(){try{if(['guest'].includes(me().role))return;const n=shareNewN()+grpNew();if(navigator.setAppBadge){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}if(!n&&navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.getNotifications&&r.getNotifications({tag:'npc-new'})).then(ns=>(ns||[]).forEach(x=>x.close())).catch(()=>{})}catch(_){}}
-function newPush(o){try{setTimeout(()=>fetch('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({type:'post',uid:S.user},o))}).catch(()=>{}),3000)}catch(_){}}
+function newPush(o){try{[3000,12000].forEach(ms=>setTimeout(()=>fetch('/api/push',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'post',gid:o.gid,id:o.id})}).catch(()=>{}),ms))}catch(_){}}
 const cmList=p=>Object.entries(p.cm||{}).map(([id,c])=>Object.assign({id},c)).sort((x,y)=>x.ts-y.ts);
 const postTs=p=>Math.max(p.ts||0,...cmList(p).map(c=>c.ts||0));
 const shareNew=()=>{const a=A(),seen=a.shareSeen||0;return (a.posts||[]).some(p=>(p.by!==S.user&&(p.ts||0)>seen)||cmList(p).some(c=>c.by!==S.user&&c.ts>seen))};
@@ -2077,7 +2084,6 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  on('svSave',()=>{svcs().forEach(v=>{const st=document.querySelector(`[data-svst="${v.id}"]`).value,b=parseInt(document.querySelector(`[data-svb="${v.id}"]`).value,10),af=parseInt(document.querySelector(`[data-sva="${v.id}"]`).value,10);if(st)v.start=st;if(b>=0)v.before=b;if(af>=0)v.after=af});log('출석 시간 변경');alertMsg('출석 체크 시간을 저장했습니다.');re()});
  on('attManGo',()=>{const n=$('attMan').value,sid=$('attManSvc').value;if(!n)return;attSet(today(),sid,n,{in:Date.now(),manual:true});log('수동 출석: '+n);re()});
  on('lgGo',()=>{const n=$('lgName').value.trim(),l=$('lgLast').value.trim();if(!n||!/^\d{4}$/.test(l)){alertMsg('이름과 휴대폰 뒷번호 4자리를 넣어 주세요.');return}S.joinReqs=S.joinReqs||[];
- {const nn=n.replace(/\s*(담임)?\s*목사(님)?$/,'');const pm=S.members.find(x=>x.name==='이명선');const pd=String((pm&&pm.phone)||'').replace(/\D/g,'');if(nn==='이명선'&&(pd.length<4||pd.slice(-4)===l)){loginAs('이명선');a.myReq=null;a.loggedAs=null;a.tab='home';S.view='app';log('담임목사 바로 입장');re();alertMsg('이명선 목사님, 환영합니다! 최고 관리자로 바로 들어오셨어요.');return}}
  {const mr=matchReq({name:n,last4:l});const iv=mr[0]==='ok'&&mr[2]&&(S.invites||[]).find(x=>x.mid===mr[2].id&&!x.used&&(new Date(today())-new Date(x.date))/864e5<=7);if(iv){iv.used=true;loginAs(mr[2].name,mr[2].id);a.myReq=null;a.loggedAs=null;a.tab='home';S.view='app';log('초대 받은 분 바로 입장: '+mr[2].name);re();alertMsg(mr[2].name+'님, 환영합니다! 초대받은 분이라 바로 들어오셨어요.');return}}
  const old=S.joinReqs.filter(x=>x.name===n&&x.last4===l&&x.status!=='거절').pop();
  if(old&&old.status==='승인'){loginAs(n);a.myReq=null;a.loggedAs=null;a.tab='home';S.view='app';log('앱 로그인(승인됨): '+n);re();alertMsg(n+'님, 이미 승인되어 있어 바로 들어왔어요.');return}
@@ -2190,7 +2196,7 @@ function pcBind(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};const s=$
   if(p1.length<6){alertMsg('비밀번호는 6자 이상으로 만들어 주세요.');return}if(p1!==p2){alertMsg('두 비밀번호가 달라요.');return}
   const salt=Math.random().toString(36).slice(2,10);S.pcAuth=S.pcAuth||{};S.pcAuth[n]={salt,hash:await pcHash(p1,salt),t:today()};log('PC 비밀번호 설정: '+n);enter(n)})}
 function pcLogout(){localStorage.removeItem('npc-pc');S.user='u7';S.view='app';save();render()}
-function render(){if(innerWidth<=600)S.view='app';try{thApply()}catch(e){console.error(e)}setTimeout(iconBadge,50);seenMark();setTimeout(vMark,0);setTimeout(()=>{try{bindTts();ttsMark()}catch(_){}},0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
+function render(){if(innerWidth<=600)S.view='app';setTimeout(admRedeem,0);try{thApply()}catch(e){console.error(e)}setTimeout(iconBadge,50);seenMark();setTimeout(vMark,0);setTimeout(()=>{try{bindTts();ttsMark()}catch(_){}},0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())&&(x[0]!=='members'||permOK('members'))).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
@@ -2267,7 +2273,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').classLis
 $('menuBtn').onclick=()=>$('side').classList.toggle('open');
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(MENUS.some(m=>m[0]===v))go(v)});
 try{const n=localStorage.getItem('npc-admname');if(n){const u=USERS.find(x=>x.id==='u0');u.name=n;u.label='운영 관리자'}}catch(_){}
-try{const q=new URLSearchParams(location.search);if(q.get('install')==='1')window._wantInst=1;if(q.get('admin')==='npc2026'){localStorage.setItem('npc-admin','1');S.user='u0';history.replaceState(null,'',location.pathname+'#app')}
+try{const q=new URLSearchParams(location.search);if(q.get('install')==='1')window._wantInst=1;if(q.get('adm')){if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);else{sessionStorage.setItem('npc-adm',q.get('adm'));history.replaceState(null,'',location.pathname+'#app')}}
  if(q.get('inv')){if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);sessionStorage.setItem('npc-inv',q.get('inv').toUpperCase());history.replaceState(null,'',location.pathname+'#app')}
  if(q.get('booth')==='npc-live'){localStorage.setItem('npc-acct','2');S.user='u8';const a=A();a.tab='admin';a.adm='live';history.replaceState(null,'',location.pathname+'#app')}
  if(q.get('logout')==='1'){localStorage.removeItem('npc-admin');S.user='u7';history.replaceState(null,'',location.pathname+'#app')}

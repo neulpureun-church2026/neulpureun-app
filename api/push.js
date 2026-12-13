@@ -45,6 +45,11 @@ async function notifyJoin(S, P, out) { // 대기 중인 입장 요청 → 관리
   const subs = Object.keys(P).filter(u => A.has(u) && P[u].on !== 0).flatMap(u => P[u].subs || []);
   for (const r of R) if (subs.length && await once(`join|${r.id}`)) out.sent.push(await send(subs, { title: '👋 앱 입장 요청이 왔어요', body: `${r.name}님이 들어오고 싶어 해요. 눌러서 승인해 주세요.`, tag: 'join', url: './index.html?go=join#app' }));
 }
+function findPost(S, G, b) { // 30분 안에 올라온 저장된 글만
+  const fresh = ts => ts && Math.abs(Date.now() - ts) < 30 * 60000;
+  if (b.gid === 'share') { const p = ((S.app || {}).posts || []).find(x => x.id === b.id); return p && fresh(p.ts) ? { who: p.anon ? '익명' : p.who, text: p.text, uid: p.by } : null; }
+  const p = G && (G.posts || []).find(x => x[6] === b.id); return p && fresh(p[4]) ? { who: p[0], text: p[1], uid: p[5] } : null;
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const q = req.query || {}; let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } }
@@ -81,16 +86,16 @@ module.exports = async (req, res) => {
       if (subs.length && await once(`live|${L.date}|${cs.id}`)) out.sent.push(await send(subs, liveMsg(L.title)));
     } else if (b.type === 'join') { // 새 입장 요청
       await notifyJoin(S, P, out);
-    } else if (b.type === 'post' && b.id) { // 새 글 → 소리 없는 알림 (아이콘에 점 켜기용)
+    } else if (b.type === 'post' && b.id) { // 새 글 → 소리 없는 알림. 보낸 사람 말은 믿지 않고, 저장된 글에서만 내용을 가져옴
       const G = (S.groups || []).find(g => g.id === b.gid), mem = S.members || [], acc = S.accounts || [];
+      const post = findPost(S, G, b); if (!post) return res.status(200).send('{"ok":false,"why":"no post"}');
       let who = null; // null = 교회 전체
       if (G && G.cat !== '전체') { who = new Set(); const mids = new Set([...(G.members || []), G.leader].filter(Boolean));
         mids.forEach(mid => { const m = mem.find(x => x.id === mid); if (m) acc.filter(a => (a.name || '').split(' ')[0] === m.name).forEach(a => who.add(a.id)); }); }
-      else if (!G && b.gid !== 'share') return res.status(200).send('{"ok":false,"why":"no room"}');
-      const subs = Object.keys(P).filter(u => u !== b.uid && P[u] && P[u].on !== 0 && P[u].quiet !== 0 && (!who || who.has(u))).flatMap(u => P[u].subs || []);
+      const subs = Object.keys(P).filter(u => u !== post.uid && P[u] && P[u].on !== 0 && P[u].quiet !== 0 && (!who || who.has(u))).flatMap(u => P[u].subs || []);
       const where = b.gid === 'share' ? '나눔' : G ? (G.cat === '전체' ? '소통방' : G.name) : '소통방';
-      const txt = String(b.text || '').slice(0, 40);
-      if (subs.length && await once(`post|${b.id}`)) out.sent.push(await send(subs, { title: `💬 ${where}에 새 글이 있어요`, body: (b.who ? b.who + ': ' : '') + txt, tag: 'npc-new', silent: true, url: './index.html#app' }));
+      const txt = String(post.text || '📷 사진').slice(0, 40);
+      if (subs.length && await once(`post|${b.id}`)) out.sent.push(await send(subs, { title: `💬 ${where}에 새 글이 있어요`, body: (post.who ? post.who + ': ' : '') + txt, tag: 'npc-new', silent: true, url: './index.html#app' }));
     } else if (b.type === 'test' && b.uid && b.ep) {
       const p = P[b.uid]; const subs = (p && p.subs || []).filter(s => s.endpoint === b.ep);
       out.sent.push(await send(subs, { title: '🔔 예배 알림이 켜졌어요', body: '예배 시작 전에 이렇게 알려 드릴게요.', tag: 'test' }));
