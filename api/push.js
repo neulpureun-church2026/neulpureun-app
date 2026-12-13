@@ -39,6 +39,12 @@ async function send(subs, msg) {
   await Promise.all(subs.map(s => webpush.sendNotification(s, JSON.stringify(msg), { TTL: 3600, urgency: 'high' }).then(() => ok++).catch(() => bad++)));
   return { ok, bad };
 }
+async function notifyJoin(S, P, out) { // 대기 중인 입장 요청 → 관리자에게 (요청마다 한 번)
+  const R = (S.joinReqs || []).filter(x => x.status === '대기');
+  const A = new Set(['u0', 'u1']); (S.accounts || []).forEach(a => { if (a.role && !['member', 'guest'].includes(a.role)) A.add(a.id); });
+  const subs = Object.keys(P).filter(u => A.has(u) && P[u].on !== 0).flatMap(u => P[u].subs || []);
+  for (const r of R) if (subs.length && await once(`join|${r.id}`)) out.sent.push(await send(subs, { title: '👋 앱 입장 요청이 왔어요', body: `${r.name}님이 들어오고 싶어 해요. 눌러서 승인해 주세요.`, tag: 'join', url: './index.html?go=join#app' }));
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const q = req.query || {}; let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } }
@@ -49,6 +55,7 @@ module.exports = async (req, res) => {
   try {
     const S = await state(), P = S.push || {}, k = kst();
     if (q.cron) {
+      await notifyJoin(S, P, out); // 요청한 폰이 바로 닫혀도 5분 안에는 알림이 가게
       const cs = curSvc(S, k);
       if (cs) { // 예배 시간대: 유튜브 라이브 자동 감지
         const y = await ytLive(); out.yt = y.live;
@@ -72,11 +79,8 @@ module.exports = async (req, res) => {
       const subs = subsOf(P, p => p.live);
       const cs = curSvc(S, k); if (!cs) return res.status(200).send('{"ok":false,"why":"not service time"}');
       if (subs.length && await once(`live|${L.date}|${cs.id}`)) out.sent.push(await send(subs, liveMsg(L.title)));
-    } else if (b.type === 'join') { // 새 입장 요청 → 관리자에게
-      const R = (S.joinReqs || []).filter(x => x.status === '대기');
-      const A = new Set(['u0', 'u1']); (S.accounts || []).forEach(a => { if (a.role && !['member', 'guest'].includes(a.role)) A.add(a.id); });
-      const subs = Object.keys(P).filter(u => A.has(u) && P[u].on !== 0).flatMap(u => P[u].subs || []);
-      for (const r of R) if (subs.length && await once(`join|${r.id}`)) out.sent.push(await send(subs, { title: '👋 앱 입장 요청이 왔어요', body: `${r.name}님이 들어오고 싶어 해요. 눌러서 승인해 주세요.`, tag: 'join', url: './index.html?go=join#app' }));
+    } else if (b.type === 'join') { // 새 입장 요청
+      await notifyJoin(S, P, out);
     } else if (b.type === 'post' && b.id) { // 새 글 → 소리 없는 알림 (아이콘에 점 켜기용)
       const G = (S.groups || []).find(g => g.id === b.gid), mem = S.members || [], acc = S.accounts || [];
       let who = null; // null = 교회 전체
