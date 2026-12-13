@@ -77,6 +77,8 @@
 - 커밋할 때마다 `version.json`을 `{"v":"YYYYMMDDHHmm"}`으로 바꿔요. 앱이 이 값을 보고 새 버전을 알아채요.
 - 웹에서 끌어다 올렸는데 Vercel이 놓치면: Deployments → ⋯ → Create Deployment → main → Deploy to Production.
 
+- **모아서 올려요(집사님 결정, 2026-12-13):** 무료 배포는 하루 100번이고 커밋 한 번이 프로젝트 3곳에 배포돼요. 고친 것은 모아서 하루 몇 번만 푸시해요.
+
 ## 6. 테스트
 - 가짜 서버(GET/POST /db)를 띄우고 Playwright로 화면을 확인해요. 관리자 접속 방법은 이 공개 저장소에 적지 않아요.
 - 고친 뒤에는 콘솔 오류가 없는지 꼭 확인해요.
