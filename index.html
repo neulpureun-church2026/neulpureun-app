@@ -231,6 +231,28 @@ html[data-th=vivid] .phone #phBody .qgrid button:nth-child(6) span{color:#fff;ba
 html[data-th=sunset] .phone .ph-body{background:#FFF7F0}html[data-th=sunset] .phone .ph-tabs{background:#b4553f}html[data-th=sunset] .phone .hero{background:linear-gradient(160deg,#ffd9a8,#ffb59a 55%,#f39bb0);color:#5a2a27}html[data-th=sunset] .phone .hero .hello,html[data-th=sunset] .phone .hero .lnk{color:#5a2a27}html[data-th=sunset] .phone .ph-card{border-color:#f4dfd0}html[data-th=sunset] .phone #phBody .qgrid button span{background:#ffe9d6;color:#c4602f}
 html[data-th=sky] .phone .ph-body{background:#F2F8FD}html[data-th=sky] .phone .ph-tabs{background:#2f6fa8}html[data-th=sky] .phone .hero{background:linear-gradient(170deg,#cfe8ff,#e9f5ff 60%,#ffffff);color:#163a5c}html[data-th=sky] .phone .hero .hello,html[data-th=sky] .phone .hero .lnk{color:#163a5c}html[data-th=sky] .phone .ph-card{border-color:#dbe9f5}html[data-th=sky] .phone #phBody .qgrid button span{background:#e3f1fd;color:#2f6fa8}
 html[data-th=lav] .phone .ph-body{background:#F8F6FD}html[data-th=lav] .phone .ph-tabs{background:#5b4a9e}html[data-th=lav] .phone .hero{background:linear-gradient(150deg,#6d5bb8,#8f7ad6 55%,#b9a2e8);color:#ffffff}html[data-th=lav] .phone .hero .hello,html[data-th=lav] .phone .hero .lnk{color:#ffffff}html[data-th=lav] .phone .ph-card{border-color:#e6e0f5}html[data-th=lav] .phone #phBody .qgrid button span{background:#eee9fb;color:#5b4a9e}
+html[data-th=night]{--dkg2:#12302d;--dkbg:#101917;--dkcard:#1a2623;--dkline:#2b3b36;--dktab:#0b1210;--dkmute:#9db0a6;--dkhl:#2c3d5c;--dkhero:linear-gradient(165deg,#1d2b4a,#14213a 55%,#101917)}
+html[data-th=plum]{--dkg2:#3a4173;--dkbg:#1e2440;--dkcard:#2b3358;--dkline:#465083;--dktab:#161b32;--dkmute:#bfc4de;--dkhl:#6f68b8;--dkhero:linear-gradient(165deg,#5a4a9a,#3f3d7c 55%,#2c3362)}
+html[data-dk] .phone,html[data-dk]:has(.app.vapp) #modal{--bg:var(--dkbg);--card:var(--dkcard);--ink:#e8efec;--mute:var(--dkmute);--line:var(--dkline);--g2:var(--dkg2)}
+html[data-dk] .phone{background:var(--dkbg);color:#e8efec}
+:where(html[data-dk] .phone,html[data-dk] #modal) :where(button,input,select,textarea){color:#e8efec;background-color:var(--dkcard)}
+html[data-dk] .phone .ph-head{background:var(--dkbg);border-color:var(--dkline);color:#e8efec}
+html[data-dk] .phone .ph-body,html[data-dk] .phone .rd-top{background:var(--dkbg)}
+html[data-dk] .phone .ph-tabs{background:var(--dktab)}
+html[data-dk] .phone .hero{background:var(--dkhero);border:1px solid var(--dkhl);color:#f3e7c9;text-align:center}
+html[data-dk] .phone .hero .hello,html[data-dk] .phone .hero .v,html[data-dk] .phone .hero .lnk{color:#f3e7c9;font-family:'Noto Serif KR',serif}
+html[data-dk] .phone .hero .row-end{justify-content:center}
+html[data-dk] .phone #phBody .qgrid button{background:var(--dkcard);color:#eef3f1;border:1px solid var(--dkline);box-shadow:none}
+html[data-dk] .phone #phBody .qgrid button span{background:none;border:1px solid #c9a56a;color:#e2c485}
+html[data-dk] .phone .btn.ghost,html[data-dk] .phone .lnk:not(.danger):not(.liked){color:#8FDCD5}
+html[data-dk] .phone .btn.ghost{border-color:#8FDCD5}
+html[data-dk] .phone .hero .lnk{color:#f3e7c9}
+html[data-dk] .phone .steps10 button.done{background:#e8efec;color:#0C5F5A}
+html[data-dk] .phone .rd p.hl{background:#5a4d12;color:#fff}html[data-dk] .phone .tts-now{background:#14402c!important}
+html[data-dk] .phone [style*="background:#fff"],html[data-dk] .phone [style*="background:#eef8f7"],html[data-dk] .phone [style*="background:#EEF8F7"]{background:var(--dkcard)!important;color:#e8efec}
+html[data-dk] .phone [style*="color:#6B756F"],html[data-dk] .phone [style*="color:#6b756f"],html[data-dk] .phone [style*="color:#8a978f"]{color:var(--dkmute)!important}
+html[data-dk] .phone [style*="color:#333"],html[data-dk] .phone [style*="color:#444"],html[data-dk] .phone [style*="color:#555"],html[data-dk] .phone [style*="color:#0F2E2B"],html[data-dk] .phone [style*="color:#0f2e2b"]{color:#e8efec!important}
+html[data-dk]:has(.app.vapp) #modal .card{background:var(--dkcard);color:#e8efec}
 </style>
 </head>
 <body>
@@ -1551,11 +1573,35 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  alertMsg((/Android|iPhone|iPad/.test(ua)?'📲 홈 화면에 아이콘 만들기':'🖥 바탕화면에 아이콘 만들기')+'\n\n'+t)});
 
 /* 화면 분위기(테마): 이 폰에만 저장. 자동 = 시간대마다 다섯 가지가 돌아가며 바뀜 */
-const THN=[['auto','🕘 자동'],['vivid','🌈 생기'],['forest','🌲 숲'],['sunset','🌇 노을'],['sky','☁️ 하늘'],['lav','💜 라벤더']];
-const THC={forest:'#0f4c3a',vivid:'#0E8F87',sunset:'#b4553f',sky:'#2f6fa8',lav:'#5b4a9e'};
+const THN=[['auto','🕘 자동'],['vivid','🌈 생기'],['forest','🌲 숲'],['sunset','🌇 노을'],['sky','☁️ 하늘'],['lav','💜 라벤더'],['night','🌙 밤'],['plum','🌌 남보라 밤']];
+const THDK=['night','plum'];
+function thDarkCss(){const out=[],col=/rgba?\([^)]*\)|\bwhite\b/g;
+ const rgb=c=>{if(c==='white')return [255,255,255,1];const m=c.match(/[\d.]+/g).map(Number);return [m[0],m[1],m[2],m.length>3?m[3]:1]};
+ const lum=c=>.299*c[0]+.587*c[1]+.114*c[2],sat=c=>Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2]);
+ const mix=(a,c,k)=>'rgb('+a.map((v,i)=>Math.round(v*(1-k)+c[i]*k)).join(',')+')';
+ const bg=v=>v.replace(col,m=>{const c=rgb(m);if(c[3]<.15||lum(c)<170)return m;return sat(c)<28?'var(--dkcard)':mix([32,42,52],c,.2)});
+ const fg=v=>v.replace(col,m=>{const c=rgb(m),l=lum(c);if(c[3]<.15||l>=140)return m;return sat(c)<60?(l<90?'#e8efec':'var(--dkmute)'):mix([c[0],c[1],c[2]],[255,255,255],.55)});
+ const bd=v=>v.replace(col,m=>{const c=rgb(m);return c[3]<.15||lum(c)<170?m:'var(--dkline)'});
+ const walk=rules=>{for(const r of rules){if(!r.selectorText)continue;const st=r.style,d=[];
+   const add=(n,v)=>{if(v)d.push(n+':'+v+(st.getPropertyPriority(n)?'!important':''))};
+   const img=st.getPropertyValue('background-image'),b=st.getPropertyValue('background-color');
+   if(img&&img.includes('gradient')&&(img.match(col)||[]).some(m=>{const c=rgb(m);return c[3]>.9&&lum(c)>170})){add('background-image','none');add('background-color','var(--dkcard)')}
+   else if(b)add('background-color',bg(b));else add('background',bg(st.getPropertyValue('background')));
+   add('color',fg(st.getPropertyValue('color')));
+   for(const n of ['border-color','border-top-color','border-bottom-color','border-left-color'])add(n,bd(st.getPropertyValue(n)));
+   if(!d.length)continue;
+   const sel=r.selectorText.split(/,(?![^(]*\))/).map(x=>x.trim()).filter(x=>!/\.paper|\.sheet|\.report|\.rbar|\.side|\.app\b|\.top\b|:root|^html|^body|::after/.test(x));
+   if(!sel.length)continue;
+   const q=[];sel.forEach(x=>{q.push(x.startsWith('.phone')?'html[data-dk] '+x:'html[data-dk] .phone '+x);q.push('html[data-dk]:has(.app.vapp) #modal '+x)});
+   out.push(q.join(',')+'{'+d.join(';')+'}')}};
+ for(const sh of document.styleSheets){if(sh.ownerNode&&sh.ownerNode.tagName==='STYLE'&&!sh.ownerNode.id&&sh.ownerNode.parentNode!==null&&!sh.ownerNode.closest('.phone,#report'))try{walk(sh.cssRules)}catch(_){}}
+ return out.join('\n')}
+const THC={forest:'#0f4c3a',vivid:'#0E8F87',sunset:'#b4553f',sky:'#2f6fa8',lav:'#5b4a9e',night:'#101917',plum:'#1e2440'};
 function thPick(){try{const v=localStorage.getItem('npc-th');return THN.some(x=>x[0]===v)?v:'vivid'}catch(_){return window._th||'vivid'}}
 function thNow(){const p=thPick();if(p!=='auto')return p;const h=new Date().getHours();return h<6?'lav':h<10?'sky':h<14?'vivid':h<17?'forest':h<20?'sunset':'lav'}
-function thApply(){const t=thNow();document.documentElement.dataset.th=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.view!=='app'?'#0E8F87':THC[t]}
+function thApply(){const t=thNow(),d=document.documentElement,dk=THDK.includes(t);
+ if(dk&&!document.getElementById('thDark')){const e=document.createElement('style');e.id='thDark';e.textContent=thDarkCss();const x=document.getElementById('thCss');x.parentNode.insertBefore(e,x)}
+ d.toggleAttribute('data-dk',dk);d.dataset.th=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.view!=='app'?'#0E8F87':THC[t]}
 setInterval(()=>{try{thApply()}catch(_){}},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{thApply()}catch(_){}});
 const FZ=[1,1.15,1.3],FZN=['보통','크게','아주 크게'];
 function fzIdx(){try{return Number(localStorage.getItem('npc-fz'))||0}catch(_){return 0}}
