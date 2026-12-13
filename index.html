@@ -210,6 +210,44 @@ label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin:0
 #mText{white-space:pre-line}
 .instBtn{border:1px solid #cfdcd5;background:#E6F6F4;color:#0E8F87;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;margin-right:4px}
 </style>
+<style id="thCss">
+html[data-th] .phone .hero{margin:0 0 12px;border-radius:22px;padding:20px 20px 12px;color:#fff;background:radial-gradient(circle at 90% 0%,#2f8a68 0,transparent 55%),linear-gradient(150deg,#0f4c3a,#17694f)}
+.phone .hero .d{font-size:12.5px;opacity:.8}html[data-th] .phone .hero .hello{margin:6px 0 12px;color:#fff}
+.phone .hero .v{font-size:15.5px;line-height:1.7;margin:0 0 8px;word-break:keep-all}.phone .hero .r{font-size:12px;opacity:.8}.phone .hero .lnk{color:#fff}
+html[data-th] .phone #phBody .qgrid{gap:10px}
+html[data-th] .phone #phBody .qgrid button{border:0;border-radius:18px;padding:12px 4px;font-weight:700;min-height:88px;gap:7px;box-shadow:0 3px 12px rgba(15,76,58,.08)}
+html[data-th] .phone #phBody .qgrid button span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#e4f1ea;color:#17694f}
+.phone .qgrid button span svg{width:27px;height:27px}
+html[data-th] .phone .ph-card{border-radius:18px}
+html[data-th=forest] .phone .ph-body{background:#EEF3F0}html[data-th=forest] .phone .ph-tabs{background:#0f4c3a}
+html[data-th=vivid] .phone .ph-body{background:#F6F7FB}
+html[data-th=vivid] .phone .hero{background:linear-gradient(135deg,#0E8F87,#2aa6c4 55%,#5b7fd6)}
+html[data-th=vivid] .phone #phBody .qgrid button:nth-child(1) span{color:#fff;background:linear-gradient(140deg,#8b6fe8,#6a4cc9)}
+html[data-th=vivid] .phone #phBody .qgrid button:nth-child(2) span{color:#fff;background:linear-gradient(140deg,#3fa0f0,#2572c8)}
+html[data-th=vivid] .phone #phBody .qgrid button:nth-child(3) span{color:#fff;background:linear-gradient(140deg,#f5a54a,#e07d1f)}
+html[data-th=vivid] .phone #phBody .qgrid button:nth-child(4) span{color:#fff;background:linear-gradient(140deg,#f07a95,#d64f70)}
+html[data-th=vivid] .phone #phBody .qgrid button:nth-child(5) span{color:#fff;background:linear-gradient(140deg,#45c08a,#1f9466)}
+html[data-th=vivid] .phone #phBody .qgrid button:nth-child(6) span{color:#fff;background:linear-gradient(140deg,#38bcc0,#138a92)}
+html[data-th=night] .phone,html[data-th=night]:has(.app.vapp) #modal{--bg:#101917;--card:#1a2623;--ink:#e8efec;--mute:#9db0a6;--line:#2b3b36;--g2:#12302d}
+html[data-th=night] .phone{background:#101917;color:#e8efec}
+:where(html[data-th=night] .phone,html[data-th=night] #modal) :where(button,input,select,textarea){color:#e8efec;background-color:#1a2623}
+html[data-th=night] .phone .ph-head{background:#101917;border-color:#2b3b36;color:#e8efec}
+html[data-th=night] .phone .ph-body,html[data-th=night] .phone .rd-top{background:#101917}
+html[data-th=night] .phone .ph-tabs{background:#0b1210}
+html[data-th=night] .phone .hero{background:linear-gradient(165deg,#1d2b4a,#14213a 55%,#101917);border:1px solid #2c3d5c;color:#f3e7c9;text-align:center}
+html[data-th=night] .phone .hero .hello,html[data-th=night] .phone .hero .v,html[data-th=night] .phone .hero .lnk{color:#f3e7c9;font-family:'Noto Serif KR',serif}
+html[data-th=night] .phone .hero .row-end{justify-content:center}
+html[data-th=night] .phone #phBody .qgrid button{background:#1a2623;color:#eef3f1;border:1px solid #2b3b36;box-shadow:none}
+html[data-th=night] .phone #phBody .qgrid button span{background:none;border:1px solid #c9a56a;color:#e2c485}
+html[data-th=night] .phone .btn.ghost,html[data-th=night] .phone .lnk:not(.danger):not(.liked){color:#8FDCD5}
+html[data-th=night] .phone .btn.ghost{border-color:#8FDCD5}
+html[data-th=night] .phone .hero .lnk{color:#f3e7c9}
+html[data-th=night] .phone .steps10 button.done{background:#e8efec;color:#0C5F5A}
+html[data-th=night] .phone .rd p.hl{background:#5a4d12;color:#fff}html[data-th=night] .phone .tts-now{background:#14402c!important}
+html[data-th=night] .phone [style*="background:#fff"],html[data-th=night] .phone [style*="background:#eef8f7"],html[data-th=night] .phone [style*="background:#EEF8F7"]{background:#1a2623!important;color:#e8efec}
+html[data-th=night] .phone [style*="color:#333"],html[data-th=night] .phone [style*="color:#444"],html[data-th=night] .phone [style*="color:#555"],html[data-th=night] .phone [style*="color:#0F2E2B"],html[data-th=night] .phone [style*="color:#0f2e2b"]{color:#e8efec!important}
+html[data-th=night]:has(.app.vapp) #modal .card{background:#1a2623;color:#e8efec}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1181,7 +1219,8 @@ function subAlarm(){const p=(S.push||{})[S.user]||{},here=pushOnHere(),on=here&&
 const QUICK_X=[['alarm','🔔','예배 알림'],['candy','🍬','말씀사탕'],['giving','🧾','내 헌금'],['receipt','📄','기부금 영수증']];
 const QUICK=[['praise','🎵','찬양 듣기'],['bulletin','📰','주보'],['swap','🔁','봉사 교대'],['prayer','🙏','기도·심방 요청'],['newfam','👋','새가족 등록'],['about','⛪','교회 안내']];
 const myName=()=>me().name.replace(/ (성도|목사|안수집사|집사|권사)$/,'');
-const quickGrid=()=>`<div class="qgrid">${QUICK.map(q=>`<button data-sub="${q[0]}"><span>${q[1]}</span>${q[2]}</button>`).join('')}</div>`;
+const QIC={praise:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',bulletin:'<path d="M5 3h11l4 4v14H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',swap:'<path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 012-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 01-2 2H3"/>',prayer:'<path d="M12 20s-8-4.6-8-11a4.4 4.4 0 018-2.5A4.4 4.4 0 0120 9c0 6.4-8 11-8 11z"/>',newfam:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/>',about:'<path d="M12 2v5M10 4h4"/><path d="M6 21V12l6-5 6 5v9z"/><path d="M10 21v-4a2 2 0 014 0v4M3 21h18M6 14l-3 2v5M18 14l3 2v5"/>'};
+const quickGrid=()=>`<div class="qgrid">${QUICK.map(q=>`<button data-sub="${q[0]}"><span aria-hidden="true">${QIC[q[0]]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${QIC[q[0]]}</svg>`:q[1]}</span>${q[2]}</button>`).join('')}</div>`;
 function subPage(){const a=A(),k=a.sub,t=(QUICK.concat(QUICK_X).find(q=>q[0]===k)||[])[2];const head=`<div class="rd-top"><button class="lnk" id="subBack">‹ 홈</button><b>${t}</b><span></span></div>`;if(k==='sermons')return `<div class="rd-top"><button class="lnk" id="subBack">‹ 홈</button><b>지난 설교</b><span></span></div>`+allSerm().map(s=>`<div class="ph-card serm"><button class="serm-open" data-sk="${esc(sKey(s))}"><b>${s[1]}</b><div class="tiny">${s[0]} · ${s[3]}${cCount(sKey(s))}</div></button>${s[4]?`<a class="play" href="${s[4]}" target="_blank" rel="noopener" aria-label="${s[2]}">▶</a>`:'<button class="play" data-play aria-label="설교 재생">▶</button>'}</div>`).join('');if(k==='praise'){const cur=praiseCur(),P=(S.praise||[]).slice().sort((x,y)=>x.date<y.date?1:-1).filter(x=>!cur.includes(x));return head+praiseCard(true)+(P.length?`<div class="sec-h"><b>지난 찬양</b></div>`+P.map(x=>`<div class="ph-card"><div class="tiny">${Number(x.date.slice(5,7))}월 ${Number(x.date.slice(8))}일 · ${esc(prSvc(x))}</div>${x.items.map((s,i)=>`<div class="drow"><span>${i+1}. ${esc(s.t)}</span>${s.id?`<a class="lnk" href="https://youtu.be/${s.id}" target="_blank" rel="noopener">▶</a>`:''}</div>`).join('')}</div>`).join(''):'')}
  return head+(k==='bulletin'?subBulletin():k==='swap'?subSwap():k==='candy'?subCandy():k==='giving'?subGiving():k==='receipt'?subReceipt():k==='alarm'?subAlarm():k==='prayer'?subPrayer():k==='newfam'?subNewfam():subAbout())}
 function bArch(){if(!S.bArchive){const ex=[['2026-11-15','시편 23:1-6','여호와는 나의 목자시니'],['2026-11-22','데살로니가전서 5:16-18','범사에 감사하라'],['2026-11-29','이사야 9:6-7','기다림의 계절']];S.bArchive=ex.map(([d,t,sm])=>({date:d,title:'주일 예배',sermon:sm,text:t,preacher:'이명선 목사',prayer:'(예시)',notices:'(지난 주보 예시입니다)',duties:[],offeringTotal:'',demo:true}))}
@@ -1517,9 +1556,38 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const t=ios?'아이폰: 아래 가운데 공유 버튼(□↑) → [홈 화면에 추가] → [추가]를 누르세요.\n(사파리에서만 됩니다)':sam?'삼성 인터넷: 오른쪽 아래 ≡ → [현재 페이지 추가] → [홈 화면]을 누르세요.':/Android/.test(ua)?'크롬: 오른쪽 위 ⋮ → [홈 화면에 추가] 또는 [앱 설치]를 누르세요.':'엣지: 오른쪽 위 ⋯ → [앱] → [이 사이트를 앱으로 설치] → [설치]\n크롬: 주소창 오른쪽 끝 설치 아이콘(⊕) → [설치]\n\n설치 창에서 [바탕 화면 바로 가기 만들기]에 체크하면 바탕화면에 아이콘이 생겨요.';
  alertMsg((/Android|iPhone|iPad/.test(ua)?'📲 홈 화면에 아이콘 만들기':'🖥 바탕화면에 아이콘 만들기')+'\n\n'+t)});
 
+/* 화면 분위기(테마): 이 폰에만 저장. 자동 = 아침 6시~저녁 7시 숲, 그 밖에는 밤 */
+const THN=[['auto','🕘 자동'],['forest','🌲 숲'],['vivid','🌈 생기'],['night','🌙 밤']];
+function thPick(){try{const v=localStorage.getItem('npc-th');return THN.some(x=>x[0]===v)?v:'forest'}catch(_){return window._th||'forest'}}
+function thNow(){const p=thPick();if(p!=='auto')return p;const h=new Date().getHours();return h>=6&&h<19?'forest':'night'}
+function thDarkCss(){const out=[],col=/rgba?\([^)]*\)|\bwhite\b/g;
+ const rgb=c=>{if(c==='white')return [255,255,255,1];const m=c.match(/[\d.]+/g).map(Number);return [m[0],m[1],m[2],m.length>3?m[3]:1]};
+ const lum=c=>.299*c[0]+.587*c[1]+.114*c[2],sat=c=>Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2]);
+ const mix=(a,c,k)=>'rgb('+a.map((v,i)=>Math.round(v*(1-k)+c[i]*k)).join(',')+')';
+ const bg=v=>v.replace(col,m=>{const c=rgb(m);if(c[3]<.15||lum(c)<170)return m;return sat(c)<28?'#1a2623':mix([26,38,35],c,.2)});
+ const fg=v=>v.replace(col,m=>{const c=rgb(m),l=lum(c);if(c[3]<.15||l>=140)return m;return sat(c)<60?(l<90?'#e8efec':'#9db0a6'):mix([c[0],c[1],c[2]],[255,255,255],.55)});
+ const bd=v=>v.replace(col,m=>{const c=rgb(m);return c[3]<.15||lum(c)<170?m:'#2b3b36'});
+ const walk=rules=>{for(const r of rules){if(!r.selectorText)continue;const st=r.style,d=[];
+   const add=(n,v)=>{if(v)d.push(n+':'+v+(st.getPropertyPriority(n)?'!important':''))};
+   const img=st.getPropertyValue('background-image'),b=st.getPropertyValue('background-color');
+   if(img&&img.includes('gradient')&&(img.match(col)||[]).some(m=>{const c=rgb(m);return c[3]>.9&&lum(c)>170})){add('background-image','none');add('background-color','#1a2623')}
+   else if(b)add('background-color',bg(b));else add('background',bg(st.getPropertyValue('background')));
+   add('color',fg(st.getPropertyValue('color')));
+   for(const n of ['border-color','border-top-color','border-bottom-color','border-left-color'])add(n,bd(st.getPropertyValue(n)));
+   if(!d.length)continue;
+   const sel=r.selectorText.split(/,(?![^(]*\))/).map(x=>x.trim()).filter(x=>!/\.paper|\.sheet|\.report|\.rbar|\.side|\.app\b|\.top\b|:root|^html|^body|::after/.test(x));
+   if(!sel.length)continue;
+   const q=[];sel.forEach(x=>{q.push(x.startsWith('.phone')?'html[data-th=night] '+x:'html[data-th=night] .phone '+x);q.push('html[data-th=night]:has(.app.vapp) #modal '+x)});
+   out.push(q.join(',')+'{'+d.join(';')+'}')}};
+ for(const sh of document.styleSheets){if(sh.ownerNode&&sh.ownerNode.tagName==='STYLE'&&!sh.ownerNode.id&&sh.ownerNode.parentNode!==null&&!sh.ownerNode.closest('.phone,#report'))try{walk(sh.cssRules)}catch(_){}}
+ return out.join('\n')}
+function thApply(){const t=thNow(),d=document.documentElement;
+ if(t==='night'&&!document.getElementById('thDark')){const e=document.createElement('style');e.id='thDark';e.textContent=thDarkCss();const x=document.getElementById('thCss');x.parentNode.insertBefore(e,x)}
+ d.dataset.th=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.view!=='app'?'#0E8F87':{forest:'#0f4c3a',vivid:'#0E8F87',night:'#101917'}[t]}
+setInterval(()=>{try{thApply()}catch(_){}},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{thApply()}catch(_){}});
 const FZ=[1,1.15,1.3],FZN=['보통','크게','아주 크게'];
 function fzIdx(){try{return Number(localStorage.getItem('npc-fz'))||0}catch(_){return 0}}
-function fzBar(){const i=fzIdx();return `<div class="fzbar"><span class="tiny">글자 크기</span>${FZN.map((n,k)=>`<button data-fz="${k}" class="${i===k?'on':''}" style="font-size:${12+k*2}px">${n}</button>`).join('')}</div>`}
+function fzBar(){const i=fzIdx();return `<div class="fzbar"><span class="tiny">글자 크기</span>${FZN.map((n,k)=>`<button data-fz="${k}" class="${i===k?'on':''}" style="font-size:${12+k*2}px">${n}</button>`).join('')}</div><div class="fzbar"><span class="tiny">화면 분위기</span>${THN.map(([k,n])=>`<button data-thm="${k}" class="${thPick()===k?'on':''}">${n}</button>`).join('')}</div>${thPick()==='auto'?'<p class="tiny" style="margin:0 6px 6px">자동: 낮에는 숲, 저녁 7시부터 아침 6시까지는 밤</p>':''}`}
 const isMod=()=>opAdm()||['pastor','staff'].includes(me().role);
 const canMod=()=>isMod()||(()=>{const m=S.members&&S.members.find(x=>x.id===myMid());return !!(m&&/안수집사/.test(m.pos||''))})();
 let _phSb=null;const phSb=()=>{const c=window.NPC_CONFIG||{};if(!c.url||!c.key||!window.supabase)return null;return _phSb||(_phSb=window.supabase.createClient(c.url,c.key))};
@@ -1638,11 +1706,10 @@ function praiseCard(force){const a=A(),L=praiseCur(),ok=praiseOK();if(!L.length&
 function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();const a=A(),B=bible(),d=Math.floor(Date.now()/864e5)%DAILY.length,[b,c,v]=(S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[d];const nm=me().name.replace(/ (성도|목사|안수집사|집사)$/,'');
  const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
  const myDuty=Object.entries(S.duty.plan).filter(([dt,row])=>dt>=today()&&NAME_ROLES.some(r=>nmList(row[r]).includes(nm))).sort()[0];const wkD=Object.keys(S.duty.plan).filter(x=>x>=today()).sort()[0];
- return `${liveBanner()}<h2 class="hello">${greet()},<br>${esc(nm)}님</h2>
+ return `${liveBanner()}<div class="hero"><div class="d">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${['주일','월요일','화요일','수요일','목요일','금요일','토요일'][new Date().getDay()]}</div><h2 class="hello">${greet()},<br>${esc(nm)}님</h2><p class="v">"${esc(B[b][2][c][v])}"</p><div class="r">오늘의 말씀 · ${ref(b,c,v)}</div><div class="row-end"><button class="lnk" id="vShare">공유</button><button class="lnk" id="vToShare">나눔</button></div></div>
  ${quickGrid()}
  ${attCard()}${a.install?'':`<div class="ph-card install"><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div class="tiny">안드로이드: 메뉴(⋮) → 홈 화면에 추가 · 아이폰: 사파리 공유 버튼 → 홈 화면에 추가</div><button class="lnk" id="instOk">알겠어요</button></div>`}
  ${pushNudge()}${candyBanner()}
- <div class="ph-card verse"><div class="tiny">오늘의 말씀 · ${ref(b,c,v)}</div><p>"${esc(B[b][2][c][v])}"</p><div class="row-end"><button class="lnk light" id="vShare">공유</button><button class="lnk light" id="vToShare">나눔</button></div></div>
  ${praiseCard()}${pastorCard()}
  ${myDuty?`<div class="ph-card duty"><div class="tiny">내 봉사</div><b>${Number(myDuty[0].slice(5,7))}월 ${Number(myDuty[0].slice(8))}일 주일 · ${NAME_ROLES.filter(r=>nmList(myDuty[1][r]).includes(nm)).join(', ')}</b></div>`:''}
  ${wkD?`<div class="ph-card"><div class="tiny">${Number(wkD.slice(5,7))}월 ${Number(wkD.slice(8))}일 봉사</div>${ROLES.map(r=>S.duty.plan[wkD][r]?`<div class="drow"><span>${r}</span><b>${esc(S.duty.plan[wkD][r])}</b></div>`:'').join('')}</div>`:''}
@@ -2016,6 +2083,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  on('bellBtn',()=>{if(a.bellOpen){a.bellOpen=false;re();return}a.bellList=bellNew();a.bellOpen=true;a.myOpen=false;bellSave(bellItems().map(x=>x.k));re()});
  on('bellClose',()=>{a.bellOpen=false;re()});
  document.querySelectorAll('[data-bgo]').forEach(b=>b.onclick=()=>{const g=b.dataset.bgo;a.bellOpen=false;a.sub=null;a.serm=null;a.reading=false;if(g.startsWith('g:')){a.tab='group';a.group=g.slice(2);a.gview='feed'}else if(g==='fb'||g==='chreq'){a.tab='admin';a.adm=g}else{a.tab=g;a.group=null}top()});
+ document.querySelectorAll('[data-thm]').forEach(b=>b.onclick=()=>{window._th=b.dataset.thm;try{localStorage.setItem('npc-th',b.dataset.thm)}catch(_){}thApply();re()});
  document.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('npc-fz',b.dataset.fz)}catch(_){}re()});
  on('fbOpen',()=>{a.fbOpen=true;re();setTimeout(()=>{const t=$('fbText');if(t)t.focus()},50)});
  on('fbCancel',()=>{a.fbOpen=false;re()});
@@ -2097,7 +2165,7 @@ function pcBind(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};const s=$
   if(p1.length<6){alertMsg('비밀번호는 6자 이상으로 만들어 주세요.');return}if(p1!==p2){alertMsg('두 비밀번호가 달라요.');return}
   const salt=Math.random().toString(36).slice(2,10);S.pcAuth=S.pcAuth||{};S.pcAuth[n]={salt,hash:await pcHash(p1,salt),t:today()};log('PC 비밀번호 설정: '+n);enter(n)})}
 function pcLogout(){localStorage.removeItem('npc-pc');S.user='u7';S.view='app';save();render()}
-function render(){if(innerWidth<=600)S.view='app';setTimeout(iconBadge,50);seenMark();setTimeout(vMark,0);setTimeout(()=>{try{bindTts();ttsMark()}catch(_){}},0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
+function render(){if(innerWidth<=600)S.view='app';try{thApply()}catch(e){console.error(e)}setTimeout(iconBadge,50);seenMark();setTimeout(vMark,0);setTimeout(()=>{try{bindTts();ttsMark()}catch(_){}},0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
  $('nav').innerHTML=MENUS.filter(x=>(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())&&(x[0]!=='members'||permOK('members'))).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
