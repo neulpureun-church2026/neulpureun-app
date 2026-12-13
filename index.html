@@ -334,10 +334,10 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
   if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)){const o={},bb=(b&&typeof b==='object')?b:{};new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const v=mergeVal(bb[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
   return l};
  const apply=R=>{if(!R||!Object.keys(R).length)return false;const keep={};LOCAL_KEYS.forEach(k=>{if(S[k]!==undefined)keep[k]=S[k]});const la=S.app;S=Object.assign({},R,keep);S.app=Object.assign({},la||{},R.app||{});try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}return true};
- const busy=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'};
+ const busy=()=>{const a=document.activeElement;return !!document.querySelector('.prv iframe')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox')};
  const keepRender=()=>{const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0,wy=window.scrollY;render();const pb2=document.getElementById('phBody');if(pb2)pb2.scrollTop=y;window.scrollTo(0,wy);if(J(pack())!==last)SYNCpush()};
  const take=(R,v)=>{if(v)ver=v;if(J(R)===last)return;if(busy()){pending=R;return}let base={};try{base=last?JSON.parse(last):{}}catch(_){}const M=last?mergeVal(base,pack(),R):R;last=J(R);if(apply(M))keepRender()};
- document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy()){const R=pending;pending=null;take(R)}},50));
+ const flush=()=>setTimeout(()=>{if(pending&&!busy()){const R=pending;pending=null;take(R)}},50);document.addEventListener('focusout',flush);document.addEventListener('click',flush);
  async function load(){const to=setTimeout(()=>{if(!ready)syncBadge('err','서버 응답이 늦어요 · 새로고침해 주세요')},12000);try{await load0()}catch(e){syncBadge('err',e.message);__showErr('서버 불러오기 오류: '+e.message)}}
  async function load0(){syncBadge('wait');const{data,error}=await sb.from('app_state').select('data,updated_at').eq('id',ROW).maybeSingle();if(error){syncBadge('err',error.message);return}
   ready=true;if(data&&data.data&&Object.keys(data.data).length){last=J(data.data);ver=data.updated_at;apply(data.data);keepRender()}else{await up(true)}syncBadge('ok')}
@@ -1589,18 +1589,24 @@ function praiseParse(txt){const L=String(txt).split(/\n/).map(x=>x.trim()).filte
  if(songs.length){links.filter(x=>!x.used).forEach(x=>{const nx=norm(x.t);const s=songs.find(s=>norm(s.t).includes(nx))||songs[songs.length-1];(s.ref=s.ref||[]).push({t:x.t,id:x.id})});out.items=songs}else out.items=links.map(x=>({t:x.t,id:x.id}));
  out.items.forEach(x=>{delete x.used});return out}
 function praiseSeed(){if(S.prSeed&&!S.prSeed2&&S.praise){S.prSeed2=1;const p=S.praise.find(x=>x.date==='2026-12-13');if(p){const r=p.items.find(x=>/참고 영상/.test(x.t));if(r){p.items=p.items.filter(x=>x!==r);const s=p.items.find(x=>/예수 예수/.test(x.t));if(s)s.ref=[{t:'예수 예수',id:r.id}]}setTimeout(()=>{try{save()}catch(_){}},1500)}}if(S.prSeed||!S.app)return;S.prSeed=1;S.praise=S.praise||[];if(!S.praise.some(x=>x.date==='2026-12-13'))S.praise.push({"date": "2026-12-13", "items": [{"t": "나는 믿네"}, {"t": "슬픈 마음 있는 사람"}, {"t": "예수 열방의 소망"}, {"t": "예수 예수 + 슬픈 마음 있는 사람(후렴)", "id": "I6zEuEteBKI"}, {"t": "예수 예수 (참고 영상)", "id": "C2iSLs3wG64"}], "by": "김병규 집사", "byU": "u0", "at": 1765404000000});setTimeout(()=>{try{save()}catch(_){}},1500)}
-function praiseFill(p){if(!p||p.filled||!/^https?:/.test(location.protocol))return;const miss=p.items.filter(x=>!x.id);p.filled=1;if(!miss.length)return;
+const PR_TRIED=new Set();
+function praiseFill(p){const key=p&&p.date+'|'+(p.svc||'');if(!p||PR_TRIED.has(key)||!/^https?:/.test(location.protocol))return;const miss=p.items.filter(x=>!x.id);PR_TRIED.add(key);if(!miss.length)return;
  Promise.all(miss.map(x=>fetch('/api/ytsearch?q='+encodeURIComponent(x.t.replace(/\(.*?\)|참고 영상/g,'').trim())).then(r=>r.json()).then(j=>{if(j&&j.id){x.id=j.id;x.auto=1;x.fia=!!j.fia}}).catch(()=>{}))).then(()=>{if(miss.some(x=>x.id)){save();try{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y}catch(_){}}})}
 const PR_SVC=['주일 낮예배','오후 다음세대 예배','금요기도회'];
 const prSvcOf=(txt,date)=>/금요/.test(txt)?'금요기도회':/다음\s*세대|오후|청년|중고등|아이들|어린이/.test(txt)?'오후 다음세대 예배':(date&&new Date(date+'T00:00:00').getDay()===5?'금요기도회':'주일 낮예배');
 const prSvc=x=>x.svc||'주일 낮예배';
 function praiseCur(){praiseSeed();const P=(S.praise||[]).slice().sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:PR_SVC.indexOf(prSvc(x))-PR_SVC.indexOf(prSvc(y)));const up=P.filter(x=>x.date>=today());if(up.length)return up;const last=P.length?P[P.length-1].date:null;return last?P.filter(x=>x.date===last):[]}
 const mdTxt=d=>Number(d.slice(5,7))+'월 '+Number(d.slice(8))+'일';
-function prItems(p,a){return p.items.map((x,i)=>`<div class="pri"><span class="prn">${i+1}</span><b>${esc(x.t)}${x.auto?`<span class="tiny prauto">${x.fia?'피아버전':'자동 검색'}</span>`:''}</b>${x.id?`<button class="prp ${a.prPlay===x.id?'on':''}" data-prplay="${x.id}">${a.prPlay===x.id?'■':'▶'}</button>`:`<a class="prp prs" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' 피아버전')}" target="_blank" rel="noopener" aria-label="유튜브에서 찾기">🔍</a>`}</div>${(x.ref||[]).map(r=>`<div class="prref">참고: ${esc(r.t)} <button class="lnk" data-prplay="${r.id}">${a.prPlay===r.id?'■ 닫기':'▶ 듣기'}</button></div>${a.prPlay===r.id?prFrame(r):''}`).join('')}${a.prPlay===x.id?prFrame(x):''}`).join('')}
+function prItems(p,a){return p.items.map((x,i)=>`<div class="pri"><span class="prn">${i+1}</span><b>${esc(x.t)}${x.auto?`<span class="tiny prauto">${x.fia?'피아버전':'자동 검색'}</span>`:''}</b>${x.id?`<button class="prp ${a.prPlay===x.id?'on':''}" data-prplay="${x.id}">${a.prPlay===x.id?'■':'▶'}</button>`:`<a class="prp prs" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.t+' 피아버전')}" target="_blank" rel="noopener" aria-label="유튜브에서 찾기">🔍</a>`}</div>${(x.ref||[]).map(r=>`<div class="prref">참고: ${esc(r.t)} <button class="lnk" data-prplay="${r.id}">${a.prPlay===r.id?'■ 닫기':'▶ 듣기'}</button></div>${a.prPlay===r.id?prFrame(r):''}`).join('')}${x.id&&a.prPlay===x.id?prFrame(x):''}`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-prplay]');if(!b)return;const a=A();a.prPlay=a.prPlay===b.dataset.prplay?null:b.dataset.prplay;save();const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y});
 
 // 📱 휴대폰 뒤로 가기 = 앱 안 뒤로 가기 (홈 첫 화면에서만 두 번 누르면 종료)
-(function(){let lastBack=0;const push=()=>{try{history.pushState({npc:1},'',location.href)}catch(_){}};
+(function(){let rewinding=false;const GUARD=4;
+ const depth=()=>(history.state&&history.state.npc)||0;
+ const push=n=>{try{history.pushState({npc:n},'',location.href)}catch(_){}};
+ // 크롬(갤럭시)은 화면을 누르기 전에 만든 뒤로 가기 기록을 건너뛰어요 → 누를 때마다 채워 둡니다
+ const arm=()=>{for(let n=depth();n<GUARD;n++)push(n+1)};
+ ['touchend','pointerup','click','keydown'].forEach(ev=>document.addEventListener(ev,arm,true));
  function inner(){try{const m=document.getElementById('modal');if(m&&m.classList.contains('on')){m.classList.remove('on');return true}
   if(typeof S==='undefined'||S.view!=='app')return false;const a=A();
   if(a.myOpen||a.myInfo){a.myOpen=false;a.myInfo=false;return true}
@@ -1612,12 +1618,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(a.memOpen){a.memOpen=null;return true}
   if(a.tab&&a.tab!=='home'){a.tab='home';return true}
   return false}catch(_){return false}}
- window.addEventListener('popstate',()=>{if(innerWidth>600&&S.view!=='app')return;if(inner()){try{save()}catch(_){}try{render();const b=document.getElementById('phBody');if(b)b.scrollTop=0}catch(_){}push();return}
-  const now=Date.now();if(now-lastBack<2000)return; // 두 번째 → 그대로 종료
-  lastBack=now;push();try{const t=document.createElement('div');t.textContent='한 번 더 누르면 앱이 닫혀요';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9999';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}catch(_){}});
- window.addEventListener('load',()=>setTimeout(push,300));})();
+ window.addEventListener('popstate',()=>{if(rewinding){rewinding=false;return}if(innerWidth>600&&S.view!=='app')return;
+  if(inner()){try{save()}catch(_){}try{render();const b=document.getElementById('phBody');if(b)b.scrollTop=0}catch(_){}if(!depth())push(1);return}
+  // 첫 화면: 남은 기록을 비워서 한 번 더 누르면 닫히게
+  if(depth()){rewinding=true;history.go(-depth())}
+  try{const t=document.createElement('div');t.textContent='한 번 더 누르면 앱이 닫혀요';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9999';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}catch(_){}});
+})();
 const prFrameAll=ids=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed/${ids[0]}?playlist=${ids.slice(1).join(',')}&autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="찬양 전체 듣기"></iframe><div class="tiny" style="margin-top:4px">한 곡이 끝나면 다음 곡이 자동으로 이어져요.</div></div>`;
-const prFrame=x=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.t)}"></iframe></div>`;
+const prFrame=x=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.t)}"></iframe><div class="tiny" style="margin-top:4px"><a href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">안 나오면 유튜브에서 열기 ›</a></div></div>`;
 function praiseCard(force){const a=A(),L=praiseCur(),ok=praiseOK();if(!L.length&&!ok&&!force)return '';
  const head=`<div class="row-between"><b>🎵 예배 찬양 미리 듣기</b>${ok?`<button class="lnk" id="praEdit">${a.prEdit?'닫기':'＋ 올리기'}</button>`:''}</div>`;
  const q=a.prDraft?praiseParse(a.prDraft):null,qs=q?(a.prSvc||prSvcOf(a.prDraft,q.date)):'';
