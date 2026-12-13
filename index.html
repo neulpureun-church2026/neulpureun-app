@@ -399,7 +399,7 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
  setInterval(pull,10000);document.addEventListener('visibilitychange',pull);window.addEventListener('online',pull);
 
  setTimeout(load,0);
- return{push:SYNCpush}})();
+ return{push:SYNCpush,ready:()=>ready}})();
 function syncBadge(st,msg){let b=document.getElementById('syncBadge');if(!b){b=document.createElement('div');b.id='syncBadge';document.body.appendChild(b)}
  const M={off:['⚪ 서버 설정 전 · 이 기기에만 저장','#eee','#555'],wait:['🟡 서버 연결 중…','#fff6d6','#7a5b00'],save:['🟡 저장 중…','#fff6d6','#7a5b00'],ok:['🟢 서버 연결됨 · 모두에게 공유','#e6f6ec','#1f6b4a'],err:['🔴 서버 오류 · '+(msg||''),'#fde8e6','#a3271b']}[st];
  window._sbErr=st==='err'?1:0;clearTimeout(window._sbT);if(st==='ok')window._sbT=setTimeout(()=>{b.style.display='none'},4000);b.textContent=M[0];b.style.cssText=`position:fixed;right:10px;bottom:10px;z-index:9999;font-size:12px;padding:6px 10px;border-radius:999px;background:${M[1]};color:${M[2]};box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:sans-serif`}
@@ -1239,8 +1239,22 @@ function bulPics(){const a=A(),L=(S.bulPics||[]).slice().sort((x,y)=>x.d<y.d?1:-
  return `<div class="ph-card mb"><b>📰 주보 사진</b>${L.length>1?`<div class="chips" style="margin-top:8px">${L.slice(0,6).map(v=>`<button class="chip ${v.d===x.d?'on':''}" data-bpdate="${v.d}">${Number(v.d.slice(5,7))}/${Number(v.d.slice(8))}</button>`).join('')}</div>`:''}
  ${x?`<p class="tiny">${esc(x.d)} 주일 · 사진을 누르면 크게 볼 수 있어요.</p>${x.urls.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="주보" loading="lazy" style="width:100%;display:block;border-radius:10px;margin-top:8px"></a>`).join('')}`:'<p class="tiny">아직 올린 주보가 없어요.</p>'}
  ${ed?`<div style="margin-top:12px;border-top:1px solid #e5eeec;padding-top:10px"><label class="tiny">주일 날짜 <input type="date" class="ph-in" id="bpDay" value="${nextSunday()}"></label><label class="btn sm" style="display:inline-flex;align-items:center">📷 주보 사진 올리기<input type="file" id="bpFile" accept="image/*" multiple hidden></label>${x?` <button class="btn sm ghost" id="bpDel" data-d="${x.d}">이 주보 사진 지우기</button>`:''}<p class="tiny">올리면 모든 성도님이 여기서 봐요. 같은 날짜에 다시 올리면 새 사진으로 바뀌어요.</p></div>`:''}</div>`}
-function subBulletin(){return bulPics()+subBulletinText()}
-function subBulletinText(){const L=bArch(),a=A();if(!L.length)return (S.bulPics||[]).length?'':'<div class="ph-card"><p>아직 발행된 주보가 없습니다.</p><span class="tiny">목사님이 주보를 발행하면 여기에서 바로 볼 수 있습니다.</span></div>';
+function paperCard(){const L=(S.papers||[]).slice().sort((a,b)=>a.d<b.d?1:-1);if(!L.length)return '';
+ return `<div class="ph-card mb"><b>📖 늘푸른교회 주보</b><a class="btn" href="./jubo.html?view=${L[0].d}" style="display:block;text-align:center;margin-top:8px;text-decoration:none">${Number(L[0].d.slice(5,7))}월 ${Number(L[0].d.slice(8))}일 주보 보기</a>${L.length>1?`<div class="chips" style="margin-top:8px">${L.slice(1,7).map(x=>`<a class="chip" href="./jubo.html?view=${x.d}" style="text-decoration:none">${Number(x.d.slice(5,7))}/${Number(x.d.slice(8))}</a>`).join('')}</div>`:''}${isMod()?`<button class="lnk tiny" data-paperdel="${L[0].d}">${L[0].d} 주보 내리기</button>`:''}</div>`}
+/* 주보 만들기(jubo.html)에서 '올리기'를 누른 것을 받아, 그림을 사진 창고에 올리고 모두에게 저장 */
+let _pubBusy=false;
+async function pubPaper(){if(_pubBusy)return;let p;try{p=JSON.parse(localStorage.getItem('npc-jubo-pub'))}catch(_){}
+ if(!p||!p.D||!/^\d{4}-\d\d-\d\d$/.test(p.d))return;if(window.SYNC&&!SYNC.ready())return;_pubBusy=true;
+ try{const D=Object.assign({},p.D);delete D.auto;
+  for(const k of Object.keys(D)){if(typeof D[k]==='string'&&D[k].startsWith('data:image')){const b=await(await fetch(D[k])).blob();D[k]=await phUpload(b,1600)}}
+  S.papers=(S.papers||[]).filter(x=>x.d!==p.d).concat([{d:p.d,D,color:p.color,t:Date.now()}]).sort((a,b)=>a.d<b.d?1:-1).slice(0,12);
+  localStorage.removeItem('npc-jubo-pub');log('주보 성도앱에 올림 '+p.d);save();render();alertMsg(p.d+' 주보를 올렸어요.\n성도님은 홈 → 주보에서 봐요.')}
+ catch(e){alertMsg('주보를 올리지 못했어요. 인터넷을 확인하고 이 화면을 새로고침하면 다시 올려요.');_pubBusy=false;return}
+ _pubBusy=false}
+setTimeout(()=>{const t=setInterval(()=>{if(!localStorage.getItem('npc-jubo-pub')){clearInterval(t);return}pubPaper()},1000)},1000);
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-paperdel]');if(x&&isMod())confirmBox('주보 내리기',x.dataset.paperdel+' 주보를 성도앱에서 내릴까요?',()=>{S.papers=(S.papers||[]).filter(v=>v.d!==x.dataset.paperdel);log('주보 내림 '+x.dataset.paperdel);save();render()},'내리기')});
+function subBulletin(){return paperCard()+bulPics()+subBulletinText()}
+function subBulletinText(){const L=bArch(),a=A();if(!L.length)return (S.bulPics||[]).length||(S.papers||[]).length?'':'<div class="ph-card"><p>아직 발행된 주보가 없습니다.</p><span class="tiny">목사님이 주보를 발행하면 여기에서 바로 볼 수 있습니다.</span></div>';
  const want=a.bDate||L[0].date,b=L.find(x=>x.date===want)||L.find(x=>x.date<=want);
  const pick=`<div class="ph-card"><div class="row-between"><b>📅 날짜로 찾기</b><input type="date" class="ph-in" id="bDate" value="${want}" max="${L[0].date}" style="width:auto;margin:0"></div><div class="chips" style="margin-top:8px">${L.slice(0,6).map(x=>`<button class="chip ${b&&x.date===b.date?'on':''}" data-bdate="${x.date}">${Number(x.date.slice(5,7))}/${Number(x.date.slice(8))}</button>`).join('')}</div></div>`;
  if(!b)return pick+'<div class="ph-card"><p>그 날짜 이전에 발행된 주보가 없습니다.</p></div>';
