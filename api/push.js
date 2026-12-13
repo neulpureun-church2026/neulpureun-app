@@ -45,6 +45,9 @@ async function notifyJoin(S, P, out) { // 대기 중인 입장 요청 → 관리
   const subs = Object.keys(P).filter(u => A.has(u) && P[u].on !== 0).flatMap(u => P[u].subs || []);
   for (const r of R) if (subs.length && await once(`join|${r.id}`)) out.sent.push(await send(subs, { title: '👋 앱 입장 요청이 왔어요', body: `${r.name}님이 들어오고 싶어 해요. 눌러서 승인해 주세요.`, tag: 'join', url: './index.html?go=join#app' }));
 }
+// 앱에 붙여넣은 일부 공개 방송 (S.ulVids) 중 오늘 이 예배 것
+const vidSvc = t => /오후|다음세대/.test(t) ? 'sunpm' : /수요/.test(t) ? 'wed' : /금요/.test(t) ? 'fri' : /새벽/.test(t) ? 'dawn' : 'sun';
+const pasted = (S, k, cs) => (S.ulVids || []).find(v => v.d === k.ds && vidSvc(v.t) === cs.id);
 function findPost(S, G, b) { // 30분 안에 올라온 저장된 글만
   const fresh = ts => ts && Math.abs(Date.now() - ts) < 30 * 60000;
   if (b.gid === 'share') { const p = ((S.app || {}).posts || []).find(x => x.id === b.id); return p && fresh(p.ts) ? { who: p.anon ? '익명' : p.who, text: p.text, uid: p.by } : null; }
@@ -65,6 +68,7 @@ module.exports = async (req, res) => {
       if (cs) { // 예배 시간대: 유튜브 라이브 자동 감지
         const y = await ytLive(); out.yt = y.live;
         if (y.live) { const subs = subsOf(P, p => p.live); if (subs.length && await once(`live|${k.ds}|${cs.id}`)) out.sent.push({ live: 1, ...(await send(subs, liveMsg(y.title))) }); }
+        else if (pasted(S, k, cs)) { const subs = subsOf(P, p => p.live); if (k.m >= hm(cs.start) - 5 && subs.length && await once(`live|${k.ds}|${cs.id}`)) out.sent.push({ live: 1, ...(await send(subs, liveMsg(pasted(S, k, cs).t))) }); }
         else if (!y.err) { const st = hm(cs.start); const manual = S.live && S.live.date === k.ds;
           if (!manual && k.m >= st + 10 && k.m < st + 30) { const B = boothUids(S); const subs = Object.keys(P).filter(u => B.has(u) && P[u].on !== 0).flatMap(u => P[u].subs || []);
             if (subs.length && await once(`nolive|${k.ds}|${cs.id}`)) out.sent.push({ warn: 1, ...(await send(subs, { title: '⚠ 방송이 자동으로 안 잡혔어요', body: `${cs.name} 시작 10분이 지났는데 유튜브 라이브가 안 보여요. 방송 중이면 눌러서 알려 주세요.`, tag: 'nolive', url: './index.html?go=live#app' })) }); } }
@@ -80,10 +84,11 @@ module.exports = async (req, res) => {
         }
       }
     } else if (b.type === 'live') {
-      const L = S.live; if (!L || L.date !== k.ds) return res.status(200).send('{"ok":false,"why":"no live"}');
       const subs = subsOf(P, p => p.live);
       const cs = curSvc(S, k); if (!cs) return res.status(200).send('{"ok":false,"why":"not service time"}');
-      if (subs.length && await once(`live|${L.date}|${cs.id}`)) out.sent.push(await send(subs, liveMsg(L.title)));
+      const v = pasted(S, k, cs), L = S.live && S.live.date === k.ds ? S.live : v ? { title: v.t } : null;
+      if (!L) return res.status(200).send('{"ok":false,"why":"no live"}');
+      if (subs.length && await once(`live|${k.ds}|${cs.id}`)) out.sent.push(await send(subs, liveMsg(L.title)));
     } else if (b.type === 'join') { // 새 입장 요청
       await notifyJoin(S, P, out);
     } else if (b.type === 'post' && b.id) { // 새 글 → 소리 없는 알림. 보낸 사람 말은 믿지 않고, 저장된 글에서만 내용을 가져옴
