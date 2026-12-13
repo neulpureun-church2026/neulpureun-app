@@ -1747,8 +1747,7 @@ function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();con
  ${(()=>{const mo=new Date().getMonth()+1,a=bdList(mo);return a.length?`<div class="ph-card bday"><div class="tiny">🎂 ${mo}월 생일을 축하합니다</div>${a.map(m=>`<div class="drow"><b>${esc(m.name)} ${esc(m.pos==='예시'?'':m.pos)}</b><span>${bdTxt(m).replace(/^\d+월 /,'')}</span></div>`).join('')}</div>`:''})()}
  <div class="sec-h"><b>다가오는 일정</b><button class="lnk" data-goto="group">더보기</button></div>
  ${ev.map(e=>`<div class="ph-card ev"><div><b>${esc(e.title)}</b><div class="tiny">${wk(e.date)}요일${e.who?' · '+esc(e.who):''}</div></div><div class="dt"><small>${Number(e.date.slice(5,7))}월</small>${Number(e.date.slice(8))}</div></div>`).join('')||'<p class="tiny">예정된 일정이 없습니다.</p>'}
- <div class="sec-h"><b>최근 설교</b></div>${ytCard()}
- ${allSerm().slice(0,2).map(s=>`<div class="ph-card serm"><button class="serm-open" data-sk="${esc(sKey(s))}"><b>${s[1]}</b><div class="tiny">${s[0]} · ${s[3].slice(5).replace('-','/')}${cCount(sKey(s))}</div></button>${s[4]?`<a class="play" href="${s[4]}" target="_blank" rel="noopener" aria-label="${s[2]}">▶</a>`:'<button class="play" data-play aria-label="설교 재생">▶</button>'}</div>`).join('')}${allSerm().length>2?'<button class="btn sm ghost" data-sub="sermons" style="width:100%">설교 더 보기 · 댓글 ›</button>':''}`}
+ <div class="sec-h"><b>최근 설교</b></div>${ytCard()}`}
 function appBible(){const a=A(),B=bible();if(a.reading)return appReader();
  const tot=B.reduce((s,x)=>s+x[2].length,0),done=Object.keys(a.read).length;
  const res=a.q.trim().length>=2?(()=>{const out=[];for(let bi=0;bi<B.length&&out.length<40;bi++)B[bi][2].forEach((ch,ci)=>ch.forEach((t,vi)=>{if(out.length<40&&t.includes(a.q.trim()))out.push([bi,ci,vi,t])}));return out})():null;
