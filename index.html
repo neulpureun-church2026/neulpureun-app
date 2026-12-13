@@ -228,25 +228,9 @@ html[data-th=vivid] .phone #phBody .qgrid button:nth-child(3) span{color:#fff;ba
 html[data-th=vivid] .phone #phBody .qgrid button:nth-child(4) span{color:#fff;background:linear-gradient(140deg,#f07a95,#d64f70)}
 html[data-th=vivid] .phone #phBody .qgrid button:nth-child(5) span{color:#fff;background:linear-gradient(140deg,#45c08a,#1f9466)}
 html[data-th=vivid] .phone #phBody .qgrid button:nth-child(6) span{color:#fff;background:linear-gradient(140deg,#38bcc0,#138a92)}
-html[data-th=night] .phone,html[data-th=night]:has(.app.vapp) #modal{--bg:#101917;--card:#1a2623;--ink:#e8efec;--mute:#9db0a6;--line:#2b3b36;--g2:#12302d}
-html[data-th=night] .phone{background:#101917;color:#e8efec}
-:where(html[data-th=night] .phone,html[data-th=night] #modal) :where(button,input,select,textarea){color:#e8efec;background-color:#1a2623}
-html[data-th=night] .phone .ph-head{background:#101917;border-color:#2b3b36;color:#e8efec}
-html[data-th=night] .phone .ph-body,html[data-th=night] .phone .rd-top{background:#101917}
-html[data-th=night] .phone .ph-tabs{background:#0b1210}
-html[data-th=night] .phone .hero{background:linear-gradient(165deg,#1d2b4a,#14213a 55%,#101917);border:1px solid #2c3d5c;color:#f3e7c9;text-align:center}
-html[data-th=night] .phone .hero .hello,html[data-th=night] .phone .hero .v,html[data-th=night] .phone .hero .lnk{color:#f3e7c9;font-family:'Noto Serif KR',serif}
-html[data-th=night] .phone .hero .row-end{justify-content:center}
-html[data-th=night] .phone #phBody .qgrid button{background:#1a2623;color:#eef3f1;border:1px solid #2b3b36;box-shadow:none}
-html[data-th=night] .phone #phBody .qgrid button span{background:none;border:1px solid #c9a56a;color:#e2c485}
-html[data-th=night] .phone .btn.ghost,html[data-th=night] .phone .lnk:not(.danger):not(.liked){color:#8FDCD5}
-html[data-th=night] .phone .btn.ghost{border-color:#8FDCD5}
-html[data-th=night] .phone .hero .lnk{color:#f3e7c9}
-html[data-th=night] .phone .steps10 button.done{background:#e8efec;color:#0C5F5A}
-html[data-th=night] .phone .rd p.hl{background:#5a4d12;color:#fff}html[data-th=night] .phone .tts-now{background:#14402c!important}
-html[data-th=night] .phone [style*="background:#fff"],html[data-th=night] .phone [style*="background:#eef8f7"],html[data-th=night] .phone [style*="background:#EEF8F7"]{background:#1a2623!important;color:#e8efec}
-html[data-th=night] .phone [style*="color:#333"],html[data-th=night] .phone [style*="color:#444"],html[data-th=night] .phone [style*="color:#555"],html[data-th=night] .phone [style*="color:#0F2E2B"],html[data-th=night] .phone [style*="color:#0f2e2b"]{color:#e8efec!important}
-html[data-th=night]:has(.app.vapp) #modal .card{background:#1a2623;color:#e8efec}
+html[data-th=sunset] .phone .ph-body{background:#FFF7F0}html[data-th=sunset] .phone .ph-tabs{background:#b4553f}html[data-th=sunset] .phone .hero{background:linear-gradient(160deg,#ffd9a8,#ffb59a 55%,#f39bb0);color:#5a2a27}html[data-th=sunset] .phone .hero .hello,html[data-th=sunset] .phone .hero .lnk{color:#5a2a27}html[data-th=sunset] .phone .ph-card{border-color:#f4dfd0}html[data-th=sunset] .phone #phBody .qgrid button span{background:#ffe9d6;color:#c4602f}
+html[data-th=sky] .phone .ph-body{background:#F2F8FD}html[data-th=sky] .phone .ph-tabs{background:#2f6fa8}html[data-th=sky] .phone .hero{background:linear-gradient(170deg,#cfe8ff,#e9f5ff 60%,#ffffff);color:#163a5c}html[data-th=sky] .phone .hero .hello,html[data-th=sky] .phone .hero .lnk{color:#163a5c}html[data-th=sky] .phone .ph-card{border-color:#dbe9f5}html[data-th=sky] .phone #phBody .qgrid button span{background:#e3f1fd;color:#2f6fa8}
+html[data-th=lav] .phone .ph-body{background:#F8F6FD}html[data-th=lav] .phone .ph-tabs{background:#5b4a9e}html[data-th=lav] .phone .hero{background:linear-gradient(150deg,#6d5bb8,#8f7ad6 55%,#b9a2e8);color:#ffffff}html[data-th=lav] .phone .hero .hello,html[data-th=lav] .phone .hero .lnk{color:#ffffff}html[data-th=lav] .phone .ph-card{border-color:#e6e0f5}html[data-th=lav] .phone #phBody .qgrid button span{background:#eee9fb;color:#5b4a9e}
 </style>
 </head>
 <body>
@@ -1556,38 +1540,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const t=ios?'아이폰: 아래 가운데 공유 버튼(□↑) → [홈 화면에 추가] → [추가]를 누르세요.\n(사파리에서만 됩니다)':sam?'삼성 인터넷: 오른쪽 아래 ≡ → [현재 페이지 추가] → [홈 화면]을 누르세요.':/Android/.test(ua)?'크롬: 오른쪽 위 ⋮ → [홈 화면에 추가] 또는 [앱 설치]를 누르세요.':'엣지: 오른쪽 위 ⋯ → [앱] → [이 사이트를 앱으로 설치] → [설치]\n크롬: 주소창 오른쪽 끝 설치 아이콘(⊕) → [설치]\n\n설치 창에서 [바탕 화면 바로 가기 만들기]에 체크하면 바탕화면에 아이콘이 생겨요.';
  alertMsg((/Android|iPhone|iPad/.test(ua)?'📲 홈 화면에 아이콘 만들기':'🖥 바탕화면에 아이콘 만들기')+'\n\n'+t)});
 
-/* 화면 분위기(테마): 이 폰에만 저장. 자동 = 아침 6시~저녁 7시 생기, 그 밖에는 밤 */
-const THN=[['auto','🕘 자동'],['forest','🌲 숲'],['vivid','🌈 생기'],['night','🌙 밤']];
+/* 화면 분위기(테마): 이 폰에만 저장. 자동 = 아침 6시~저녁 7시 생기, 그 밖에는 노을 */
+const THN=[['auto','🕘 자동'],['vivid','🌈 생기'],['forest','🌲 숲'],['sunset','🌇 노을'],['sky','☁️ 하늘'],['lav','💜 라벤더']];
+const THC={forest:'#0f4c3a',vivid:'#0E8F87',sunset:'#b4553f',sky:'#2f6fa8',lav:'#5b4a9e'};
 function thPick(){try{const v=localStorage.getItem('npc-th');return THN.some(x=>x[0]===v)?v:'vivid'}catch(_){return window._th||'vivid'}}
-function thNow(){const p=thPick();if(p!=='auto')return p;const h=new Date().getHours();return h>=6&&h<19?'vivid':'night'}
-function thDarkCss(){const out=[],col=/rgba?\([^)]*\)|\bwhite\b/g;
- const rgb=c=>{if(c==='white')return [255,255,255,1];const m=c.match(/[\d.]+/g).map(Number);return [m[0],m[1],m[2],m.length>3?m[3]:1]};
- const lum=c=>.299*c[0]+.587*c[1]+.114*c[2],sat=c=>Math.max(c[0],c[1],c[2])-Math.min(c[0],c[1],c[2]);
- const mix=(a,c,k)=>'rgb('+a.map((v,i)=>Math.round(v*(1-k)+c[i]*k)).join(',')+')';
- const bg=v=>v.replace(col,m=>{const c=rgb(m);if(c[3]<.15||lum(c)<170)return m;return sat(c)<28?'#1a2623':mix([26,38,35],c,.2)});
- const fg=v=>v.replace(col,m=>{const c=rgb(m),l=lum(c);if(c[3]<.15||l>=140)return m;return sat(c)<60?(l<90?'#e8efec':'#9db0a6'):mix([c[0],c[1],c[2]],[255,255,255],.55)});
- const bd=v=>v.replace(col,m=>{const c=rgb(m);return c[3]<.15||lum(c)<170?m:'#2b3b36'});
- const walk=rules=>{for(const r of rules){if(!r.selectorText)continue;const st=r.style,d=[];
-   const add=(n,v)=>{if(v)d.push(n+':'+v+(st.getPropertyPriority(n)?'!important':''))};
-   const img=st.getPropertyValue('background-image'),b=st.getPropertyValue('background-color');
-   if(img&&img.includes('gradient')&&(img.match(col)||[]).some(m=>{const c=rgb(m);return c[3]>.9&&lum(c)>170})){add('background-image','none');add('background-color','#1a2623')}
-   else if(b)add('background-color',bg(b));else add('background',bg(st.getPropertyValue('background')));
-   add('color',fg(st.getPropertyValue('color')));
-   for(const n of ['border-color','border-top-color','border-bottom-color','border-left-color'])add(n,bd(st.getPropertyValue(n)));
-   if(!d.length)continue;
-   const sel=r.selectorText.split(/,(?![^(]*\))/).map(x=>x.trim()).filter(x=>!/\.paper|\.sheet|\.report|\.rbar|\.side|\.app\b|\.top\b|:root|^html|^body|::after/.test(x));
-   if(!sel.length)continue;
-   const q=[];sel.forEach(x=>{q.push(x.startsWith('.phone')?'html[data-th=night] '+x:'html[data-th=night] .phone '+x);q.push('html[data-th=night]:has(.app.vapp) #modal '+x)});
-   out.push(q.join(',')+'{'+d.join(';')+'}')}};
- for(const sh of document.styleSheets){if(sh.ownerNode&&sh.ownerNode.tagName==='STYLE'&&!sh.ownerNode.id&&sh.ownerNode.parentNode!==null&&!sh.ownerNode.closest('.phone,#report'))try{walk(sh.cssRules)}catch(_){}}
- return out.join('\n')}
-function thApply(){const t=thNow(),d=document.documentElement;
- if(t==='night'&&!document.getElementById('thDark')){const e=document.createElement('style');e.id='thDark';e.textContent=thDarkCss();const x=document.getElementById('thCss');x.parentNode.insertBefore(e,x)}
- d.dataset.th=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.view!=='app'?'#0E8F87':{forest:'#0f4c3a',vivid:'#0E8F87',night:'#101917'}[t]}
+function thNow(){const p=thPick();if(p!=='auto')return p;const h=new Date().getHours();return h>=6&&h<19?'vivid':'sunset'}
+function thApply(){const t=thNow();document.documentElement.dataset.th=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.view!=='app'?'#0E8F87':THC[t]}
 setInterval(()=>{try{thApply()}catch(_){}},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{thApply()}catch(_){}});
 const FZ=[1,1.15,1.3],FZN=['보통','크게','아주 크게'];
 function fzIdx(){try{return Number(localStorage.getItem('npc-fz'))||0}catch(_){return 0}}
-function fzBar(){const i=fzIdx();return `<div class="fzbar"><span class="tiny">글자 크기</span>${FZN.map((n,k)=>`<button data-fz="${k}" class="${i===k?'on':''}" style="font-size:${12+k*2}px">${n}</button>`).join('')}</div><div class="fzbar"><span class="tiny">화면 분위기</span>${THN.map(([k,n])=>`<button data-thm="${k}" class="${thPick()===k?'on':''}">${n}</button>`).join('')}</div>${thPick()==='auto'?'<p class="tiny" style="margin:0 6px 6px">자동: 낮에는 생기, 저녁 7시부터 아침 6시까지는 밤</p>':''}`}
+function fzBar(){const i=fzIdx();return `<div class="fzbar"><span class="tiny">글자 크기</span>${FZN.map((n,k)=>`<button data-fz="${k}" class="${i===k?'on':''}" style="font-size:${12+k*2}px">${n}</button>`).join('')}</div><div class="fzbar"><span class="tiny">화면 분위기</span>${THN.map(([k,n])=>`<button data-thm="${k}" class="${thPick()===k?'on':''}">${n}</button>`).join('')}</div>${thPick()==='auto'?'<p class="tiny" style="margin:0 6px 6px">자동: 낮에는 생기, 저녁 7시부터 아침 6시까지는 노을</p>':''}`}
 const isMod=()=>opAdm()||['pastor','staff'].includes(me().role);
 const canMod=()=>isMod()||(()=>{const m=S.members&&S.members.find(x=>x.id===myMid());return !!(m&&/안수집사/.test(m.pos||''))})();
 let _phSb=null;const phSb=()=>{const c=window.NPC_CONFIG||{};if(!c.url||!c.key||!window.supabase)return null;return _phSb||(_phSb=window.supabase.createClient(c.url,c.key))};
