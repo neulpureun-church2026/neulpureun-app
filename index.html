@@ -1426,13 +1426,13 @@ function dawnStickers(n){const a=A(),base=a.calM||today().slice(0,7),y=Number(ba
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
  if(b=t.closest('[data-cald]')){const a=A();a.calD=a.calD===b.dataset.cald?null:b.dataset.cald;keep();return}
  if(t.closest('#calPrev')||t.closest('#calNext')){const a=A(),base=a.calM||today().slice(0,7);const d=new Date(Number(base.slice(0,4)),Number(base.slice(5))-1+(t.closest('#calNext')?1:-1),1);a.calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');a.calD=null;keep();return}})})();
-function attCard(){const a=A(),n=myName(),v=a.attSim?svcs().find(x=>x.id===(a.attSvc||'dawn')):svcNow(),r=v&&attOf(today(),v.id,n);
+function attCard(){A().attSim=false;const a=A(),n=myName(),v=a.attSim?svcs().find(x=>x.id===(a.attSvc||'dawn')):svcNow(),r=v&&attOf(today(),v.id,n);
  const td=svcs().filter(x=>svcToday(x,new Date())),nextTxt=td.length?'오늘: '+td.map(x=>`${x.name} ${fmtHM(hm(x.start)-x.before)}~${fmtHM(hm(x.start)+x.after)}`).join(' · '):'오늘은 출석 체크하는 예배가 없어요.';
  return `<div class="ph-card att${v&&!r?' worship-now':''}">${v&&!r?'<div class="wn-tag">✨ 지금 예배 시간이에요</div>':''}<div class="row-between"><b>📍 ${v?esc(v.name)+' 출석':'예배 출석'}</b>${r?`<span class="pill ok">${r.where==='online'?'📺 온라인':'⛪ 교회'} 출석 ✓</span>`:''}</div>
  ${!v?`<p class="tiny">지금은 출석 체크 시간이 아니에요.<br>${nextTxt}</p>`:r?`<p class="tiny">${new Date(r.in).toTimeString().slice(0,5)} 출석 · 오늘도 함께 예배드려요 🙏 <button class="lnk" id="attUndo">잘못 눌렀어요</button></p>`:(A().attPend&&A().attPend.sid===v.id&&A().attPend.d===today())?`<p class="tiny">📍 <b>위치 확인 중</b> · 예배 전후 1시간 안에 교회 근처(${ATT_NEAR}m)에서 위치가 잡히면 자동으로 출석 인정돼요. 앱을 한 번씩 열어 주세요.</p><div class="att2b"><button class="btn" id="attRetry">📍 지금 다시 확인</button><button class="btn ghost" data-attin="online">📺 온라인 참석</button></div>`:`${A().attPendFail===v.id?'<p class="tiny" style="color:#a3271b">지난번에 위치 확인이 안 됐어요. 목자님께 말씀하시면 대신 체크해 드려요.</p>':''}<p class="tiny">교회에 오셨으면 '교회에서'(교회 ${ATT_R}m 안), 집에서 방송으로 드리면 '온라인'을 눌러 주세요.</p><div class="att2b"><button class="btn" id="attIn" data-attin="church">⛪ 교회에서 참석</button><button class="btn ghost" data-attin="online">📺 온라인 참석</button></div>`}
  ${dawnStickers(n)}
  
- <label class="tiny"><input type="checkbox" id="attSim" ${a.attSim?'checked':''}> 시제품 시험: 교회에 있고 예배 시간이라고 치기</label>${a.attSim?` <select id="attSvc" class="tiny">${svcs().map(x=>`<option value="${x.id}" ${x.id===(a.attSvc||'dawn')?'selected':''}>${x.name}</option>`).join('')}</select>`:''}</div>`}
+</div>`}
 function attAdmin(){const k=today(),ss=svcs();
  return `<div class="ph-card"><b>⛪ 교회 위치</b><p class="tiny">${S.church&&S.church.lat?`저장됨 (${S.church.lat.toFixed(5)}, ${S.church.lng.toFixed(5)}) · 반경 ${ATT_R}m`:'아직 없음'}</p><button class="btn sm" id="attSetLoc">지금 내 위치를 교회 위치로 저장</button><p class="tiny">교회 안에서 한 번 눌러 주세요.</p></div>
  <div class="ph-card"><b>⏰ 출석 체크 시간</b>${ss.map(v=>`<div class="jrow"><b>${esc(v.name)}</b> <span class="tiny">${v.date?Number(v.date.slice(5,7))+'월 '+Number(v.date.slice(8))+'일 하루':(v.nth?`매달 ${v.nth}째 주 `:'매주 ')+v.days.map(d=>'일월화수목금토'[d]).join('')}</span><div class="form"><label class="tiny">시작<input type="time" data-svst="${v.id}" value="${v.start}"></label><label class="tiny">전(분)<input inputmode="numeric" data-svb="${v.id}" value="${v.before}" style="width:60px"></label><label class="tiny">후(분)<input inputmode="numeric" data-sva="${v.id}" value="${v.after}" style="width:60px"></label></div><span class="tiny">→ ${fmtHM(hm(v.start)-v.before)} ~ ${fmtHM(hm(v.start)+v.after)} 에만 체크됨</span></div>`).join('')}<button class="btn sm" id="svSave">시간 저장</button></div>
@@ -1630,9 +1630,9 @@ function praiseCard(force){const a=A(),L=praiseCur(),ok=praiseOK();if(!L.length&
 function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();const a=A(),B=bible(),d=Math.floor(Date.now()/864e5)%DAILY.length,[b,c,v]=(S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[d];const nm=me().name.replace(/ (성도|목사|안수집사|집사)$/,'');
  const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
  const myDuty=Object.entries(S.duty.plan).filter(([dt,row])=>dt>=today()&&NAME_ROLES.some(r=>nmList(row[r]).includes(nm))).sort()[0];const wkD=Object.keys(S.duty.plan).filter(x=>x>=today()).sort()[0];
- return `${liveBanner()}${attCard()}${a.install?'':`<div class="ph-card install"><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div class="tiny">안드로이드: 메뉴(⋮) → 홈 화면에 추가 · 아이폰: 사파리 공유 버튼 → 홈 화면에 추가</div><button class="lnk" id="instOk">알겠어요</button></div>`}
- <h2 class="hello">${greet()},<br>${esc(nm)}님</h2>
+ return `${liveBanner()}<h2 class="hello">${greet()},<br>${esc(nm)}님</h2>
  ${quickGrid()}
+ ${attCard()}${a.install?'':`<div class="ph-card install"><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div class="tiny">안드로이드: 메뉴(⋮) → 홈 화면에 추가 · 아이폰: 사파리 공유 버튼 → 홈 화면에 추가</div><button class="lnk" id="instOk">알겠어요</button></div>`}
  ${pushNudge()}${candyBanner()}
  <div class="ph-card verse"><div class="tiny">오늘의 말씀 · ${ref(b,c,v)}</div><p>"${esc(B[b][2][c][v])}"</p><div class="row-end"><button class="lnk light" id="vShare">공유</button><button class="lnk light" id="vToShare">나눔</button></div></div>
  ${praiseCard()}${pastorCard()}
