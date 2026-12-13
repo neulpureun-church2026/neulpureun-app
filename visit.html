@@ -52,7 +52,9 @@ function apply(v){v=v||{};const t=k=>String(v[k]||'').trim();
  $('moreT').textContent=t('moreTitle')||'알려 드려요';$('moreP').textContent=t('more');show('more',t('more'));
  const P=v.pics||[];$('pics').replaceChildren(...P.map(u=>{const i=document.createElement('img');i.src=u;i.alt='우리교회 사진';return i}));show('album',P.length);}
 if(new URLSearchParams(location.search).has('preview')){addEventListener('message',e=>{if(e.origin===location.origin||location.protocol==='file:')apply(e.data)});if(parent!==window)parent.postMessage('visit-ready','*')}
-else fetch('/api/visit').then(r=>r.json()).then(apply).catch(()=>{});
+else{fetch('/api/visit').then(r=>r.json()).then(apply).catch(()=>{});
+ let id='';try{id=localStorage.getItem('npc-vid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-vid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}
+ fetch('/api/visit?hit='+id).catch(()=>{});}
 </script>
 </body>
 </html>
