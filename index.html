@@ -295,6 +295,7 @@ const MENUS=[
  ['events','일정·봉사',['pastor','staff','finance','approver','auditor']],
  ['upload','📂 자료 올리기',['pastor','finance','staff']],
  ['pastoral','목회 (기도·새가족)',['pastor']],
+ ['stk','⭐ 스티커판',['pastor']],
  ['visit','🌿 둘러 보기',['pastor']],
  ['settings','설정',['pastor']]];
 const CATS=['사례비','예배','선교','교육','구제','시설','공과금','차량','행사','사무','기타'];
@@ -424,7 +425,7 @@ function moneyOK(){return permOK('money')}
 function noInv(mid){return permList('money').includes(String(mName(mid)).split(' ')[0])}
 const NOINV_MSG='재정 담당자는 보안을 위해 초대 링크를 만들지 않아요.';
 const canVisit=()=>S.user==='u0'||['이명선','최용','최성환','여영신','이금복'].includes(myBase());
-function can(view){if(view==='visit')return canVisit();if(MONEY.includes(view))return moneyOK();if(view==='members')return permOK('members');return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
+function can(view){if(view==='stk')return canStk();if(view==='visit')return canVisit();if(MONEY.includes(view))return moneyOK();if(view==='members')return permOK('members');return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
 function log(a){S.log.unshift({t:new Date().toLocaleString('ko-KR'),who:me().name,a})}
 /* 💰 재정 수정 기록: 본인이 고쳐도 남아요. 지우거나 줄이는 코드를 넣지 마세요 */
 function finRec(what,before,after){S.finHist=S.finHist||[];S.finHist.push({t:new Date().toLocaleString('ko-KR'),who:me().name,u:S.user,what,before:before==null?'':String(before),after:after==null?'':String(after)})}
@@ -1796,12 +1797,67 @@ function praiseCard(force){const a=A(),L=praiseCur(),ok=praiseOK();if(!L.length&
   return `<div class="prsec"><div class="prh"><b>${p.date===today()?'오늘':mdTxt(p.date)} ${esc(prSvc(p))}</b><span class="tiny">${past?'지난 예배 · ':''}${p.items.length}곡</span></div>
   ${ids.length>1?(()=>{const k='all:'+p.date+'|'+prSvc(p),on=!!prD&&prD.key===k;return `<button class="prall" data-prplay="${esc(k)}" data-prids="${ids.join(',')}">${on?'■ 전체 듣기 멈추기':'▶ '+ids.length+'곡 전체 듣기'}</button>`})():''}${prItems(p,a)}
   ${ok?`<div class="tiny" style="margin-top:6px">${esc(p.by||'')} 올림${me().role==='pastor'||opAdm()||p.byU===S.user?` · <button class="lnk" data-prdel="${p.date}|${esc(prSvc(p))}">지우기</button>`:''}</div>`:''}</div>`}).join('')}</div>`}
+/* 특새·기도회 스티커판: S.stk=[{id,name,start,end,days,from,to,target,rule,icons,code,marks:{계정id:{n,d:{날짜:시각},sub}}}] — 사람·날짜별로 합쳐져요 */
+const STK_ICONS='🌱🌿🌷🌼🌻🍀🍎🍇🌾🕊️🌈⭐🌟💧🔥🕯️📖🙏❤️👑';
+const canStk=()=>S.user==='u0'||me().role==='pastor'||['이명선','최용','최성환','여영신','이금복'].includes(myBase());
+const stkDay=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+function stkDates(v){const out=[];for(let d=v.start,i=0;d<=v.end&&i<120;d=stkDay(d,1),i++)if((v.days||[]).includes(new Date(d+'T00:00:00').getDay()))out.push(d);return out}
+function stkIcon(v,d){const own=[...new Intl.Segmenter().segment((v.icons||'').replace(/\s/g,''))].map(x=>x.segment);if(!own.length){if(d.slice(5)==='12-25')return '🎄';if(d.slice(5)==='01-01')return '🌅'}const L=own.length?own:[...new Intl.Segmenter().segment(STK_ICONS)].map(x=>x.segment);return L[Math.max(0,stkDates(v).indexOf(d))%L.length]}
+const stkMine=v=>v.target==='all'||(()=>{const g=grps().find(x=>x.id===v.target);return !!g&&(g.members.includes(myMid())||g.leader===myMid())})();
+const stkMd=d=>Number(d.slice(5,7))+'/'+Number(d.slice(8));
+function stkSheet(v){const m=((v.marks||{})[S.user]||{}).d||{};return `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0">${stkDates(v).map(d=>`<div style="border:1.5px ${m[d]?'solid #0E8F87':'dashed #c5cfca'};border-radius:12px;text-align:center;padding:6px 0;${d===today()?'box-shadow:0 0 0 2px #f2b544':''}"><div style="font-size:26px;line-height:1.3;min-height:34px">${m[d]?stkIcon(v,d):''}</div><div class="tiny">${stkMd(d)}</div></div>`).join('')}</div>`}
+function stkSubs(v){const L=Object.values(v.marks||{}).filter(x=>x&&x.d),sub=L.filter(x=>x.sub).sort((a,b)=>Object.keys(b.d).length-Object.keys(a.d).length);
+ return `<div class="tiny">참여 ${L.length}명 · 제출 ${sub.length}명</div>${sub.map(x=>`<div class="row-between" style="border-top:1px solid #e3e8e5;padding:5px 0"><b>${esc(x.n)}</b><span>${Object.keys(x.d).length}일 ${Object.keys(x.d).sort().map(d=>stkIcon(v,d)).join('')}</span></div>`).join('')||'<p class="tiny">아직 제출한 분이 없어요.</p>'}`}
+function stkCard(){if(me().role==='guest')return '';const t=today();return (S.stk||[]).filter(v=>t>=stkDay(v.start,-3)&&t<=stkDay(v.end,14)&&(stkMine(v)||canStk())).map(v=>{const x=(v.marks||{})[S.user]||{},n=Object.keys(x.d||{}).length,total=stkDates(v).length;
+ return `<div class="ph-card"><b>⭐ ${esc(v.name)}</b><div class="tiny">${stkMd(v.start)} ~ ${stkMd(v.end)} · ${v.from}~${v.to} · 스티커 ${n}/${total}개</div>${v.rule?`<p class="tiny" style="white-space:pre-wrap">${esc(v.rule)}</p>`:''}${stkMine(v)?`${stkSheet(v)}${t>=v.start&&t<=v.end?'<button class="btn" data-skscan style="width:100%">📷 QR 찍기</button>':''}${x.sub?'<p class="tiny">📮 목사님께 제출했어요. 수고하셨어요 🙏</p>':t>=v.end&&n?`<button class="btn" data-sksub="${v.id}" style="width:100%;margin-top:6px">📮 목사님께 제출하기</button>`:''}`:''}${canStk()?`<details style="margin-top:8px"><summary class="tiny">제출 현황 보기</summary>${stkSubs(v)}</details>`:''}</div>`}).join('')}
+function stkStamp(text){const m=/[?&]stk=([\w]+)\.([\w]+)/.exec(text);if(!m){alertMsg('스티커 QR이 아니에요. 교회 입구의 QR을 찍어 주세요.');return true}const v=(S.stk||[]).find(x=>x.id===m[1]&&x.code===m[2]);if(!v)return false;
+ const d=today(),now=new Date().toTimeString().slice(0,5);if(me().role==='guest')return false;
+ if(!stkMine(v)){alertMsg('이 스티커판의 대상이 아니에요.');return true}
+ if(!stkDates(v).includes(d)){alertMsg(`오늘은 ${v.name} 날이 아니에요.`);return true}
+ if(now<v.from||now>v.to){alertMsg(`${v.from}~${v.to} 사이에 찍어 주세요.`);return true}
+ v.marks=v.marks||{};const x=v.marks[S.user]=v.marks[S.user]||{n:me().name,d:{}};if(x.d[d]){alertMsg('오늘 스티커는 이미 붙었어요 '+stkIcon(v,d));return true}
+ x.d[d]=Date.now();log(`${v.name} 스티커: ${me().name}`);save();render();alertMsg(`${stkIcon(v,d)} 오늘 스티커가 붙었어요!`);return true}
+/* QR 주소(?stk=)로 들어온 경우: 로그인·자료 불러오기가 끝난 뒤 붙여요 */
+function stkPending(){let t='';try{t=sessionStorage.getItem('npc-stk')||''}catch(_){}if(t&&S.view==='app'&&stkStamp('?stk='+t)){try{sessionStorage.removeItem('npc-stk')}catch(_){}}}
+try{const q=new URLSearchParams(location.search).get('stk');if(q){sessionStorage.setItem('npc-stk',q);history.replaceState(null,'',location.pathname+'#app')}}catch(_){}
+const loadJs=(src,ok)=>new Promise((res,rej)=>{if(ok())return res();const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)});
+async function stkScan(){let st=null,stop=false;const el=document.createElement('div');el.id='skCam';el.style.cssText='position:fixed;inset:0;z-index:10001;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff';
+ el.innerHTML='<div>교회 입구의 QR을 비춰 주세요</div><video playsinline muted style="width:min(100%,480px);max-height:65vh;object-fit:cover"></video><button class="btn">닫기</button>';document.body.appendChild(el);
+ const end=()=>{stop=true;if(st)st.getTracks().forEach(t=>t.stop());el.remove()};el.querySelector('button').onclick=end;
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(stop){st.getTracks().forEach(t=>t.stop());return}const v=el.querySelector('video');v.srcObject=st;await v.play();
+  let det=null;try{if('BarcodeDetector' in window)det=new BarcodeDetector({formats:['qr_code']})}catch(_){}
+  if(!det)await loadJs('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',()=>window.jsQR);
+  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
+  const tick=async()=>{if(stop)return;let text='';try{if(v.videoWidth){if(det){const L=await det.detect(v);text=L[0]?L[0].rawValue:''}else{c.width=640;c.height=Math.round(640*v.videoHeight/v.videoWidth);g.drawImage(v,0,0,c.width,c.height);const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);text=q?q.data:''}}}catch(_){}
+   if(text&&!stop){end();if(!stkStamp(text))alertMsg('지난 QR이거나 없는 스티커판이에요.');return}setTimeout(tick,250)};tick()
+ }catch(e){end();alertMsg('카메라를 켤 수 없어요.\n카메라 권한을 허용하고 다시 눌러 주세요.')}}
+/* 등록·관리 (PC 「⭐ 스티커판」) */
+let stkF=null;
+const stkNew=()=>({name:'특별 새벽 기도회',start:today(),end:stkDay(today(),13),days:[0,2,3,4,5],from:'04:30',to:'06:00',target:'all',rule:'',icons:''});
+const stkUrl=v=>(location.protocol.startsWith('http')?location.origin:'https://neulpureun-app.vercel.app')+'/?stk='+v.id+'.'+v.code;
+V.stk=()=>{const F=stkF=stkF||stkNew(),T=[['all','전체 성도']].concat(grps().filter(g=>g.cat!=='전체').map(g=>[g.id,g.name]));
+ const inp=(k,l,type)=>`<label style="display:block;margin-bottom:8px;font-size:14px">${l}<input class="ph-in" type="${type}" data-skf="${k}" value="${esc(F[k])}"></label>`;
+ return `<div class="card" style="margin-bottom:14px"><h3>⭐ 새 스티커판 등록</h3>${inp('name','이름','text')}<div style="display:flex;gap:10px;flex-wrap:wrap">${inp('start','시작일','date')}${inp('end','마지막 날','date')}${inp('from','QR 인정 시작','time')}${inp('to','QR 인정 끝','time')}</div><div style="margin-bottom:8px;font-size:14px">요일 ${[...'일월화수목금토'].map((w,i)=>`<label style="margin-right:8px"><input type="checkbox" data-skday="${i}" ${F.days.includes(i)?'checked':''}> ${w}</label>`).join('')}</div><label style="display:block;margin-bottom:8px;font-size:14px">대상<select class="ph-in" data-skf="target">${T.map(x=>`<option value="${x[0]}" ${F.target===x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select></label><label style="display:block;margin-bottom:8px;font-size:14px">규칙 (성도에게 보여요)<textarea class="ph-in" rows="3" data-skf="rule" placeholder="예: 14일 중 10일 이상 참석하면 선물을 드려요">${esc(F.rule)}</textarea></label>${inp('icons','스티커 (비우면 자동. 바꾸려면 날짜 순서대로 그림을 적어요)','text')}<div style="font-size:22px;margin-bottom:10px">${stkDates(F).map(d=>`<span style="display:inline-block;text-align:center;margin:0 8px 6px 0">${stkIcon(F,d)}<br><small>${stkMd(d)}</small></span>`).join('')}</div><button class="btn" id="skSave">등록하기</button></div>
+ ${(S.stk||[]).slice().sort((a,b)=>b.start.localeCompare(a.start)).map(v=>`<div class="card" style="margin-bottom:14px"><h3>${esc(v.name)}</h3><p class="demo" style="margin:0 0 8px">${v.start} ~ ${v.end} · ${v.from}~${v.to} · ${stkDates(v).length}일 · ${v.target==='all'?'전체':esc((grps().find(g=>g.id===v.target)||{}).name||'')}</p><button class="btn" data-skprint="${v.id}">🖨 입구에 붙일 QR 인쇄</button> <button class="btn ghost" data-skdel="${v.id}">지우기</button><div style="margin-top:10px">${stkSubs(v)}</div><div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="tiny">폰이 어려운 분 대신 붙이기</span><select class="ph-in" style="width:auto" id="skM-${v.id}"><option value="">성도 고르기</option>${S.members.filter(m=>m.status!=='예시').map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select><select class="ph-in" style="width:auto" id="skD-${v.id}">${stkDates(v).map(d=>`<option value="${d}" ${d===today()?'selected':''}>${stkMd(d)}</option>`).join('')}</select><button class="btn sm" data-skman="${v.id}">붙이기</button></div></div>`).join('')}`};
+async function stkPrint(v){const w=window.open('','_blank');if(!w){alertMsg('팝업이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요.');return}try{await loadJs('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',()=>window.qrcode)}catch(_){w.close();alertMsg('인터넷 연결을 확인해 주세요.');return}
+ const q=qrcode(0,'M');q.addData(stkUrl(v));q.make();
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>스티커 QR</title><body style="font-family:sans-serif;text-align:center;margin:30px"><h1 style="font-size:40px">${esc(v.name)}</h1><p style="font-size:22px">늘푸른 앱 홈 → <b>📷 QR 찍기</b></p><div style="width:460px;margin:0 auto">${q.createSvgTag({cellSize:8,margin:16,scalable:true})}</div><p style="font-size:22px">${v.start} ~ ${v.end} · ${v.from}~${v.to}</p><button onclick="print()" style="font-size:20px;padding:10px 30px">인쇄</button></body>`);w.document.close()}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.skf;if(k&&stkF)stkF[k]=t.value});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!d||!stkF||S.view!=='stk')return;if(d.skday!==undefined){const i=Number(d.skday);stkF.days=t.checked?stkF.days.concat(i):stkF.days.filter(x=>x!==i);render()}else if(d.skf&&d.skf!=='rule'&&d.skf!=='name'){stkF[d.skf]=t.value;render()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-skscan],[data-sksub],#skSave,[data-skprint],[data-skdel],[data-skman]');if(!b)return;const d=b.dataset,find=id=>(S.stk||[]).find(x=>x.id===id);
+ if(d.skscan!==undefined){stkScan();return}
+ if(d.sksub){const v=find(d.sksub),x=v&&(v.marks||{})[S.user];if(!x)return;confirmBox('제출하기',`${Object.keys(x.d).length}일 스티커를 목사님께 제출할까요?`,()=>{x.sub=Date.now();save();render()},'제출하기');return}
+ if(!canStk())return;
+ if(b.id==='skSave'){const F=stkF;if(!F.name.trim()||!F.start||!F.end||F.end<F.start){alertMsg('이름과 날짜를 확인해 주세요.');return}if(!stkDates(F).length){alertMsg('요일을 골라 주세요.');return}if(F.to<=F.from){alertMsg('QR 인정 시간을 확인해 주세요.');return}S.stk=S.stk||[];S.stk.push(Object.assign({},F,{name:F.name.trim(),id:uid(),code:uid()+uid(),by:me().name,marks:{}}));stkF=null;log('스티커판 등록: '+F.name);save();render();alertMsg('등록했어요. 아래에서 QR을 인쇄해 입구에 붙여 주세요.')}
+ else if(d.skprint){const v=find(d.skprint);if(v)stkPrint(v)}
+ else if(d.skdel){const v=find(d.skdel);if(v)confirmBox('스티커판 지우기',`'${v.name}'과 모은 스티커를 모두 지울까요? 되돌릴 수 없어요.`,()=>{S.stk=S.stk.filter(x=>x.id!==v.id);save();render()},'지우기')}
+ else if(d.skman){const v=find(d.skman),m=S.members.find(x=>x.id===$('skM-'+d.skman).value),day=$('skD-'+d.skman).value;if(!v||!m){alertMsg('성도를 골라 주세요.');return}const acc=(S.accounts||[]).find(a=>(a.name||'').split(' ')[0]===m.name),k=acc?acc.id:'m-'+m.id;v.marks=v.marks||{};const x=v.marks[k]=v.marks[k]||{n:m.name,d:{}};x.d[day]=Date.now();if(day===v.end||today()>v.end)x.sub=Date.now();save();render();alertMsg(`${m.name}님께 ${stkMd(day)} 스티커를 붙였어요.`)}});
 function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();const a=A(),B=bible(),d=Math.floor(Date.now()/864e5)%DAILY.length,[b,c,v]=(S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[d];const nm=me().name.replace(/ (성도|목사|안수집사|집사)$/,'');
  const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
  const myDuty=Object.entries(S.duty.plan).filter(([dt,row])=>dt>=today()&&NAME_ROLES.some(r=>nmList(row[r]).includes(nm))).sort()[0];const wkD=Object.keys(S.duty.plan).filter(x=>x>=today()).sort()[0];
  return `${liveBanner()}<div class="hero"><div class="d">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${['주일','월요일','화요일','수요일','목요일','금요일','토요일'][new Date().getDay()]}</div><h2 class="hello">${greet()},<br>${esc(nm)}님</h2><p class="v">"${esc(B[b][2][c][v])}"</p><div class="r">오늘의 말씀 · ${ref(b,c,v)}</div><div class="row-end"><button class="lnk" id="vShare">공유</button><button class="lnk" id="vToShare">나눔</button></div></div>
  ${quickGrid()}
- ${attCard()}${a.install?'':`<div class="ph-card install"><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div class="tiny">안드로이드: 메뉴(⋮) → 홈 화면에 추가 · 아이폰: 사파리 공유 버튼 → 홈 화면에 추가</div><button class="lnk" id="instOk">알겠어요</button></div>`}
+ ${stkCard()}${attCard()}${a.install?'':`<div class="ph-card install"><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div class="tiny">안드로이드: 메뉴(⋮) → 홈 화면에 추가 · 아이폰: 사파리 공유 버튼 → 홈 화면에 추가</div><button class="lnk" id="instOk">알겠어요</button></div>`}
  ${pushNudge()}${candyBanner()}
  ${praiseCard()}${pastorCard()}
  ${myDuty?`<div class="ph-card duty"><div class="tiny">내 봉사</div><b>${Number(myDuty[0].slice(5,7))}월 ${Number(myDuty[0].slice(8))}일 주일 · ${NAME_ROLES.filter(r=>nmList(myDuty[1][r]).includes(nm)).join(', ')}</b></div>`:''}
@@ -2336,9 +2392,9 @@ function pcBind(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};const s=$
   if(p1.length<6){alertMsg('비밀번호는 6자 이상으로 만들어 주세요.');return}if(p1!==p2){alertMsg('두 비밀번호가 달라요.');return}
   const salt=Math.random().toString(36).slice(2,10);S.pcAuth=S.pcAuth||{};S.pcAuth[n]={salt,hash:await pcHash(p1,salt),t:today()};log('PC 비밀번호 설정: '+n);enter(n)})}
 function pcLogout(){localStorage.removeItem('npc-pc');S.user='u7';S.view='app';save();render()}
-function render(){if(innerWidth<=600)S.view='app';setTimeout(admRedeem,0);try{thApply()}catch(e){console.error(e)}setTimeout(iconBadge,50);seenMark();setTimeout(vMark,0);setTimeout(()=>{try{bindTts();ttsMark()}catch(_){}},0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
+function render(){if(innerWidth<=600)S.view='app';setTimeout(admRedeem,0);setTimeout(stkPending,600);try{thApply()}catch(e){console.error(e)}setTimeout(iconBadge,50);seenMark();setTimeout(vMark,0);setTimeout(()=>{try{bindTts();ttsMark()}catch(_){}},0);try{const pi=document.getElementById('pcInst');if(pi)pi.innerHTML=innerWidth>600?INST().replace('📲 아이콘 만들기','🖥 바탕화면 아이콘 만들기'):''}catch(_){}if(ensurePastor())setTimeout(save,0);const v=S.view;try{fillRole();document.body.classList.toggle('isadm',isAdmDev())}catch(_){}const m=MENUS.find(x=>x[0]===v);
  document.querySelector('.app').classList.toggle('member',['member','guest'].includes(me().role));document.querySelector('.app').classList.toggle('vapp',v==='app');
- $('nav').innerHTML=MENUS.filter(x=>x[0]==='visit'?canVisit():(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())&&(x[0]!=='members'||permOK('members'))).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
+ $('nav').innerHTML=MENUS.filter(x=>x[0]==='stk'?canStk():x[0]==='visit'?canVisit():(!['member','guest'].includes(me().role)||x[2].includes('member'))&&(!MONEY.includes(x[0])||moneyOK())&&(x[0]!=='members'||permOK('members'))).map(x=>`<a href="#${x[0]}" class="${x[0]===v?'on':''} ${can(x[0])?'':'lock'}">${x[1]}${can(x[0])?'':' <small>🔒</small>'}</a>`).join('');
  $('title').textContent=m[1];
  try{let e=document.getElementById('pcEnter');const w=(S.pcLock===true||Object.keys(S.pcAuth||{}).length>0)&&innerWidth>600&&S.view==='app'&&!pcSess()&&!window._pcSetup&&(me().role!=='member'||PC_NAMES().includes(myBase()));if(w&&!e){e=document.createElement('button');e.id='pcEnter';e.className='btn';e.textContent='🔐 관리자 PC 로그인';e.style.cssText='position:fixed;top:12px;right:12px;z-index:50';e.onclick=()=>{window._pcSetup=1;S.view='home';e.remove();render()};document.body.appendChild(e)}else if(!w&&e)e.remove()}catch(_){}
  if(pcNeed()||(window._pcSetup&&innerWidth>600&&S.view!=='app')){$('nav').innerHTML='';$('title').textContent='관리자 로그인';$('main').innerHTML=pcLoginView();pcBind();return}
