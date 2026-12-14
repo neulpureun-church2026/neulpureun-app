@@ -239,7 +239,7 @@ function draw(){
  const meet=lines(D.meet).map(l=>l.includes('|')?`<div class="h"><b>${esc(cells(l)[0])}</b>&nbsp; ${esc(cells(l)[1])}</div>`:`<div class="s">${esc(l)}</div>`).join('');
  const serv=lines(D.servants).map(l=>{const c=cells(l);return c.length>=4?`<tr><td>• ${esc(c[0])}</td><td>${esc(c[1])}</td><td class="k">• ${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`:`<tr><td>• ${esc(c[0])}</td><td colspan="3">${esc(c[1]||'').replace(/ \/\/ /g,'<br>')}</td></tr>`}).join('');
  const back=`<div class="half"><div class="fit" data-base="10"><div class="bar">교회소개 <i></i></div>
- <div class="cols"><div data-drop="love"><h2 style="font-size:1.8em;margin:0">Welcome!</h2><div style="text-align:right">환영합니다...♡</div><div class="pre">${esc(D.welcome)}</div>${D.love?`<img class="art" src="${D.love}" alt="">`:''}<h2 style="margin-top:.7em">새가족<br>등록 안내</h2><div>${esc(D.join)}</div></div>
+ <div class="cols"><div data-drop="love"><h2 style="font-size:1.8em;margin:0">Welcome!</h2><div style="text-align:right">환영합니다...♡</div><div class="pre">${esc(D.welcome)}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:2mm;margin-top:.7em"><h2 style="margin:0;white-space:nowrap">새가족<br>등록 안내</h2><img class="art" style="margin:0;min-width:0;max-width:60%;max-height:20mm" src="${D.love||'./jubo-love.png'}" alt="LOVE"></div><div>${esc(D.join)}</div></div>
  <div class="svc"><h2>예배 및 모임</h2>${meet}</div></div>
  <h2 style="margin-top:.5em">섬기는 이들</h2><table class="serv">${serv}</table><div class="addr">${esc(D.addr)}</div></div></div>`;
  const front=`<div class="half"><div class="fit" data-base="11"><div class="top"><span>제${esc(D.no)}호</span><span>${esc(fmt(D.date))}</span></div>
