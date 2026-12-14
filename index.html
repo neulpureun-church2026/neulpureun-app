@@ -1833,7 +1833,7 @@ async function stkScan(){let st=null,stop=false;const el=document.createElement(
  }catch(e){end();alertMsg('카메라를 켤 수 없어요.\n카메라 권한을 허용하고 다시 눌러 주세요.')}}
 /* 등록·관리 (PC 「⭐ 스티커판」) */
 let stkF=null;
-const stkNew=()=>({name:'특별 새벽 기도회',start:today(),end:stkDay(today(),13),days:[0,2,3,4,5],from:'04:30',to:'06:00',target:'all',rule:'',icons:''});
+const stkNew=()=>({name:'특별 새벽 기도회',start:today(),end:stkDay(today(),13),days:[0,2,3,4,5],from:'04:30',to:'06:30',target:'all',rule:'',icons:''});
 const stkUrl=v=>(location.protocol.startsWith('http')?location.origin:'https://neulpureun-app.vercel.app')+'/?stk='+v.id+'.'+v.code;
 V.stk=()=>{const F=stkF=stkF||stkNew(),T=[['all','전체 성도']].concat(grps().filter(g=>g.cat!=='전체').map(g=>[g.id,g.name]));
  const inp=(k,l,type)=>`<label style="display:block;margin-bottom:8px;font-size:14px">${l}<input class="ph-in" type="${type}" data-skf="${k}" value="${esc(F[k])}"></label>`;
