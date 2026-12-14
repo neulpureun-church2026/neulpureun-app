@@ -1627,7 +1627,7 @@ function thDarkCss(){const out=[],col=/rgba?\([^)]*\)|\bwhite\b/g;
  return out.join('\n')}
 const THC={forest:'#0f4c3a',vivid:'#0E8F87',sunset:'#b4553f',sky:'#2f6fa8',lav:'#5b4a9e',night:'#101917',plum:'#1e2440'};
 function thPick(){try{const v=localStorage.getItem('npc-th');return THN.some(x=>x[0]===v)?v:'vivid'}catch(_){return window._th||'vivid'}}
-function thNow(){const p=thPick();if(p!=='auto')return p;const h=new Date().getHours();return h<6?'lav':h<10?'sky':h<14?'vivid':h<17?'forest':h<20?'sunset':'lav'}
+function thNow(){const p=thPick();if(p!=='auto')return p;const h=new Date().getHours();return h<6?'night':h<10?'sky':h<13?'vivid':h<16?'forest':h<18?'sunset':h<20?'lav':'plum'}
 function thApply(){const t=thNow(),d=document.documentElement,dk=THDK.includes(t);
  if(dk&&!document.getElementById('thDark')){const e=document.createElement('style');e.id='thDark';e.textContent=thDarkCss();const x=document.getElementById('thCss');x.parentNode.insertBefore(e,x)}
  d.toggleAttribute('data-dk',dk);d.dataset.th=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.view!=='app'?'#0E8F87':THC[t]}
@@ -1643,7 +1643,7 @@ function todayCard(){if(S.user!=='u0')return '';const d=today(),by={};Object.ent
  <div style="margin-top:4px">성도앱 <b>${L.length}명</b> · 둘러 보기 <b>${v?v.today+'명':'-'}</b></div>
  ${open?L.map(x=>`<div class="row-between tiny" style="padding:2px 0"><b>${esc(x.name||'')}</b><span>${esc(x.hm||'')}</span></div>`).join('')+`<p class="tiny">둘러 보기는 이름 없이 숫자만 세요${v?` (지금까지 ${v.total}명)`:''}. 나에게만 보여요.</p>`:''}</div>`}
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-today]')))return;const a=A();a.todayOpen=!a.todayOpen;const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y});
-function fzBar(){const i=fzIdx();return `<div class="fzbar"><span class="tiny">글자 크기</span>${FZN.map((n,k)=>`<button data-fz="${k}" class="${i===k?'on':''}" style="font-size:${12+k*2}px">${n}</button>`).join('')}</div><div class="fzbar"><span class="tiny">화면 분위기</span>${THN.map(([k,n])=>`<button data-thm="${k}" class="${thPick()===k?'on':''}">${n}</button>`).join('')}</div>${thPick()==='auto'?'<p class="tiny" style="margin:0 6px 6px">자동: 6시 하늘 → 10시 생기 → 2시 숲 → 5시 노을 → 8시 라벤더</p>':''}`}
+function fzBar(){const i=fzIdx();return `<div class="fzbar"><span class="tiny">글자 크기</span>${FZN.map((n,k)=>`<button data-fz="${k}" class="${i===k?'on':''}" style="font-size:${12+k*2}px">${n}</button>`).join('')}</div><div class="fzbar"><span class="tiny">화면 분위기</span>${THN.map(([k,n])=>`<button data-thm="${k}" class="${thPick()===k?'on':''}">${n}</button>`).join('')}</div>${thPick()==='auto'?'<p class="tiny" style="margin:0 6px 6px">자동: 6시 하늘 → 10시 생기 → 1시 숲 → 4시 노을 → 6시 라벤더 → 8시 남보라 밤 → 12시 밤</p>':''}`}
 const isMod=()=>opAdm()||['pastor','staff'].includes(me().role);
 const canMod=()=>isMod()||(()=>{const m=S.members&&S.members.find(x=>x.id===myMid());return !!(m&&/안수집사/.test(m.pos||''))})();
 let _phSb=null;const phSb=()=>{const c=window.NPC_CONFIG||{};if(!c.url||!c.key||!window.supabase)return null;return _phSb||(_phSb=window.supabase.createClient(c.url,c.key))};
