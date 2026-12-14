@@ -1718,8 +1718,8 @@ function praiseSeed(){if(S.prSeed&&!S.prSeed2&&S.praise){S.prSeed2=1;const p=S.p
 const PR_TRIED=new Set();
 function praiseFill(p){const key=p&&p.date+'|'+(p.svc||'');if(!p||PR_TRIED.has(key)||!/^https?:/.test(location.protocol))return;const miss=p.items.filter(x=>!x.id);PR_TRIED.add(key);if(!miss.length)return;
  Promise.all(miss.map(x=>fetch('/api/ytsearch?q='+encodeURIComponent(x.t.replace(/\(.*?\)|참고 영상/g,'').trim())).then(r=>r.json()).then(j=>{if(j&&j.id){x.id=j.id;x.auto=1;x.fia=!!j.fia}}).catch(()=>{}))).then(()=>{if(miss.some(x=>x.id)){save();try{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y}catch(_){}}})}
-const PR_SVC=['주일 낮예배','오후 다음세대 예배','금요기도회'];
-const prSvcOf=(txt,date)=>/금요/.test(txt)?'금요기도회':/다음\s*세대|오후|청년|중고등|아이들|어린이/.test(txt)?'오후 다음세대 예배':(date&&new Date(date+'T00:00:00').getDay()===5?'금요기도회':'주일 낮예배');
+const PR_SVC=['주일 낮예배','오후 다음세대 예배','금요기도회','성탄 예배','송구영신 예배'];
+const prSvcOf=(txt,date)=>/송구\s*영신/.test(txt)||/-12-31$/.test(date||'')?'송구영신 예배':/성탄\s*(절|감사)?\s*예배|성탄절/.test(txt)||/-12-25$/.test(date||'')?'성탄 예배':/금요/.test(txt)?'금요기도회':/다음\s*세대|오후|청년|중고등|아이들|어린이/.test(txt)?'오후 다음세대 예배':(date&&new Date(date+'T00:00:00').getDay()===5?'금요기도회':'주일 낮예배');
 const prSvc=x=>x.svc||'주일 낮예배';
 function praiseCur(){praiseSeed();const P=(S.praise||[]).slice().sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:PR_SVC.indexOf(prSvc(x))-PR_SVC.indexOf(prSvc(y)));const up=P.filter(x=>x.date>=today());if(up.length)return up;const last=P.length?P[P.length-1].date:null;return last?P.filter(x=>x.date===last):[]}
 const mdTxt=d=>Number(d.slice(5,7))+'월 '+Number(d.slice(8))+'일';
