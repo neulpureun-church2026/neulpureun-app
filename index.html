@@ -2255,7 +2255,7 @@ ${permBoss()?`<div style="margin-top:12px"><b>🔑 PC 비밀번호 초기화</b>
  <div class="grid sec"><div class="card"><h3>계정과목</h3><p>${CATS.map(c=>`<span class="pill">${c}</span>`).join(' ')}</p></div><div class="card"><h3>헌금 종류</h3><p>${TYPES.map(c=>`<span class="pill">${c}</span>`).join(' ')}</p></div>
  <div class="card"><h3>사용자·역할</h3><table>${USERS.map(u=>`<tr><td>${u.name}</td><td>${u.label}</td></tr>`).join('')}</table></div></div>
  <div class="card sec scroll"><h3>감사 로그</h3><table><tr><th>시각</th><th>사용자</th><th>작업</th></tr>${S.log.slice(0,20).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.who)}</td><td>${esc(l.a)}</td></tr>`).join('')||'<tr><td colspan="3">아직 기록이 없습니다.</td></tr>'}</table></div>
- <div class="card sec"><h3>시제품 데이터</h3><button class="btn ghost" id="reset">가상 데이터 처음 상태로</button></div>`;
+ `;
 
 function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모'],['fin2',2002,'여영호','집사']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
 
@@ -2355,7 +2355,7 @@ function bind(){
  on('bPub',()=>confirmBox('주보 발행','발행하면 내용이 고정되고 공개 링크가 열립니다.',()=>{const b=S.bulletin;b.published=JSON.parse(JSON.stringify(b));b.status='발행';bArch();S.bArchive=S.bArchive.filter(x=>x.date!==b.date).concat([b.published]);log('주보 발행 '+b.date);render()}));
  on('bUnpub',()=>confirmBox('발행 취소','공개 링크가 닫히고 다시 편집할 수 있습니다.',()=>{S.bulletin.status='작성';S.bulletin.published=null;log('주보 발행 취소');render()}));
  on('vAdd',()=>{const t=$('vTitle').value.trim();if(!t){alertMsg('제목을 입력해 주세요.');return}S.events.push({id:uid(),date:$('vDate').value,title:t,who:$('vWho').value.trim(),kind:'일정',src:'manual'});render()});
- on('reset',()=>confirmBox('초기화','입력한 내용을 모두 지우고 처음 가상 데이터로 돌아갑니다.',()=>{S=seed();S.offerings.filter(o=>o.status==='확정').forEach(o=>post(o));S.expenses.filter(e=>e.status==='지급').forEach(e=>postExp(e));S.view='settings';render()}));
+ 
 }
 function alertMsg(t){$('mTitle').textContent='확인해 주세요';$('mText').textContent=t;$('modal').classList.add('on');$('mNo').style.display='none';$('mYes').onclick=()=>{$('modal').classList.remove('on');$('mNo').style.display=''};$('mYes').focus()}
 window.fillRole=()=>{const r=$('role');if(!r)return;const h=allUsers().filter(u=>u.id===S.user||!(['pastor','finance'].includes(u.role)&&u.id!=='u0')).map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(u.label||'')}</option>`).join('');if(r._h!==h){r.innerHTML=h;r._h=h}r.value=S.user};fillRole();
