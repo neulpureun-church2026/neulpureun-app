@@ -247,7 +247,7 @@ function draw(){
  <div style="display:grid;grid-template-columns:51% 1fr;gap:2mm;align-items:center"><div style="display:flex;flex-direction:column;gap:1.1em">${row2('교회소식')}${row2('새가족환영')}</div><div>${D.cover?`<img class="art" src="${D.cover}" alt="">`:''}</div></div>
  ${row('특송',esc(D.special))}
  <div style="display:grid;grid-template-columns:27% 1fr;gap:2mm"><span style="text-align:right">봉헌</span><div class="small pre">${esc(D.offer)}</div></div>
- ${row('†성경봉독',`<span style="font-weight:400">(${esc(D.page)})</span>`,esc(D.text))}${row('설교',esc(D.preacher),esc(D.sermon))}${row('결단과 헌신','',esc(D.resp))}${row('축복기도',esc(D.bless))}
+ ${row('†성경봉독',D.page?`<span style="font-weight:400">(${esc(D.page)})</span>`:'',esc(D.text))}${row('설교',esc(D.preacher),esc(D.sermon))}${row('결단과 헌신','',esc(D.resp))}${row('축복기도',esc(D.bless))}
  <div class="small">(※ †표시는 일어서서 진행합니다.)</div></div></div></div>`;
  const duty=lines(D.duty).map(cells);
  const news=`<div class="half"><div class="fit" data-base="10.5"><div class="bar">교회소식 <i></i></div>
