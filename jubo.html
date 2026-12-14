@@ -53,6 +53,7 @@ td:first-child,th:first-child{border-left:0}
 .row>span:first-child{text-align:right}
 .row>span:nth-child(3){white-space:pre-line}
 .small{font-size:.88em;text-align:center}
+.dropping{outline:3px dashed #0f8f88;outline-offset:-3px;background-color:#e6f6f4}
 .art{max-width:100%;max-height:26mm;object-fit:contain;display:block;margin:.2em auto}
 .news .h{font-weight:800;margin-top:.45em}
 .duty{margin-top:auto;border-top:5px solid #777;padding-top:.4em;flex:none}
@@ -224,7 +225,7 @@ function colorCover(){
  const plain=v=>esc(String(v).replace(/^\s*♪\s*/,''));
  const songs=lines(D.songs).map(x=>plain(x)).join('\n');
  return `<div class="half"><div class="fit sv" data-base="10"><div class="top" style="display:flex;justify-content:space-between"><span>제 ${esc(D.no)}호</span><span>${esc(fmt(D.date))}</span></div>
- <div class="svart">${D.cover?`<img src="${D.cover}" alt="">`:cmode==='2'?FART[feast().i]:ART[season()]}</div>
+ <div class="svart" data-drop="cover">${D.cover?`<img src="${D.cover}" alt="">`:cmode==='2'?FART[feast().i]:ART[season()]}</div>
  <div class="name"><small>기독교한국침례회</small><h1>늘푸른교회</h1><p>${esc(D.motto)}</p></div>
  <div class="time"><b>주일예배</b><span>${esc(D.time)} · 인도 ${esc(D.lead)}</span></div>
  <div class="list"><section class="g1">${it('묵상기도',esc(D.open))}${it('경배와 찬양',songs,esc(D.team))}${it('대표기도','',esc(D.prayer))}</section>
@@ -237,7 +238,7 @@ function draw(){
  const meet=lines(D.meet).map(l=>l.includes('|')?`<div class="h"><b>${esc(cells(l)[0])}</b>&nbsp; ${esc(cells(l)[1])}</div>`:`<div class="s">${esc(l)}</div>`).join('');
  const serv=lines(D.servants).map(l=>{const c=cells(l);return c.length>=4?`<tr><td>• ${esc(c[0])}</td><td>${esc(c[1])}</td><td class="k">• ${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`:`<tr><td>• ${esc(c[0])}</td><td colspan="3">${esc(c[1]||'').replace(/ \/\/ /g,'<br>')}</td></tr>`}).join('');
  const back=`<div class="half"><div class="fit" data-base="10"><div class="bar">교회소개 <i></i></div>
- <div class="cols"><div><h2 style="font-size:1.8em;margin:0">Welcome!</h2><div style="text-align:right">환영합니다...♡</div><div class="pre">${esc(D.welcome)}</div>${D.love?`<img class="art" src="${D.love}" alt="">`:''}<h2 style="margin-top:.7em">새가족<br>등록 안내</h2><div>${esc(D.join)}</div></div>
+ <div class="cols"><div data-drop="love"><h2 style="font-size:1.8em;margin:0">Welcome!</h2><div style="text-align:right">환영합니다...♡</div><div class="pre">${esc(D.welcome)}</div>${D.love?`<img class="art" src="${D.love}" alt="">`:''}<h2 style="margin-top:.7em">새가족<br>등록 안내</h2><div>${esc(D.join)}</div></div>
  <div class="svc"><h2>예배 및 모임</h2>${meet}</div></div>
  <h2 style="margin-top:.5em">섬기는 이들</h2><table class="serv">${serv}</table><div class="addr">${esc(D.addr)}</div></div></div>`;
  const front=`<div class="half"><div class="fit" data-base="11"><div class="top"><span>제${esc(D.no)}호</span><span>${esc(fmt(D.date))}</span></div>
@@ -245,7 +246,7 @@ function draw(){
  <div class="church"><div class="d">기독교 한국 침례회</div><div class="n">늘푸른교회</div><div class="m">• ${esc(D.motto)} •</div></div></div>
  <div class="order"><div class="row" style="grid-template-columns:51% 1fr"><span style="text-align:left">${esc(D.time)}</span><span>(인도)&nbsp; ${esc(D.lead)}</span></div>
  ${row('묵상기도','',esc(D.open))}${row('경배와 찬양',esc(D.team),esc(D.songs))}
- <div style="display:grid;grid-template-columns:51% 1fr;gap:2mm;align-items:center"><div style="display:flex;flex-direction:column;gap:1.1em"><div style="display:grid;grid-template-columns:53% 1fr;gap:2mm"><span style="text-align:right">대표기도</span><span style="white-space:nowrap"><b>${esc(D.prayer)}</b></span></div>${row2('교회소식')}${row2('새가족환영')}</div><div>${D.cover?`<img class="art" src="${D.cover}" alt="">`:''}</div></div>
+ <div data-drop="cover" style="display:grid;grid-template-columns:51% 1fr;gap:2mm;align-items:center"><div style="display:flex;flex-direction:column;gap:1.1em"><div style="display:grid;grid-template-columns:53% 1fr;gap:2mm"><span style="text-align:right">대표기도</span><span style="white-space:nowrap"><b>${esc(D.prayer)}</b></span></div>${row2('교회소식')}${row2('새가족환영')}</div><div>${D.cover?`<img class="art" src="${D.cover}" alt="">`:''}</div></div>
  ${row('특송',esc(D.special))}
  <div style="display:grid;grid-template-columns:27% 1fr;gap:2mm"><span style="text-align:right">봉헌</span><div class="small pre">${esc(D.offer)}</div></div>
  ${row('†성경봉독',D.page?`<span style="font-weight:400">(${esc(D.page)})</span>`:'',esc(D.text))}${row('설교',esc(D.preacher),esc(D.sermon))}${row('결단과 헌신','',esc(D.resp))}${row('축복기도',esc(D.bless))}
@@ -257,8 +258,8 @@ function draw(){
  <div class="duty"><div class="t"><span>✞ 주일 섬김이</span><span>[교회청소 ▶ ${esc(D.clean)}]</span></div><table><tr><th colspan="2">날짜</th><th>기도</th><th>특송(헌금찬양)</th><th>안내/헌금</th><th>점심식사</th></tr>${duty.map(c=>`<tr>${[0,1,2,3,4,5].map(i=>`<td>${esc(c[i]||'')}</td>`).join('')}</tr>`).join('')}</table></div></div></div>`;
  const other=D.pmode==='other',img=other?D.other:D.score;
  const free=other?lines(D.stext).map(l=>l.startsWith('●')?`<b class="h">${esc(l)}</b>`:`<div>${esc(l)}</div>`).join(''):'';
- const pic=img?`<div class="score"><img src="${img}" alt=""></div>`:free?'':`<div class="score"><div class="empty">왼쪽 ③에서<br>${other?'글이나 사진을':'악보 그림을'} 넣어 주세요</div></div>`;
- const song=`<div class="half"><div class="fit" data-base="10.5"><div class="bar">${esc(p4())} <i></i></div>${free?`<div class="free">${free}</div>`:''}${pic}</div></div>`;
+ const pic=img?`<div class="score"><img src="${img}" alt=""></div>`:free?'':`<div class="score"><div class="empty">${other?'사진':'악보 그림'} 파일을 여기로<br>끌어다 놓으세요<br>(왼쪽 ③에서 골라도 돼요)</div></div>`;
+ const song=`<div class="half" data-drop="score"><div class="fit" data-base="10.5"><div class="bar">${esc(p4())} <i></i></div>${free?`<div class="free">${free}</div>`:''}${pic}</div></div>`;
  document.body.classList.remove('s0','s1','s2','s3','f0','f1','f2','f3','f4','f5','f6');document.body.classList.toggle('color',colorOn);if(colorOn)document.body.classList.add(cmode==='2'?'f'+feast().i:'s'+season());{const e=document.getElementById('feastinfo');if(e){e.style.display=cmode==='2'?'':'none';if(cmode==='2')e.textContent='다가오는 절기: '+feast().name+' ('+feast().md+')'}}
  $('s1').innerHTML=back+(colorOn?colorCover():front);$('s2').innerHTML=news+song;
  fit();
@@ -293,6 +294,17 @@ document.addEventListener('click',e=>{const t=e.target;
   if(!x)alert('임시 저장한 것이 아직 없어요.');else if(confirm(x.at+'에 임시 저장한 내용으로 되돌릴까요?\n지금 화면 내용은 바뀝니다.')){D={...DEF,...x.D};save();form();draw()}}
  if(t.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='주보 '+D.date+'.json';a.click()}
  if(t.id==='reset'&&confirm('입력한 내용을 지우고 처음 상태로 돌릴까요?')){D={...DEF};D.date=ymd(new Date(Date.now()+(7-new Date().getDay())%7*864e5));autoFill();save();form();draw()}});
+/* 그림 파일을 끌어다 놓기 */
+const dropAt=e=>e.target.closest&&(e.target.closest('[data-drop]')||(e.target.closest('label')||document).querySelector(':scope>input[data-img]')?.parentNode);
+const dropMark=el=>{document.querySelectorAll('.dropping').forEach(x=>x!==el&&x.classList.remove('dropping'));el&&el.classList.add('dropping')};
+const hasFile=e=>!VIEW&&[...(e.dataTransfer?.types||[])].includes('Files');
+document.addEventListener('dragover',e=>{if(!hasFile(e))return;e.preventDefault();dropMark(dropAt(e))});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)dropMark()});
+document.addEventListener('drop',e=>{if(!hasFile(e))return;e.preventDefault();const el=dropAt(e),f=e.dataTransfer.files[0];dropMark();
+ if(e.target.type==='file'&&!e.target.dataset.img){alert('주보 파일(.json)은 눌러서 골라 주세요.');return}
+ if(!f||!/^image\//.test(f.type)){alert('그림(사진) 파일만 넣을 수 있어요. PDF 악보는 화면을 캡처해서 그림으로 넣어 주세요.');return}
+ if(!el){alert('그림 자리에 놓아 주세요.\n· 오늘의 찬양(악보)\n· 대표기도 오른쪽\n· 새가족 안내 위');return}
+ let k=el.dataset.drop||el.querySelector('input').dataset.img;if(k==='score'&&D.pmode==='other')k='other';readImg(f,k)});
 addEventListener('resize',scale);
 addEventListener('storage',e=>{if(!VIEW&&e.key===APP_KEY){autoFill();save();syncInputs();draw()}});
 if(!VIEW)addEventListener('beforeprint',fit);
