@@ -1757,7 +1757,7 @@ function prGo(i){const d=prD;if(!d)return;d.i=i%d.ids.length;d.t0=0;prLabel();co
  if(d.yt&&d.yt.loadVideoById)d.yt.loadVideoById(d.ids[d.i],0);else f.src=f.src.replace(/embed\/[\w-]{11}/,'embed/'+d.ids[d.i])}
 function prOpen(key,ids){prClose();const el=document.createElement('div');el.id='prDock';
  el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 16px));z-index:10000;background:#1f2d27;color:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35)';
- el.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${ids[0]}?enablejsapi=1&autoplay=1&playsinline=1&start=0&origin=${encodeURIComponent(location.origin)}" style="display:block;width:100%;aspect-ratio:16/9;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="찬양 전체 듣기"></iframe><div style="display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:13px"><span id="prNow" style="flex:1"></span><button class="btn sm" data-prnext>다음 곡 ▶▶</button><button class="btn sm" data-prclose style="background:#fff;color:#1f2d27">닫기</button></div>`;
+ el.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${ids[0]}?enablejsapi=1&autoplay=1&playsinline=1&start=0&origin=${encodeURIComponent(location.origin)}" style="display:block;width:100%;aspect-ratio:16/9;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="찬양 전체 듣기"></iframe><div id="prBar" style="display:flex;align-items:center;gap:6px;padding:8px;font-size:13px;touch-action:none;cursor:move;white-space:nowrap"><span aria-hidden="true" style="font-size:20px;line-height:1;padding:6px 4px;opacity:.8">⠿</span><span id="prNow" style="flex:1"></span><button class="btn sm ghost" data-prmini style="background:#fff;color:#1f2d27"></button><button class="btn sm" data-prnext>다음 곡 ▶▶</button><button class="btn sm" data-prclose style="background:#fff;color:#1f2d27">닫기</button></div>`;
  document.body.appendChild(el);document.body.classList.add('prdock');const d=prD={key,ids,i:0,t0:0,el,yt:null};prLabel();
  const f=el.querySelector('iframe'),go=()=>{if(prD!==d||d.yt)return;d.yt=new YT.Player(f,{events:{
   onStateChange:e=>{if(prD!==d)return;if(e.data===1){if(!d.t0)d.t0=Date.now();prLabel()}
@@ -1765,8 +1765,20 @@ function prOpen(key,ids){prClose();const el=document.createElement('div');el.id=
     if(d.t0&&Date.now()-d.t0>30000&&!(len>0&&cur<len-5))prGo(d.i+1)}},
   onError:()=>{if(prD===d)prLabel((d.i+1)+'번째 곡은 재생이 안 돼요 → 다음 곡')}}})};
  f.addEventListener('load',()=>{if(window.YT&&YT.Player){go();return}window.onYouTubeIframeAPIReady=()=>{if(prD)prD.hook()};if(!document.getElementById('ytApi')){const t=document.createElement('script');t.id='ytApi';t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t)}});
- d.hook=go}
-document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(t.closest('[data-prnext]')){if(prD)prGo(prD.i+1)}else if(t.closest('[data-prclose]')){prClose();render()}});
+ d.hook=go;prSize(prMini());prDrag(el)}
+/* 작은 창: 유튜브 규칙상 영상은 200×200보다 작게 못 해요. 아래 막대를 끌면 옮겨져요 */
+const prMini=()=>{try{return localStorage.getItem('npc-prmini')==='1'}catch(_){return false}};
+function prSize(m){const el=prD&&prD.el;if(!el)return;try{localStorage.setItem('npc-prmini',m?'1':'0')}catch(_){}
+ const f=el.querySelector('iframe');el.style.width=m?'200px':'min(360px,calc(100vw - 16px))';f.style.aspectRatio=m?'auto':'16/9';f.style.height=m?'200px':'';
+ el.style.left=m?'auto':'50%';el.style.right=m?'8px':'auto';el.style.transform=m?'none':'translateX(-50%)';el.style.top='auto';el.style.bottom='calc(70px + env(safe-area-inset-bottom))';
+ el.querySelector('#prNow').style.display=m?'none':'';el.querySelector('#prNow').style.whiteSpace='normal';el.querySelector('#prBar').style.justifyContent=m?'space-between':'';
+ el.querySelector('[data-prmini]').textContent=m?'크게':'작게';el.querySelector('[data-prnext]').textContent=m?'▶▶':'다음 곡 ▶▶';el.querySelectorAll('#prBar button').forEach(b=>b.style.padding=m?'0 10px':'')}
+function prDrag(el){const bar=el.querySelector('#prBar');let p=null;
+ bar.onpointerdown=e=>{if(e.target.closest('button'))return;const b=el.getBoundingClientRect();p={x:e.clientX-b.left,y:e.clientY-b.top};bar.setPointerCapture(e.pointerId)};
+ bar.onpointermove=e=>{if(!p)return;const x=Math.max(0,Math.min(innerWidth-el.offsetWidth,e.clientX-p.x)),y=Math.max(0,Math.min(innerHeight-el.offsetHeight,e.clientY-p.y));
+  Object.assign(el.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto',transform:'none'})};
+ bar.onpointerup=bar.onpointercancel=()=>{p=null}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(t.closest('[data-prmini]')){prSize(!prMini())}else if(t.closest('[data-prnext]')){if(prD)prGo(prD.i+1)}else if(t.closest('[data-prclose]')){prClose();render()}});
 const prFrame=x=>`<div class="prv"><iframe src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(x.t)}"></iframe><div class="tiny" style="margin-top:4px"><a href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">안 나오면 유튜브에서 열기 ›</a></div></div>`;
 function praiseCard(force){const a=A(),L=praiseCur(),ok=praiseOK();if(!L.length&&!ok&&!force)return '';
  const head=`<div class="row-between"><b>🎵 예배 찬양 미리 듣기</b>${ok?`<button class="lnk" id="praEdit">${a.prEdit?'닫기':'＋ 올리기'}</button>`:''}</div>`;
