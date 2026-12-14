@@ -191,6 +191,8 @@ ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내
 <button class="main" id="pubapp">📲 저장해서 성도앱에 올리기</button>
 <button class="main" id="print">🖨 인쇄하기 (A4 양면)</button>
 <button id="next">➡ 다음 주 주보 시작</button>
+<button id="tmpsave">💾 임시 저장</button><button id="tmpload">↩ 임시 저장 불러오기</button>
+<label style="display:block;margin:6px 0">📂 파일 불러오기<input type="file" class="imp" accept=".json"></label>
 <div class="tip"><b>인쇄는 이렇게</b><br>1. 위의 <b>인쇄하기</b>를 누릅니다.<br>2. <b>설정 더보기</b>에서 <b>양면 인쇄</b>를 켭니다. (한 번 켜면 보통 다음에도 그대로예요)<br>3. <b>인쇄</b>를 누르고, 나온 종이를 반으로 접습니다.<label class="fliplab"><input type="checkbox" id="flip" ${flip()?'checked':''}> 뒷면이 거꾸로 나왔어요 (체크하고 다시 인쇄)</label></div>
 <div id="warn"></div><div id="saved" style="color:#0E8F87;margin-top:4px"></div>
 <details open><summary>① 이번 주 예배</summary>${F('date','주일 날짜')}<div class="tip"><span id="automsg">${autoMsg}</span><br><button id="refill">↻ 일정에서 다시 채우기</button></div>${F('no','호수')}${F('songs','찬양 곡 (한 줄에 한 곡)',5)}${F('prayer','대표기도')}${F('special','특송')}${F('text','성경 본문')}${F('page','성경 쪽수')}${F('sermon','설교 제목')}${F('resp','결단과 헌신 찬양')}</details>
@@ -285,6 +287,9 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='refill'){autoFill(true);save();syncInputs();draw()}
  if(t.id==='next')nextWeek();
  if(t.dataset.del){D[t.dataset.del]='';save();form();draw()}
+ if(t.id==='tmpsave'){try{const at=new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});localStorage.setItem('npc-jubo-tmp',JSON.stringify({at,D}));alert('임시 저장했어요. ('+at+')')}catch(_){alert('저장 공간이 부족해요. 아래 「백업 → 파일로 저장」을 눌러 주세요.')}}
+ if(t.id==='tmpload'){let x=null;try{x=JSON.parse(localStorage.getItem('npc-jubo-tmp'))}catch(_){}
+  if(!x)alert('임시 저장한 것이 아직 없어요.');else if(confirm(x.at+'에 임시 저장한 내용으로 되돌릴까요?\n지금 화면 내용은 바뀝니다.')){D={...DEF,...x.D};save();form();draw()}}
  if(t.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='주보 '+D.date+'.json';a.click()}
  if(t.id==='reset'&&confirm('입력한 내용을 지우고 처음 상태로 돌릴까요?')){D={...DEF};D.date=ymd(new Date(Date.now()+(7-new Date().getDay())%7*864e5));autoFill();save();form();draw()}});
 addEventListener('resize',scale);
