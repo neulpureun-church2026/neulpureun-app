@@ -243,8 +243,8 @@ function draw(){
  <div class="head"><div><div class="verse pre">${esc(D.verse)}</div><h2 style="font-size:1.9em;letter-spacing:.2em;margin:.4em 0 0;white-space:nowrap">주일예배</h2></div>
  <div class="church"><div class="d">기독교 한국 침례회</div><div class="n">늘푸른교회</div><div class="m">• ${esc(D.motto)} •</div></div></div>
  <div class="order"><div class="row" style="grid-template-columns:51% 1fr"><span style="text-align:left">${esc(D.time)}</span><span>(인도)&nbsp; ${esc(D.lead)}</span></div>
- ${row('묵상기도','',esc(D.open))}${row('경배와 찬양',esc(D.team),esc(D.songs))}${row('대표기도',esc(D.prayer))}
- <div style="display:grid;grid-template-columns:51% 1fr;gap:2mm;align-items:center"><div style="display:flex;flex-direction:column;gap:1.1em">${row2('교회소식')}${row2('새가족환영')}</div><div>${D.cover?`<img class="art" src="${D.cover}" alt="">`:''}</div></div>
+ ${row('묵상기도','',esc(D.open))}${row('경배와 찬양',esc(D.team),esc(D.songs))}
+ <div style="display:grid;grid-template-columns:51% 1fr;gap:2mm;align-items:center"><div style="display:flex;flex-direction:column;gap:1.1em"><div style="display:grid;grid-template-columns:53% 1fr;gap:2mm"><span style="text-align:right">대표기도</span><span style="white-space:nowrap"><b>${esc(D.prayer)}</b></span></div>${row2('교회소식')}${row2('새가족환영')}</div><div>${D.cover?`<img class="art" src="${D.cover}" alt="">`:''}</div></div>
  ${row('특송',esc(D.special))}
  <div style="display:grid;grid-template-columns:27% 1fr;gap:2mm"><span style="text-align:right">봉헌</span><div class="small pre">${esc(D.offer)}</div></div>
  ${row('†성경봉독',D.page?`<span style="font-weight:400">(${esc(D.page)})</span>`:'',esc(D.text))}${row('설교',esc(D.preacher),esc(D.sermon))}${row('결단과 헌신','',esc(D.resp))}${row('축복기도',esc(D.bless))}
