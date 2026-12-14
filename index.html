@@ -1467,10 +1467,13 @@ async function kShare(code){const all=code==='all',iv=all?null:(S.invites||[]).f
  if(navigator.share){try{await navigator.share({text:txt+'\n'+url});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(txt+'\n'+url);alertMsg('초대 글과 링크를 복사했어요.\n카카오톡 채팅방에 길게 눌러 붙여 넣기 하세요.')}catch(_){alertMsg(txt+'\n'+url)}}
 /* 명단에 있는 이름이면 승인 없이 입장. 직분·권한이 있는 분, 동명이인, 뒷번호가 다른 분, 이미 쓰고 있는 이름은 관리자 승인 */
+/* 설명회 날(2026-12-16 수) 밤 10시까지: 직분이 있거나 이미 쓰는 이름도 명단에 있으면 바로 입장. 목사님·안수집사님·권한 있는 분은 그대로 승인 필요 */
+const OPEN_DOOR=['2026-12-16T00:00:00+09:00','2026-12-16T22:00:00+09:00'];
+const openDoor=(t=Date.now())=>t>=Date.parse(OPEN_DOOR[0])&&t<Date.parse(OPEN_DOOR[1]);
 function autoJoin(n,l){const mr=matchReq({name:n,last4:l});if(mr[0]!=='ok')return null;const m=mr[2],nm=m.name;
  if(PERM_CAND.includes(nm)||FIN_NAMES.includes(nm)||permList('money').includes(nm)||permList('members').includes(nm)||/목사|사모|안수집사/.test(m.pos||'')||USERS.some(u=>!['guest','member'].includes(u.role)&&u.name.split(' ')[0]===nm))return null;
  if(S.members.filter(x=>x.name===nm&&x.status!=='예시').length!==1)return null;
- if((S.accounts||[]).some(x=>x.mid===m.id||x.base===nm)||Object.values(S.seen||{}).some(x=>x.mid===m.id))return null;
+ if(!openDoor()&&((S.accounts||[]).some(x=>x.mid===m.id||x.base===nm)||Object.values(S.seen||{}).some(x=>x.mid===m.id)))return null;
  if((S.joinReqs||[]).some(x=>x.name===n&&x.status==='거절'))return null;
  return m}
 /* 관리자 화면을 다른 기기로 옮기기: 관리자 기기에서만 만들 수 있고, 30분 안에 한 번만 씀. 코드에는 고정 비밀이 없음 */
