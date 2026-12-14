@@ -426,6 +426,8 @@ const NOINV_MSG='재정 담당자는 보안을 위해 초대 링크를 만들지
 const canVisit=()=>S.user==='u0'||['이명선','최용','최성환','여영신','이금복'].includes(myBase());
 function can(view){if(view==='visit')return canVisit();if(MONEY.includes(view))return moneyOK();if(view==='members')return permOK('members');return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
 function log(a){S.log.unshift({t:new Date().toLocaleString('ko-KR'),who:me().name,a})}
+/* 💰 재정 수정 기록: 본인이 고쳐도 남아요. 지우거나 줄이는 코드를 넣지 마세요 */
+function finRec(what,before,after){S.finHist=S.finHist||[];S.finHist.push({t:new Date().toLocaleString('ko-KR'),who:me().name,u:S.user,what,before:before==null?'':String(before),after:after==null?'':String(after)})}
 function post(o){S.txns.push({id:uid(),date:o.date,kind:'income',src:'헌금 '+o.type,amount:o.amount,entries:[[o.method,o.amount]],ref:o.id})}
 function postExp(e){S.txns.push({id:uid(),date:e.date,kind:'expense',src:e.cat+' · '+e.payee,amount:e.amount,entries:[['bank',-e.amount]],ref:e.id})}
 const bal=a=>S.opening[a]+S.txns.reduce((s,t)=>s+t.entries.filter(x=>x[0]===a).reduce((q,x)=>q+x[1],0),0);
@@ -525,8 +527,9 @@ function bindMembers(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
 }
 
 V.finance=()=>{const r=me().role,tab=S.fTab||'exp';
- const tabs=`<div class="tabs"><button data-ft="exp" class="${tab==='exp'?'on':''}">지출결의</button><button data-ft="ledger" class="${tab==='ledger'?'on':''}">장부</button><button data-ft="acct" class="${tab==='acct'?'on':''}">통장·이체</button></div>`;
- if(tab==='ledger')return tabs+`<div class="card scroll"><table><tr><th>날짜</th><th>구분</th><th>내용</th><th class="n">금액</th></tr>${S.txns.slice().reverse().map(t=>`<tr><td>${t.date}</td><td><span class="pill ${t.kind==='income'?'ok':t.kind==='expense'?'bad':''}">${{income:'수입',expense:'지출',transfer:'이체',reversal:'역분개'}[t.kind]}</span></td><td>${esc(t.src)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</table><p class="demo">확정된 거래는 삭제할 수 없고, 취소는 역분개로 기록합니다.</p></div>`;
+ const tabs=`<div class="tabs"><button data-ft="exp" class="${tab==='exp'?'on':''}">지출결의</button><button data-ft="ledger" class="${tab==='ledger'?'on':''}">장부</button><button data-ft="acct" class="${tab==='acct'?'on':''}">통장·이체</button><button data-ft="hist" class="${tab==='hist'?'on':''}">수정 기록</button></div>`;
+ if(tab==='hist')return tabs+`<div class="card scroll"><p class="demo" style="margin:0 0 8px">재정을 입력하거나 고치면 여기에 남아요. 본인이 고쳐도 남고, 지울 수 없어요.</p><table><tr><th>시각</th><th>누가</th><th>무엇을</th><th>고치기 전</th><th>고친 뒤</th></tr>${(S.finHist||[]).slice().reverse().map(h=>`<tr><td>${esc(h.t)}</td><td>${esc(h.who)}</td><td>${esc(h.what)}</td><td>${esc(h.before)}</td><td>${esc(h.after)}</td></tr>`).join('')||'<tr><td colspan="5">아직 기록이 없습니다.</td></tr>'}</table></div>`;
+  if(tab==='ledger')return tabs+`<div class="card scroll"><table><tr><th>날짜</th><th>구분</th><th>내용</th><th class="n">금액</th></tr>${S.txns.slice().reverse().map(t=>`<tr><td>${t.date}</td><td><span class="pill ${t.kind==='income'?'ok':t.kind==='expense'?'bad':''}">${{income:'수입',expense:'지출',transfer:'이체',reversal:'역분개'}[t.kind]}</span></td><td>${esc(t.src)}</td><td class="n">${won(t.amount)}</td></tr>`).join('')}</table><p class="demo">확정된 거래는 삭제할 수 없고, 취소는 역분개로 기록합니다.</p></div>`;
  if(tab==='acct')return tabs+`<div class="grid">${Object.keys(ACCTS).map(a=>`<div class="card stat"><div class="l">${ACCTS[a]}</div><div class="v">${won(bal(a))}</div><div class="s">기초 ${won(S.opening[a])}</div></div>`).join('')}</div>
  ${['pastor','finance'].includes(r)?`<div class="card sec"><h3>현금을 통장에 입금 (내부 이체)</h3><div class="form"><label>금액(원)<input id="trAmt" inputmode="numeric" value="${bal('cash')>0?bal('cash'):''}"></label><button class="btn" id="trGo">이체 기록</button></div><p class="demo" style="margin:8px 0 0">내부 이체는 계좌별 잔액만 바꾸고 전체 수입·지출에는 넣지 않습니다.</p></div>`:''}`;
  const canW=['pastor','finance'].includes(r),canA=['pastor','approver'].includes(r),canP=['pastor','finance'].includes(r);
@@ -641,7 +644,7 @@ async function fsPpt(y){try{if(!window.PptxGenJS)await new Promise((ok,no)=>{con
 (function(){document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const y=String(S.bYear||today().slice(0,4));
  if(t.closest('#fsPrev')){fsPreview(y);return}if(t.closest('#fsPpt')||t.closest('#fsPpt2')){const b=t.closest('button');const o=b.textContent;b.textContent='만드는 중…';b.disabled=true;fsPpt(y).finally(()=>{b.textContent=o;b.disabled=false});return}});
  document.addEventListener('change',e=>{const el=e.target;if(!el)return;if(el.id==='bYear'){S.bYear=el.value;render();return}
-  if(el.dataset&&el.dataset.bud){const y=String(S.bYear||today().slice(0,4));S.budgetsY=S.budgetsY||{};budgetOf(y);S.budgetsY[y]=S.budgetsY[y]||{};S.budgetsY[y][el.dataset.bud]=Number(String(el.value).replace(/\D/g,''))||0;if(y===today().slice(0,4))S.budgets=Object.assign({},S.budgetsY[y]);log(y+'년 예산 수정: '+el.dataset.bud);save();render()}})})();
+  if(el.dataset&&el.dataset.bud){const y=String(S.bYear||today().slice(0,4));S.budgetsY=S.budgetsY||{};budgetOf(y);S.budgetsY[y]=S.budgetsY[y]||{};const was=S.budgetsY[y][el.dataset.bud]||0;S.budgetsY[y][el.dataset.bud]=Number(String(el.value).replace(/\D/g,''))||0;if(was!==S.budgetsY[y][el.dataset.bud])finRec(y+'년 예산 '+el.dataset.bud,won(was),won(S.budgetsY[y][el.dataset.bud]));if(y===today().slice(0,4))S.budgets=Object.assign({},S.budgetsY[y]);log(y+'년 예산 수정: '+el.dataset.bud);save();render()}})})();
 
 V.receipts=()=>{S.rreqs=S.rreqs||[];S.rcpt=S.rcpt||{fam:{},serial:{},church:{name:'늘푸른교회',regno:'',addr:'',rep:'이명선'}};const R=S.rcpt,edit=['pastor','finance'].includes(me().role);
  const thisY=Number(today().slice(0,4)),y=String(S.rYear||thisY),mode=S.rMode||'family';
@@ -691,7 +694,7 @@ function rcSheet(u,y){const c=S.rcpt.church,ok=!!c.regno,fam=u.mids.length>1,rel
 function rcShow(list,y){const html=`<style>@media print{body>*:not(#report){display:none!important}#report{position:static!important;background:#fff!important;padding:0!important}.rbar{display:none!important}.sheet{max-width:none!important;padding:0!important}.rcpage{border:0!important;margin:0!important}}</style><div style="text-align:center;margin-bottom:12px" class="noprint"><button class="btn" onclick="window.print()">🖨 인쇄 / PDF로 저장</button></div>`+list.map(u=>rcSheet(u,y)).join('');showReport(html);save()}
 (function(){document.addEventListener('change',e=>{const el=e.target;if(!el)return;
  if(el.id==='rYear'){S.rYear=el.value;render()}else if(el.id==='rMode'){S.rMode=el.value;render()}
- else if(el.dataset&&el.dataset.rc){S.rcpt.church[el.dataset.rc]=el.value.trim();save();render()}
+ else if(el.dataset&&el.dataset.rc){finRec('영수증 교회 정보 '+el.dataset.rc,S.rcpt.church[el.dataset.rc],el.value.trim());S.rcpt.church[el.dataset.rc]=el.value.trim();save();render()}
  else if(el.dataset&&el.dataset.rrep){S.rcpt.fam[el.dataset.rrep]=Object.assign(S.rcpt.fam[el.dataset.rrep]||{},{rep:el.value});save();render()}});
  document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;const y=String(S.rYear||today().slice(0,4));
  if(b=t.closest('[data-rsplit]')){const f=b.dataset.rsplit;S.rcpt.fam[f]=Object.assign(S.rcpt.fam[f]||{},{split:!(S.rcpt.fam[f]||{}).split});save();render();return}
@@ -2266,7 +2269,7 @@ ${permBoss()?`<div style="margin-top:12px"><b>🔑 PC 비밀번호 초기화</b>
  <div class="card"><h3>백업</h3><table><tr><td>방식</td><td>매일 새벽 3시 17분 자동</td></tr><tr><td>저장 위치</td><td>클라우드 서버 안 백업 공간</td></tr><tr><td>보관 기간</td><td>90일</td></tr><tr><td>내 PC에 받기</td><td>목사님이 '백업 내려받기'로</td></tr><tr><td>복구 시험</td><td>${esc(S.restoreTest||'아직 안 함')} ${S.restoreTest?'':'<span class="pill w">연 1회 필요</span>'}</td></tr></table><div class="form" style="margin-top:10px"><button class="btn ghost sm" id="bkTest">복구 시험 기록</button></div></div></div>
  <div class="grid sec"><div class="card"><h3>계정과목</h3><p>${CATS.map(c=>`<span class="pill">${c}</span>`).join(' ')}</p></div><div class="card"><h3>헌금 종류</h3><p>${TYPES.map(c=>`<span class="pill">${c}</span>`).join(' ')}</p></div>
  <div class="card"><h3>사용자·역할</h3><table>${USERS.map(u=>`<tr><td>${u.name}</td><td>${u.label}</td></tr>`).join('')}</table></div></div>
- <div class="card sec scroll"><h3>감사 로그</h3><table><tr><th>시각</th><th>사용자</th><th>작업</th></tr>${S.log.slice(0,20).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.who)}</td><td>${esc(l.a)}</td></tr>`).join('')||'<tr><td colspan="3">아직 기록이 없습니다.</td></tr>'}</table></div>
+ <div class="card sec scroll"><h3>감사 로그</h3><table><tr><th>시각</th><th>사용자</th><th>작업</th></tr>${S.log.filter(l=>moneyOK()||!/헌금|지출|예산|이체|\d원/.test(l.a)).slice(0,20).map(l=>`<tr><td>${esc(l.t)}</td><td>${esc(l.who)}</td><td>${esc(l.a)}</td></tr>`).join('')||'<tr><td colspan="3">아직 기록이 없습니다.</td></tr>'}</table></div>
  `;
 
 function ensurePastor(){let ch=false;if(!S.members)return false;[['pastor1',2000,'이명선','목사'],['pastor2',2001,'김미숙','사모'],['fin2',2002,'여영호','집사']].forEach(([id,no,name,pos])=>{if(!S.members.some(m=>m.name===name)){S.members.push({id,no,name,phone:'-',pos,dept:'-',status:'등록'});ch=true}});return ch}
@@ -2317,22 +2320,22 @@ function bind(){
   S.members.some(m=>m.name===n)?confirmBox('동명이인 확인',`'${n}' 이름의 성도가 이미 있습니다. 다른 사람으로 새로 등록할까요?`,add):add()});
  if($('oDate'))$('oDate').onchange=e=>{S.oDate=e.target.value;render()};
  const addO=()=>{const a=num('oAmt');if(!a){alertMsg('금액은 1원 이상 숫자로 입력해 주세요.');return}
-  S.offerings.push({id:uid(),date:S.oDate||lastSunday(),donor:$('oDonor').value,type:$('oType').value,amount:a,method:$('oMethod').value,status:'작성'});render();$('oAmt').focus()};
+  S.offerings.push({id:uid(),date:S.oDate||lastSunday(),donor:$('oDonor').value,type:$('oType').value,amount:a,method:$('oMethod').value,status:'작성'});finRec('헌금 입력 '+(S.oDate||lastSunday())+' '+$('oType').value,'',won(a));render();$('oAmt').focus()};
  on('oAdd',addO);if($('oAmt'))$('oAmt').onkeydown=e=>{if(e.key==='Enter')addO()};
  on('oConfirm',()=>{const d=S.oDate||lastSunday();const list=S.offerings.filter(o=>o.date===d&&o.status==='작성');const t=list.reduce((s,o)=>s+o.amount,0);
-  confirmBox('헌금 확정',`${list.length}건, ${won(t)}을 확정하면 장부에 수입으로 기록되고 수정할 수 없습니다.`,()=>{list.forEach(o=>{o.status='확정';post(o)});log(`헌금 확정 ${list.length}건 ${won(t)}`);render()})});
+  confirmBox('헌금 확정',`${list.length}건, ${won(t)}을 확정하면 장부에 수입으로 기록되고 수정할 수 없습니다.`,()=>{list.forEach(o=>{o.status='확정';post(o)});finRec('헌금 확정 '+d+' '+list.length+'건','작성','확정 '+won(t));log(`헌금 확정 ${list.length}건 ${won(t)}`);render()})});
  document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{S.fTab=b.dataset.ft;render()});
  on('eAdd',()=>{const a=num('eAmt'),p=$('ePayee').value.trim();if(!a||!p){alertMsg('내용과 금액을 입력해 주세요.');return}
-  S.expenses.push({id:uid(),date:today(),cat:$('eCat').value,amount:a,payee:p,by:S.user,status:'작성',appr:null});log('지출 신청: '+p+' '+won(a));render()});
+  S.expenses.push({id:uid(),date:today(),cat:$('eCat').value,amount:a,payee:p,by:S.user,status:'작성',appr:null});finRec('지출 신청 '+p,'',won(a));log('지출 신청: '+p+' '+won(a));render()});
  document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const e=S.expenses.find(x=>x.id===b.dataset.ap);
   if(e.by===S.user){flash=['bad','본인이 신청한 지출은 승인할 수 없습니다. 다른 승인권자(목사님 또는 승인 안수집사님)가 승인해야 합니다.'];render();return}
-  confirmBox('지출 승인',`${e.payee} ${won(e.amount)}을 승인할까요? 승인만으로는 장부에 기록되지 않습니다.`,()=>{e.status='승인';e.appr=S.user;log('지출 승인: '+e.payee);flash=['ok','승인했습니다. 재정 담당이 지급 처리하면 장부에 기록됩니다.'];render()})});
- document.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>{const e=S.expenses.find(x=>x.id===b.dataset.rj);confirmBox('지출 반려',`${e.payee} 신청을 반려할까요?`,()=>{e.status='반려';log('지출 반려: '+e.payee);render()})});
+  confirmBox('지출 승인',`${e.payee} ${won(e.amount)}을 승인할까요? 승인만으로는 장부에 기록되지 않습니다.`,()=>{finRec('지출 승인 '+e.payee+' '+won(e.amount),e.status,'승인');e.status='승인';e.appr=S.user;log('지출 승인: '+e.payee);flash=['ok','승인했습니다. 재정 담당이 지급 처리하면 장부에 기록됩니다.'];render()})});
+ document.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>{const e=S.expenses.find(x=>x.id===b.dataset.rj);confirmBox('지출 반려',`${e.payee} 신청을 반려할까요?`,()=>{finRec('지출 반려 '+e.payee+' '+won(e.amount),e.status,'반려');e.status='반려';log('지출 반려: '+e.payee);render()})});
  document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{const e=S.expenses.find(x=>x.id===b.dataset.pay);
   if(bal('bank')<e.amount){flash=['bad','통장 잔액이 부족합니다.'];render();return}
-  confirmBox('지급 처리',`${e.payee}에 ${won(e.amount)}을 지급 처리합니다. 장부에 지출로 기록됩니다.`,()=>{e.status='지급';postExp(e);log('지출 지급: '+e.payee);flash=['ok','지급 처리되어 장부에 기록했습니다.'];render()})});
+  confirmBox('지급 처리',`${e.payee}에 ${won(e.amount)}을 지급 처리합니다. 장부에 지출로 기록됩니다.`,()=>{finRec('지출 지급 '+e.payee+' '+won(e.amount),e.status,'지급');e.status='지급';postExp(e);log('지출 지급: '+e.payee);flash=['ok','지급 처리되어 장부에 기록했습니다.'];render()})});
  on('trGo',()=>{const a=num('trAmt');if(!a||a>bal('cash')){alertMsg('현금 잔액 안에서 금액을 입력해 주세요.');return}
-  confirmBox('내부 이체',`현금 ${won(a)}을 통장에 입금한 것으로 기록합니다.`,()=>{S.txns.push({id:uid(),date:today(),kind:'transfer',src:'현금 → 농협 통장',amount:a,entries:[['cash',-a],['bank',a]]});log('내부 이체 '+won(a));render()})});
+  confirmBox('내부 이체',`현금 ${won(a)}을 통장에 입금한 것으로 기록합니다.`,()=>{S.txns.push({id:uid(),date:today(),kind:'transfer',src:'현금 → 농협 통장',amount:a,entries:[['cash',-a],['bank',a]]});finRec('현금 → 통장 이체','',won(a));log('내부 이체 '+won(a));render()})});
  document.querySelectorAll('[data-b]').forEach(el=>el.oninput=()=>{S.bulletin[el.dataset.b]=el.value;save();const p=document.querySelector('.paper');if(p&&el.tagName!=='INPUT'||el.type==='date'){}clearTimeout(window._bt);window._bt=setTimeout(()=>{const f=document.activeElement&&document.activeElement.dataset.b,pos=document.activeElement.selectionStart;render();const n=document.querySelector(`[data-b="${f}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},400)});
  document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{S.oTab=b.dataset.ot;render()});
  document.querySelectorAll('[data-od]').forEach(b=>b.onclick=()=>{S.oDate=b.dataset.od;S.oTab='week';render()});
@@ -2353,7 +2356,7 @@ function bind(){
  document.querySelectorAll('[data-pick]').forEach(el=>el.onchange=()=>{IMP[Number(el.dataset.pick)].donor=el.value;render()});
  on('impCancel',()=>{IMP=null;UPL=null;render()});
  on('impGo',()=>{const ok=IMP.filter(r=>r.st==='ok'||(r.st==='pick'&&r.donor));const t=ok.reduce((s,r)=>s+r.amount,0);
-  confirmBox('엑셀 올리기',`${ok.length}건, ${won(t)}을 '작성' 상태로 올립니다. 주간 입력에서 확정해야 장부에 반영됩니다.`,()=>{ok.forEach(r=>S.offerings.push({id:uid(),date:r.date,donor:r.donor,type:r.type,amount:r.amount,method:r.method,status:'작성'}));log(`엑셀 일괄 등록 ${ok.length}건 ${won(t)}`);flash=['ok',`${ok.length}건을 올렸습니다. 주간 입력에서 날짜를 골라 확정하세요.`];IMP=null;UPL=null;S.oDate=ok.map(r=>r.date).sort().pop();render()})});
+  confirmBox('엑셀 올리기',`${ok.length}건, ${won(t)}을 '작성' 상태로 올립니다. 주간 입력에서 확정해야 장부에 반영됩니다.`,()=>{ok.forEach(r=>S.offerings.push({id:uid(),date:r.date,donor:r.donor,type:r.type,amount:r.amount,method:r.method,status:'작성'}));finRec('헌금 엑셀 등록 '+ok.length+'건','',won(t));log(`엑셀 일괄 등록 ${ok.length}건 ${won(t)}`);flash=['ok',`${ok.length}건을 올렸습니다. 주간 입력에서 날짜를 골라 확정하세요.`];IMP=null;UPL=null;S.oDate=ok.map(r=>r.date).sort().pop();render()})});
  on('repBtn',()=>{const t=S.eTab||'month';showReport(t==='duty'?reportDuty():t==='year'?reportYear():reportMonth())});
  {const lb=$('pcLockBtn');if(lb)lb.onclick=()=>{if(!permBoss())return;if(!S.pcLock){const miss=PC_NAMES().filter(n=>!(S.pcAuth&&S.pcAuth[n]));confirmBox('PC 로그인 잠금 켜기',(miss.length?`아직 비밀번호를 안 만든 분: ${miss.join(', ')}\n이분들은 처음 들어올 때 휴대폰 뒷번호로 만들게 돼요.\n\n`:'')+'잠금을 켜면 명단에 있는 분만 비밀번호로 PC에 들어와요.',()=>{S.pcLock=true;localStorage.setItem('npc-pc',JSON.stringify({n:'이명선',exp:Date.now()+12*3600e3}));log('PC 로그인 잠금 켬');save();render()},'잠금 켜기')}else{S.pcLock=false;log('PC 로그인 잠금 끔');save();render()}}}
  {const db=$('dlBackup');if(db)db.onclick=()=>{if(!permBoss())return;const d=today();S.lastDl=d;log('백업 내려받기');save();const blob=new Blob([JSON.stringify({saved:new Date().toISOString(),data:S})],{type:'application/json'});const u=URL.createObjectURL(blob);const x=document.createElement('a');x.href=u;x.download=`늘푸른교회-백업-${d}.json`;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);render()}}
