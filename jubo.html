@@ -194,6 +194,7 @@ ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내
 <button class="main" id="print">🖨 인쇄하기 (A4 양면)</button>
 <button id="next">➡ 다음 주 주보 시작</button>
 <button id="tmpsave">💾 임시 저장</button><button id="tmpload">↩ 임시 저장 불러오기</button>
+<button id="srv">☁ 서버에 올린 주보 가져오기</button>
 <button id="exp">📤 파일로 저장 (다른 PC로 옮기기)</button>
 <label style="display:block;margin:6px 0">📂 파일 불러오기<input type="file" class="imp" accept=".json"></label>
 <div class="tip"><b>인쇄는 이렇게</b><br>1. 위의 <b>인쇄하기</b>를 누릅니다.<br>2. <b>설정 더보기</b>에서 <b>양면 인쇄</b>를 켭니다. (한 번 켜면 보통 다음에도 그대로예요)<br>3. <b>인쇄</b>를 누르고, 나온 종이를 반으로 접습니다.<label class="fliplab"><input type="checkbox" id="flip" ${flip()?'checked':''}> 뒷면이 거꾸로 나왔어요 (체크하고 다시 인쇄)</label></div>
@@ -293,6 +294,10 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='tmpsave'){try{const at=new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});localStorage.setItem('npc-jubo-tmp',JSON.stringify({at,D}));alert('임시 저장했어요. ('+at+')')}catch(_){alert('저장 공간이 부족해요. 아래 「백업 → 파일로 저장」을 눌러 주세요.')}}
  if(t.id==='tmpload'){let x=null;try{x=JSON.parse(localStorage.getItem('npc-jubo-tmp'))}catch(_){}
   if(!x)alert('임시 저장한 것이 아직 없어요.');else if(confirm(x.at+'에 임시 저장한 내용으로 되돌릴까요?\n지금 화면 내용은 바뀝니다.')){D={...DEF,...x.D};save();form();draw()}}
+ if(t.id==='srv'){let S2,L;try{S2=JSON.parse(localStorage.getItem(APP_KEY))}catch(_){}L=(S2&&S2.papers)||[];
+  if(!L.length){alert('서버에 올린 주보가 아직 없어요.\n주보를 만든 PC에서 「📲 저장해서 성도앱에 올리기」를 먼저 눌러 주세요.\n(앱 화면을 한 번 열어 두면 최신 내용이 와요)');return}
+  const d=prompt('가져올 주보 날짜를 적어 주세요.\n'+L.map(x=>x.d).join('\n'),L[0].d);if(!d)return;const x=L.find(y=>y.d===d.trim());if(!x){alert('그 날짜의 주보가 없어요.');return}
+  if(confirm(x.d+' 주보를 가져올까요?\n지금 화면 내용은 바뀝니다.')){D={...DEF,...x.D};if(x.color!=null){try{localStorage.setItem('npc-jubo-color',x.color)}catch(_){}}save();location.reload()}}
  if(t.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='주보 '+D.date+'.json';a.click()}
  if(t.id==='reset'&&confirm('입력한 내용을 지우고 처음 상태로 돌릴까요?')){D={...DEF};D.date=ymd(new Date(Date.now()+(7-new Date().getDay())%7*864e5));autoFill();save();form();draw()}});
 /* 그림 파일을 끌어다 놓기 */
