@@ -1309,7 +1309,7 @@ function subCandy(){const a=A(),m=candyMine(),i=m[today()],B=bible(),past=Object
  return `<div class="candy ${a.cdAnim?'shake':''}">
  ${i==null?`<div class="jar" aria-hidden="true">🍬<span>🍭</span><span>🍬</span></div><p class="cdt">오늘의 말씀사탕을 뽑아 보세요</p><p class="tiny">하루에 한 번, 위로·약속·감사·용기의 말씀 532가지 중 하나가 나와요</p><button class="btn cdgo" id="cdGo">🍬 사탕 뽑기</button>`
  :`<div class="cdcard ${a.cdNew?'pop':''}"><div class="tiny">${Number(today().slice(5,7))}월 ${Number(today().slice(8))}일 나의 말씀사탕</div><p class="cdv">“${esc(vt(i))}”</p><b class="cdr">${rf(i)}</b></div>
- <div class="cdbtns"><button class="btn sm" id="cdShare">💬 카톡으로 보내기</button><button class="btn sm ghost" id="cdMem">📌 내 암송에 담기</button><button class="btn sm ghost" id="cdPost">❤ 나눔에 올리기</button></div>
+ <div class="cdbtns"><button class="btn sm" id="cdShare">💬 카톡으로 보내기</button><button class="btn sm" id="cdCard">🖼 카드로 만들기</button><button class="btn sm ghost" id="cdMem">📌 내 암송에 담기</button><button class="btn sm ghost" id="cdPost">❤ 나눔에 올리기</button></div>
  <p class="tiny" style="text-align:center;margin-top:10px">🌙 내일 또 새로운 사탕이 기다려요</p>`}</div>
  ${past.length?`<div class="sec-h"><b>🍯 내 사탕함</b><span class="tiny">${past.length+(i!=null?1:0)}개</span></div>${past.slice(0,30).map(d=>`<div class="ph-card"><div class="tiny">${Number(d.slice(5,7))}월 ${Number(d.slice(8))}일 · ${rf(m[d])}</div><p style="margin:4px 0 0">${esc(vt(m[d]))}</p></div>`).join('')}`:''}
  <p class="tiny">성경전서 개역개정판 © 대한성서공회 · 허락을 받아 사용</p>`}
@@ -2365,6 +2365,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  on('praGo',()=>{const q=praiseParse(a.prDraft||''),sv=a.prSvc||prSvcOf(a.prDraft||'',q.date);if(!q.date){alertMsg('날짜를 맨 위에 적어 주세요. (예: 12월 13일)');return}if(!q.items.length){alertMsg('찬양 제목이나 유튜브 주소를 찾지 못했어요.');return}S.praise=(S.praise||[]).filter(x=>!(x.date===q.date&&prSvc(x)===sv));S.praise.push({date:q.date,svc:sv,items:q.items,by:me().name,byU:S.user,at:Date.now()});S.praise=S.praise.sort((x,y)=>x.date<y.date?-1:1).slice(-30);a.prDraft='';a.prEdit=false;a.prSvc=null;log('예배 찬양 올림: '+q.date);save();re()});
  on('cdGo',()=>{a.cdAnim=1;re();setTimeout(()=>{candyDraw();a.cdAnim=0;a.cdNew=1;re();setTimeout(()=>{a.cdNew=0},900)},1100)});
  const cdNow=()=>{const i=candyMine()[today()];if(i==null)return null;const[b,c,v]=CANDY[i];return {b,c,v,t:bible()[b][2][c][v],r:ref(b,c,v)}};
+ on('cdCard',()=>{const j=candyMine()[today()];if(j==null)return;const[b,c,v]=CANDY[j];vcOpen(b,c,v)});
  on('cdShare',async()=>{const x=cdNow();if(!x)return;const txt=`🍬 오늘의 말씀사탕
 "${x.t}"
 - ${x.r}
