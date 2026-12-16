@@ -97,6 +97,17 @@ module.exports = async (req, res) => {
       if (!q || q.status !== '접수' || !(Date.now() - ts < 3 * 864e5)) return res.status(200).send('{"ok":false,"why":"no request"}');
       const pu = P.u1, subs = pu && pu.on !== 0 ? (pu.subs || []) : [];
       if (subs.length && await once(`preq|${q.id}`)) out.sent.push(await send(subs, { title: `🙏 ${q.kind} 요청이 왔어요`, body: `${q.by || '성도'}님이 보냈어요. 눌러서 확인해 주세요.`, tag: 'npc-preq', url: './index.html?go=todo#app' }));
+    } else if (b.type === 'chat' && b.id && b.room) { // 채팅 새 메시지 → 그 방 사람들(보낸 사람 빼고). 내용은 저장된 메시지에서만 가져옴
+      const mr = await fetch(SB + '/rest/v1/chat_msg?id=eq.' + encodeURIComponent(b.id) + '&room=eq.' + encodeURIComponent(b.room) + '&select=uid,name,body,imgs,ts,del', { headers: H });
+      const mj = await mr.json(); const cm = Array.isArray(mj) && mj[0];
+      if (!cm || cm.del || !(Date.now() - Date.parse(cm.ts) < 10 * 60e3)) return res.status(200).send('{"ok":false,"why":"no msg"}');
+      const G = (S.groups || []).find(g => g.id === b.room), mem = S.members || [], acc = S.accounts || [];
+      if (!G || !G.ch2) return res.status(200).send('{"ok":false,"why":"chat off"}');
+      const who = new Set(); const mids = new Set([...(G.members || []), G.leader].filter(Boolean));
+      mids.forEach(mid => { const m = mem.find(x => x.id === mid); if (m) acc.filter(a => (a.name || '').split(' ')[0] === m.name).forEach(a => who.add(a.id)); });
+      const subs = Object.keys(P).filter(u => u !== cm.uid && P[u] && P[u].on !== 0 && P[u].chat !== 0 && who.has(u)).flatMap(u => P[u].subs || []);
+      const txt = String(cm.body || ((cm.imgs || []).length ? '📷 사진' : '')).slice(0, 40);
+      if (subs.length && await once(`chat|${b.id}`)) out.sent.push(await send(subs, { title: `💬 ${G.name}`, body: `${cm.name}: ${txt}`, tag: 'npc-chat-' + G.id, url: './index.html#app' }));
     } else if (b.type === 'post' && b.id) { // 새 글 → 소리 없는 알림. 보낸 사람 말은 믿지 않고, 저장된 글에서만 내용을 가져옴
       const G = (S.groups || []).find(g => g.id === b.gid), mem = S.members || [], acc = S.accounts || [];
       const post = findPost(S, G, b); if (!post) return res.status(200).send('{"ok":false,"why":"no post"}');

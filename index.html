@@ -1680,9 +1680,10 @@ const FZ=[1,1.15,1.3],FZN=['보통','크게','아주 크게'];
 function fzIdx(){try{return Number(localStorage.getItem('npc-fz'))||0}catch(_){return 0}}
 // 👀 오늘 방문 (운영 관리자만): 성도앱 접속 + 둘러 보기 방문
 let _vc={at:0,d:null};
-function todayCard(){if(S.user!=='u0')return '';const d=today(),by={};Object.entries(S.seen||{}).forEach(([k,x])=>{if(x.d!==d)return;const key=x.mid||k;if(!by[key]||(by[key].hm||'')<(x.hm||''))by[key]=x});const L=Object.values(by).sort((a,b)=>(b.hm||'').localeCompare(a.hm||''));
+function todayCard(){if(me().role==='guest')return '';const d=today(),by={};Object.entries(S.seen||{}).forEach(([k,x])=>{if(x.d!==d)return;const key=x.mid||k;if(!by[key]||(by[key].hm||'')<(x.hm||''))by[key]=x});const L=Object.values(by).sort((a,b)=>(b.hm||'').localeCompare(a.hm||''));
  if(Date.now()-_vc.at>60000){_vc.at=Date.now();fetch('/api/visit?count=1').then(r=>r.json()).then(j=>{if(j&&typeof j.today==='number'){const ch=JSON.stringify(j)!==JSON.stringify(_vc.d);_vc.d=j;if(ch)render()}}).catch(()=>{})}
  const open=A().todayOpen,v=_vc.d;
+ if(S.user!=='u0')return `<div class="ph-card" style="padding:10px 14px"><b>👀 오늘 방문</b> <span style="margin-left:6px">성도앱 <b>${L.length}명</b> · 둘러 보기 <b>${v?v.today+'명':'-'}</b></span></div>`;
  return `<div class="ph-card"><div class="row-between"><b>👀 오늘 방문</b><button class="btn sm ghost" data-today>${open?'접기':'이름 보기'}</button></div>
  <div style="margin-top:4px">성도앱 <b>${L.length}명</b> · 둘러 보기 <b>${v?v.today+'명':'-'}</b></div>
  ${open?L.map(x=>`<div class="row-between tiny" style="padding:2px 0"><b>${esc(x.name||'')}</b><span>${esc(x.hm||'')}</span></div>`).join('')+`<p class="tiny">둘러 보기는 이름 없이 숫자만 세요${v?` (지금까지 ${v.total}명)`:''}. 나에게만 보여요.</p>`:''}</div>`}
@@ -2221,12 +2222,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function appGroup(){const a=A(),canPost=['pastor','staff'].includes(me().role);
  if(a.group){const g=grps().find(x=>x.id===a.group);const pv=a.votes[g.id];const inRoom=g.cat==='교류방'&&(g.members.includes(myMid())||canSeeG(g));const lead=me().role==='pastor'||isLeader(g);const gp=lead||inRoom||g.members.includes(myMid());
   const canChat=g.cat!=='전체'&&gp;const gv=canChat?(a.gview||'feed'):'feed';
-  const canRen=g.cat!=='전체'&&!g.auto&&(me().role==='pastor'||isLeader(g)||opAdm()||(ngMgr()&&ngG(g)));const head=`<div class="rd-top"><button class="lnk" id="gBack">‹ 소통방</button><b>${esc(g.name)}${canRen?' <button class="lnk" id="gRen" aria-label="이름 바꾸기">✏️</button>':''}</b><span class="tiny">${gCount(g)}명</span></div>${canRen&&a.gRen===g.id?`<div class="ph-card"><b>방 이름 바꾸기</b><input class="ph-in" id="gRenIn" value="${esc(g.name)}" maxlength="20"><div class="row-between"><button class="lnk" id="gRenNo">취소</button><button class="btn sm" id="gRenGo">저장</button></div></div>`:''}${canChat?`<div class="seg sm" style="margin-bottom:8px"><button data-gview="feed" class="${gv==='feed'?'on':''}">📋 소식·일정</button><button data-gview="chat" class="${gv==='chat'?'on':''}">💬 채팅${(g.chat||[]).length?' '+g.chat.length:''}</button></div>`:''}`;
+  const canRen=g.cat!=='전체'&&!g.auto&&(me().role==='pastor'||isLeader(g)||opAdm()||(ngMgr()&&ngG(g)));const head=`<div class="rd-top"><button class="lnk" id="gBack">‹ 소통방</button><b>${esc(g.name)}${canRen?' <button class="lnk" id="gRen" aria-label="이름 바꾸기">✏️</button>':''}</b><span class="tiny">${gCount(g)}명</span>${g.ch2&&gp?`<button class="btn sm" data-chopen="${g.id}" style="margin-left:6px">💬 채팅</button>`:''}</div>${canRen&&a.gRen===g.id?`<div class="ph-card"><b>방 이름 바꾸기</b><input class="ph-in" id="gRenIn" value="${esc(g.name)}" maxlength="20"><div class="row-between"><button class="lnk" id="gRenNo">취소</button><button class="btn sm" id="gRenGo">저장</button></div></div>`:''}${canChat?`<div class="seg sm" style="margin-bottom:8px"><button data-gview="feed" class="${gv==='feed'?'on':''}">📋 소식·일정</button><button data-gview="chat" class="${gv==='chat'?'on':''}">💬 채팅${(g.chat||[]).length?' '+g.chat.length:''}</button></div>`:''}`;
   if(gv==='chat')return head+chatView(g);
   return `${head}
   <div class="ph-card pin">📌 ${esc(g.pin)}</div>
   ${(gp||g.cat==='전체')&&me().role!=='guest'?gpCompose(g):''}
   ${gpList(g)}
+  ${isPopBoss()&&g.cat!=='전체'?`<div class="ph-card"><b>💬 채팅</b> <span class="tiny">${g.ch2?'켜져 있어요. 방 위쪽 「💬 채팅」으로 들어가요.':'꺼져 있어요.'}</span><div style="margin-top:6px"><button class="btn sm ${g.ch2?'ghost':''}" data-chtog="${g.id}">${g.ch2?'채팅 끄기':'이 방 채팅 켜기'}</button></div></div>`:''}
   ${g.cat==='셀'?ckBoard(g):''}${chalCards(g)}
   ${g.auto?`<div class="ph-card"><div class="tiny">자동 구성: ${autoDesc(g)}</div><div class="tiny" style="margin-top:4px">${g.members.map(id=>esc(mName(id))).join(' · ')||'아직 없음'}</div></div>`:''}${g.cat!=='전체'&&!g.auto?`<div class="ph-card"><div class="tiny">${gLead(g.cat)}: <b>${g.leader?esc(mName(g.leader)):'아직 안 정함'}</b></div><div class="tiny" style="margin-top:4px">${g.members.map(id=>esc(mName(id))).join(' · ')||'아직 구성원이 없습니다'}</div></div>`:''}
   ${ngMgr()&&ngG(g)&&!g.auto?ngManage(g):''}${(me().role==='pastor'||isLeader(g))&&!g.auto&&g.cat!=='전체'?(()=>{const G=grps(),cand=S.members.filter(m=>m.status!=='예시'&&!g.members.includes(m.id)&&!(g.invites||[]).includes(m.id)&&!(ONE(g.cat)&&G.some(x=>x.cat===g.cat&&x.members.includes(m.id)))).sort((a,b)=>a.name.localeCompare(b.name,'ko'));return `<div class="ph-card"><b>성도 초대</b> <span class="tiny">(${gLead(g.cat)}·목사님)</span><select class="ph-in" id="invSel"><option value="">초대할 성도 고르기</option>${cand.map(m=>`<option value="${m.id}">${esc(m.name)} (${esc(m.pos)})</option>`).join('')}</select><button class="btn sm" id="invGo">초대 보내기</button>${(g.invites||[]).length?`<div class="tiny" style="margin-top:6px">수락 기다리는 중: ${g.invites.map(id=>esc(mName(id))).join(', ')}</div>`:''}</div>`})():''}
@@ -2299,7 +2301,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  document.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{const[id,k]=b.dataset.rx.split('|'),p=a.posts.find(x=>x.id===id);if(!p)return;p.rx=p.rx||{};const m=p.rx[k]=p.rx[k]||{};if(m[S.user])delete m[S.user];else m[S.user]={n:myName(),t:Date.now()};save();re()});
  document.querySelectorAll('[data-rxwho]').forEach(b=>b.onclick=()=>{a.rxWho=a.rxWho===b.dataset.rxwho?null:b.dataset.rxwho;re()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmBox('글 삭제','이 글을 지울까요?',()=>{const p=a.posts.find(x=>x.id===b.dataset.del);if(p&&p.img)phDel([p.img]);a.posts=a.posts.filter(x=>x.id!==b.dataset.del);save();re()},'지우기'));
- document.querySelectorAll('[data-grp]').forEach(b=>b.onclick=()=>{a.group=b.dataset.grp;a.gSeen=a.gSeen||{};a.gSeen[a.group]=Date.now();save();top()});on('gBack',()=>{a.gview='feed';a.group=null;top()});
+ document.querySelectorAll('[data-grp]').forEach(b=>b.onclick=()=>{a.group=b.dataset.grp;a.gSeen=a.gSeen||{};a.gSeen[a.group]=Date.now();save();top()});on('gBack',()=>{a.gview='feed';a.group=null;top()});document.querySelectorAll('[data-chtog]').forEach(b=>b.onclick=()=>{const g=grps().find(x=>x.id===b.dataset.chtog);if(!g||!isPopBoss())return;g.ch2=g.ch2?0:1;log('채팅 '+(g.ch2?'켜기 ':'끄기 ')+g.name);save();re()});
  document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{const[g,i]=b.dataset.vote.split('|');a.votes[g]=Number(i);re()});
  on('bkGo',()=>{const d=bkData(),t=JSON.stringify(d);const n=new Date(),f=`늘푸른교회 백업 ${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;const u=URL.createObjectURL(new Blob([t],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=f;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},1000);S.lastBackup={at:n.toISOString(),by:me().name};log('백업 받음');save();re();alertMsg('백업 파일을 저장했어요.\n'+f+'\n('+Math.max(1,Math.round(t.length/1024))+' KB)')});
  const bf=$('bkFile');if(bf)bf.onchange=()=>{const f=bf.files&&bf.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{let j;try{j=JSON.parse(rd.result)}catch(_){alertMsg('백업 파일을 읽을 수 없어요.');return}if(!j||j._npc!=='늘푸른교회 백업'||!j.data){alertMsg('늘푸른교회 백업 파일이 아니에요.');return}
@@ -2618,6 +2620,7 @@ function bind(){
  
 }
 function alertMsg(t){$('mTitle').textContent='확인해 주세요';$('mText').textContent=t;$('modal').classList.add('on');$('mNo').style.display='none';$('mYes').onclick=()=>{$('modal').classList.remove('on');$('mNo').style.display=''};$('mYes').focus()}
+window.NPCX={get S(){return S},me:()=>me(),myName:()=>myName(),grps:()=>grps(),isLeader:g=>isLeader(g),opAdm:()=>opAdm(),canMod:()=>canMod(),phSb:()=>phSb(),phUpload:(f,n)=>phUpload(f,n),alertMsg:t=>alertMsg(t),confirmBox:(a,b,c,d)=>confirmBox(a,b,c,d)};
 window.fillRole=()=>{const r=$('role');if(!r)return;const h=allUsers().filter(u=>u.id===S.user||!(['pastor','finance'].includes(u.role)&&u.id!=='u0')).map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(u.label||'')}</option>`).join('');if(r._h!==h){r.innerHTML=h;r._h=h}r.value=S.user};fillRole();
 $('role').onchange=e=>{S.user=e.target.value;flash='';if(['member','guest'].includes(me().role)||innerWidth<=600)S.view='app';render()};
 $('repClose').onclick=()=>$('report').classList.remove('on');
@@ -2636,5 +2639,6 @@ document.getElementById('nav').addEventListener('click',e=>{const l=e.target.clo
 try{render();window.__started=true;try{sessionStorage.removeItem('npcR')}catch(_){}}catch(e){try{if(!sessionStorage.getItem('npcR')){sessionStorage.setItem('npcR','1');localStorage.removeItem('npc-test1');location.reload()}else __showErr('시작 오류: '+e.message)}catch(_){__showErr('시작 오류: '+e.message)}}
 }
 </script>
+<script src="chat.js"></script>
 </body>
 </html>
