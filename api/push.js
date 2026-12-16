@@ -101,6 +101,13 @@ module.exports = async (req, res) => {
       const where = b.gid === 'share' ? '나눔' : G ? (G.cat === '전체' ? '소통방' : G.name) : '소통방';
       const txt = String(post.text || '📷 사진').slice(0, 40);
       if (subs.length && await once(`post|${b.id}`)) out.sent.push(await send(subs, { title: `💬 ${where}에 새 글이 있어요`, body: (post.who ? post.who + ': ' : '') + txt, tag: 'npc-new', silent: true, url: './index.html#app' }));
+    } else if (b.type === 'cmt' && b.id && b.gid) { // 내 글에 댓글 → 글쓴이에게만 소리 없는 알림. 내용은 저장된 데이터에서만 가져옴
+      const G = (S.groups || []).find(g => g.id === b.gid); const c = G && (G.cmts || []).find(x => x.id === b.id);
+      if (!c) return res.status(200).send('{"ok":false,"why":"no comment"}');
+      const posts = G.posts || []; const post = posts.find((x, i) => Array.isArray(x) && (x[6] === c.k || (!x[6] && String(i) === c.k)));
+      const uid = post && post[5]; if (!uid || uid === c.byU) return res.status(200).send('{"ok":true,"sent":[]}');
+      const pu = P[uid]; const subs = pu && pu.on !== 0 && pu.quiet !== 0 ? (pu.subs || []) : [];
+      if (subs.length && await once(`cmt|${c.id}`)) out.sent.push(await send(subs, { title: `💬 ${c.by}님이 내 글에 댓글을 남겼어요`, body: String(c.text || '').slice(0, 60), tag: 'npc-cmt', silent: true, url: './index.html#app' }));
     } else if (b.type === 'test' && b.uid && b.ep) {
       const p = P[b.uid]; const subs = (p && p.subs || []).filter(s => s.endpoint === b.ep);
       out.sent.push(await send(subs, { title: '🔔 예배 알림이 켜졌어요', body: '예배 시작 전에 이렇게 알려 드릴게요.', tag: 'test' }));
