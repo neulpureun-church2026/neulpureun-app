@@ -3,6 +3,11 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 function parse(html) {
   const out = [], re = /"videoRenderer":\{"videoId":"([\w-]{11})"[\s\S]*?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/g;
   let m; while ((m = re.exec(html)) && out.length < 12) { let t = m[2]; try { t = JSON.parse('"' + t + '"'); } catch (_) {} if (!out.some(x => x.id === m[1])) out.push({ id: m[1], title: t }); }
+  // 유튜브 새 화면 방식(lockupViewModel)과 제목 위치가 다른 경우도 읽음
+  const re2 = /"contentId":"([\w-]{11})"[\s\S]{0,1500}?"title":\{"content":"((?:[^"\\]|\\.)*)"/g;
+  while ((m = re2.exec(html)) && out.length < 12) { let t = m[2]; try { t = JSON.parse('"' + t + '"'); } catch (_) {} if (!out.some(x => x.id === m[1])) out.push({ id: m[1], title: t }); }
+  const re3 = /"videoId":"([\w-]{11})"[\s\S]{0,800}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/g;
+  while ((m = re3.exec(html)) && out.length < 12) { let t = m[2]; try { t = JSON.parse('"' + t + '"'); } catch (_) {} if (!out.some(x => x.id === m[1])) out.push({ id: m[1], title: t }); }
   return out;
 }
 const norm = s => String(s || '').toLowerCase().replace(/[\s\[\]()<>【】.,!?'"~\-+&|·]/g, '');
@@ -13,8 +18,8 @@ module.exports = async (req, res) => {
   try {
     const tries = [`${q} ${pref}`, `${q} 아이자야씩스티원`, `${q} F.I.A`, `${q} 찬양`];
     for (const s of tries) {
-      const r = await fetch('https://www.youtube.com/results?search_query=' + encodeURIComponent(s) + '&hl=ko&gl=KR', { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1' } });
-      const L = parse(await r.text());
+      const r = await fetch('https://www.youtube.com/results?search_query=' + encodeURIComponent(s) + '&hl=ko&gl=KR&sp=EgIQAQ%253D%253D', { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' } });
+      const html = await r.text(); const L = parse(html); if (!L.length) out.why = 'status ' + r.status + ' len ' + html.length;
       if (!out.list.length) out.list = L.slice(0, 5);
       const k = norm(q).slice(0, 6);
       const fia = L.find(x => /피아|f\.?i\.?a/i.test(x.title) && norm(x.title).includes(k));
