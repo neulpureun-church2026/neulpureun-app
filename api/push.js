@@ -91,6 +91,12 @@ module.exports = async (req, res) => {
       if (subs.length && await once(`live|${k.ds}|${cs.id}`)) out.sent.push(await send(subs, liveMsg(L.title)));
     } else if (b.type === 'join') { // 새 입장 요청
       await notifyJoin(S, P, out);
+    } else if (b.type === 'preq' && b.id) { // 기도·심방·상담 요청 → 담임목사님께만. 내용은 잠금 화면에 안 보이게 종류와 보낸 분만 알려 줌
+      const q = (S.preqs || []).find(x => x.id === b.id);
+      const ts = q && Date.parse(q.date + 'T00:00:00+09:00');
+      if (!q || q.status !== '접수' || !(Date.now() - ts < 3 * 864e5)) return res.status(200).send('{"ok":false,"why":"no request"}');
+      const pu = P.u1, subs = pu && pu.on !== 0 ? (pu.subs || []) : [];
+      if (subs.length && await once(`preq|${q.id}`)) out.sent.push(await send(subs, { title: `🙏 ${q.kind} 요청이 왔어요`, body: `${q.by || '성도'}님이 보냈어요. 눌러서 확인해 주세요.`, tag: 'npc-preq', url: './index.html?go=todo#app' }));
     } else if (b.type === 'post' && b.id) { // 새 글 → 소리 없는 알림. 보낸 사람 말은 믿지 않고, 저장된 글에서만 내용을 가져옴
       const G = (S.groups || []).find(g => g.id === b.gid), mem = S.members || [], acc = S.accounts || [];
       const post = findPost(S, G, b); if (!post) return res.status(200).send('{"ok":false,"why":"no post"}');
