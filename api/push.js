@@ -58,11 +58,12 @@ function findPost(S, G, b) { // 30분 안에 올라온 저장된 글만
 async function notifyChat(S, P, out, cm, room, id) {
   const G = (S.groups || []).find(g => g.id === room), mem = S.members || [], acc = S.accounts || [];
   if (!G || !G.ch2) return false;
+  const all = G.cat === '전체'; // 교회 전체 방: 모두에게(소리 없이)
   const who = new Set(); const mids = new Set([...(G.members || []), G.leader].filter(Boolean));
-  mids.forEach(mid => { const m = mem.find(x => x.id === mid); if (m) acc.filter(a => (a.name || '').split(' ')[0] === m.name).forEach(a => who.add(a.id)); });
-  const subs = Object.keys(P).filter(u => u !== cm.uid && P[u] && P[u].on !== 0 && P[u].chat !== 0 && who.has(u)).flatMap(u => P[u].subs || []);
+  if (!all) mids.forEach(mid => { const m = mem.find(x => x.id === mid); if (m) acc.filter(a => (a.name || '').split(' ')[0] === m.name).forEach(a => who.add(a.id)); });
+  const subs = Object.keys(P).filter(u => u !== cm.uid && P[u] && P[u].on !== 0 && P[u].chat !== 0 && (all || who.has(u))).flatMap(u => P[u].subs || []);
   const c = cm.card && cm.card.t, txt = String(cm.body || (c === 'map' ? '📍 장소를 보냈어요' : c === 'music' ? '🎵 찬양을 보냈어요' : (cm.files || []).length ? '📎 파일' : (cm.imgs || []).length ? '📷 사진' : '')).slice(0, 40);
-  if (subs.length && await once(`chat|${id}`)) out.sent.push(await send(subs, { title: `💬 ${G.name}`, body: `${cm.name}: ${txt}`, tag: 'npc-chat-' + G.id, url: './index.html#app' }));
+  if (subs.length && await once(`chat|${id}`)) out.sent.push(await send(subs, { title: `💬 ${G.name}`, body: `${cm.name}: ${txt}`, tag: 'npc-chat-' + G.id, silent: all, url: './index.html#app' }));
   return true;
 }
 // 예약 메시지: 보낼 시각이 지난 것을 채팅에 올리고 알림 (5분마다 cron이 부름)

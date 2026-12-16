@@ -13,7 +13,7 @@ const timeS=ts=>{const d=new Date(ts);const h=d.getHours();return (h<12?'오전 
 const dayS=ts=>{const d=new Date(ts),w='일월화수목금토'[d.getDay()];return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+w+')'};
 const dayK=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 const staff=g=>me().role==='pastor'||isLeader(g)||opAdm()||canMod();
-const memNames=g=>[...new Set((g.members||[]).concat(g.leader?[g.leader]:[]).map(id=>(SS().members.find(m=>m.id===id)||{}).name||"").filter(Boolean))];
+const memNames=g=>g.cat==='전체'?[...new Set(SS().members.filter(m=>m.status!=='예시').map(m=>m.name))]:[...new Set((g.members||[]).concat(g.leader?[g.leader]:[]).map(id=>(SS().members.find(m=>m.id===id)||{}).name||"").filter(Boolean))];
 function ensureCss(){if($c('chCss'))return;const s=document.createElement('style');s.id='chCss';s.textContent=`
 #chOv{position:fixed;inset:0;z-index:10002;background:#b9ccd8;display:flex;flex-direction:column;max-width:900px;margin:0 auto}
 #chOv .chh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #dde;flex:0 0 auto}
