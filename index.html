@@ -1182,6 +1182,11 @@ function bindApp2(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};c
  if($('phUp'))$('phUp').onchange=e=>{const g=a.group;[...e.target.files].slice(0,6).forEach(f=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);a.photos[g]=[c.toDataURL('image/jpeg',.7)].concat(a.photos[g]||[]).slice(0,6);URL.revokeObjectURL(u);re()};img.src=u})};
 }
 
+const PRX=[['🙏','아멘'],['❤','사랑해요'],['👍','좋아요']];
+function pmx(x,i){const a=A(),R=x.rx||{},guest=me().role==='guest',cm=x.cm||[],open=a.pmC===i;
+ const cnt=e=>Object.values(R).filter(v=>v===e).length+(e==='🙏'?(x.amen||0):0);
+ return `<div class="row-between" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span style="display:flex;gap:6px">${PRX.map(([e,t])=>`<button class="lnk" data-prx="${i}|${e}" style="padding:4px 10px;border-radius:14px;border:1px solid ${R[S.user]===e?'#2a9d8f':'#dde5e2'};${R[S.user]===e?'background:#e6f4f1':''}">${e} ${t} ${cnt(e)}</button>`).join('')}</span><button class="lnk" data-pcm="${i}">💬 댓글 ${cm.length}</button></div>
+ ${open?`<div style="margin-top:8px">${cm.map(c=>`<div class="drow" style="align-items:flex-start"><span><b>${esc(c.by)}</b> ${esc(c.text)}</span>${(c.byU===S.user||me().role==='pastor')?`<button class="lnk tiny" data-pcdel="${i}|${c.id}">지우기</button>`:''}</div>`).join('')||'<div class="tiny">첫 댓글을 남겨 보세요.</div>'}${guest?'':`<div style="display:flex;gap:6px;margin-top:6px"><input class="ph-in" id="pcIn${i}" placeholder="댓글 쓰기" style="flex:1;margin:0"><button class="btn sm" data-pcsend="${i}">올리기</button></div>`}</div>`:''}`}
 function pastorCard(){const a=A(),list=S.pmsg||[],isP=me().role==='pastor',p=list[0];
  if(a.writing)return `<div class="ph-card pw"><div class="row-between"><b>목사님 말씀 쓰기</b><button class="lnk" id="pwCancel">취소</button></div>
  <input class="ph-in" id="pwTitle" placeholder="제목 (예: 감사로 한 주를 엽니다)" value="${esc(a.pwT||'')}">
@@ -1192,8 +1197,8 @@ function pastorCard(){const a=A(),list=S.pmsg||[],isP=me().role==='pastor',p=lis
  return `<div class="sec-h"><b>목사님 말씀</b>${isP?'<button class="lnk" id="pwOpen">✎ 말씀 쓰기</button>':''}</div>
  ${p?`<div class="ph-card pm"><div class="tiny">${esc(p.date.slice(5).replace('-','/'))} · ${esc(p.by)}</div><b class="pm-t">${esc(p.title)}</b>
  ${p.ref?`<div class="pm-v">"${esc(p.verse)}" <span class="tiny">(${esc(p.refLabel)})</span></div>`:''}<p>${esc(p.body)}</p>
- <div class="row-between"><button class="lnk" data-pamen="0">아멘 ${p.amen||0}</button>${list.length>1?`<button class="lnk" id="pmMore">${a.pmAll?'접기':'지난 말씀 '+(list.length-1)+'개'}</button>`:''}</div></div>
- ${a.pmAll?list.slice(1).map((x,i)=>`<div class="ph-card"><div class="tiny">${esc(x.date.slice(5).replace('-','/'))}</div><b>${esc(x.title)}</b>${x.ref?`<div class="tiny">${esc(x.refLabel)}</div>`:''}<p>${esc(x.body)}</p><button class="lnk" data-pamen="${i+1}">아멘 ${x.amen||0}</button></div>`).join(''):''}`
+ ${pmx(p,0)}${list.length>1?`<div style="margin-top:6px"><button class="lnk" id="pmMore">${a.pmAll?'접기':'지난 말씀 '+(list.length-1)+'개'}</button></div>`:''}</div>
+ ${a.pmAll?list.slice(1).map((x,i)=>`<div class="ph-card"><div class="tiny">${esc(x.date.slice(5).replace('-','/'))}</div><b>${esc(x.title)}</b>${x.ref?`<div class="tiny">${esc(x.refLabel)}</div>`:''}<p>${esc(x.body)}</p>${pmx(x,i+1)}</div>`).join(''):''}`
  :`<div class="ph-card"><span class="tiny">${isP?'아직 올린 말씀이 없습니다. ✎ 말씀 쓰기를 눌러 첫 말씀을 올려 보세요.':'아직 올라온 말씀이 없습니다.'}</span></div>`}`}
 function bindPastor(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};const re=()=>{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y};
  on('pwOpen',()=>{a.writing=true;re()});on('pwCancel',()=>{a.writing=false;re()});
@@ -1202,7 +1207,10 @@ function bindPastor(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f}
   let r=null;if(rf){r=parseRef(rf);if(!r){alertMsg('구절은 "살전 5:18"처럼 적어 주세요.');return}}
   S.pmsg=S.pmsg||[];S.pmsg.unshift({date:today(),by:me().name,title:t,body:b,ref:r,refLabel:r?ref(r[0],r[1],r[2]):'',verse:r?bible()[r[0]][2][r[1]][r[2]]:'',amen:0});
   if(r&&$('pwToday').checked)S.todayVerse={date:today(),r};a.writing=false;a.pwT=a.pwR=a.pwB='';log('목사님 말씀 등록: '+t);alertMsg('말씀을 올렸습니다. 실제 버전에서는 성도들에게 알림이 갑니다.');re()});
- document.querySelectorAll('[data-pamen]').forEach(b=>b.onclick=()=>{const x=S.pmsg[Number(b.dataset.pamen)];x.amen=(x.amen||0)+1;re()});
+ document.querySelectorAll('[data-prx]').forEach(b=>b.onclick=()=>{if(me().role==='guest')return;const[i,e]=b.dataset.prx.split('|'),x=S.pmsg[Number(i)];if(!x)return;x.rx=x.rx||{};x.rx[S.user]=x.rx[S.user]===e?'':e;re()});
+ document.querySelectorAll('[data-pcm]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.pcm);a.pmC=a.pmC===i?null:i;re()});
+ document.querySelectorAll('[data-pcsend]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.pcsend),x=S.pmsg[i],el=$('pcIn'+i),t=el?el.value.trim():'';if(!x||!t||me().role==='guest')return;x.cm=x.cm||[];x.cm.push({id:uid(),by:myName(),byU:S.user,text:t.slice(0,300),ts:Date.now()});re()});
+ document.querySelectorAll('[data-pcdel]').forEach(b=>b.onclick=()=>{const[i,id]=b.dataset.pcdel.split('|'),x=S.pmsg[Number(i)];if(!x||!x.cm)return;x.cm=x.cm.filter(c=>c.id!==id);re()});
  on('pmMore',()=>{a.pmAll=!a.pmAll;re()});
 }
 
