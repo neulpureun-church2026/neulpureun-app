@@ -17,8 +17,10 @@ module.exports = async (req, res) => {
   if (!q) { res.status(400).json(out); return; }
   try {
     const tries = [`${q} ${pref}`, `${q} 아이자야씩스티원`, `${q} F.I.A`, `${q} 찬양`];
+    const t0 = Date.now();
     for (const s of tries) {
-      const r = await fetch('https://www.youtube.com/results?search_query=' + encodeURIComponent(s) + '&hl=ko&gl=KR&sp=EgIQAQ%253D%253D', { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' } });
+      if (Date.now() - t0 > 7000) { out.why = (out.why || '') + ' timeout'; break; }
+      const r = await fetch('https://www.youtube.com/results?search_query=' + encodeURIComponent(s) + '&hl=ko&gl=KR&sp=EgIQAQ%253D%253D', { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1; SOCS=CAI' }, signal: AbortSignal.timeout(3500) });
       const html = await r.text(); const L = parse(html); if (!L.length) out.why = 'status ' + r.status + ' len ' + html.length;
       if (!out.list.length) out.list = L.slice(0, 5);
       const k = norm(q).slice(0, 6);
