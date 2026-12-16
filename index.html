@@ -1332,8 +1332,8 @@ function subAbout(){S.church=S.church||Object.assign({},CH_DEF);if(!S.church.add
  <div class="ph-card"><b>예배 시간</b>${c.times?`<div class="svct">${String(c.times).split('\n').filter(s=>s.trim()).map(l=>{const[n,t]=l.split(/\s+[—-]\s+/);return t?`<div class="svcr"><span>${esc(n)}</span><b>${esc(t)}</b></div>`:`<div class="svcr"><span>${esc(l)}</span></div>`}).join('')}</div>`:`<p>${blank}</p>`}</div>
  <div class="ph-card"><b>오시는 길</b><p style="margin:6px 0">${c.address?esc(c.address):blank}</p></div>
  <div class="ph-card"><b>연락처</b><p style="margin:6px 0">${c.phone?esc(c.phone):blank}</p></div>
- ${me().role!=='guest'?`<div class="ph-card"><b>🌿 전도 대상에게 보내기</b><p class="tiny" style="margin:6px 0 10px">교회에 처음 오실 분께 「우리교회 둘러 보기」를 보내요. 로그인 없이 누구나 볼 수 있어요. 예배 시간·오시는 길·주차·옷차림이 들어 있어요.</p><button class="btn kbtn" id="vsShare" style="width:100%;margin-bottom:8px">💬 카톡으로 보내기</button><div style="display:flex;gap:8px"><button class="btn sm ghost" id="vsCopy" style="flex:1">📋 링크 복사</button><button class="btn sm ghost" id="vsQr" style="flex:1">📷 QR 보여 주기</button></div></div>`:''}
- <button class="btn kbtn" id="abShare" style="width:100%;margin-bottom:10px">💬 교회 안내 카톡으로 보내기</button>
+ <div class="ph-card"><b>⛪ 교회 안내 보내기</b><p class="tiny" style="margin:6px 0 10px">위에 있는 예배 시간·오시는 길·연락처를 글로 보내요.</p><button class="btn kbtn" id="abShare" style="width:100%">💬 교회 안내 카톡으로 보내기</button></div>
+ ${me().role!=='guest'?`<div class="ph-card"><b>🌿 전도 대상에게 「둘러 보기」 보내기</b><p class="tiny" style="margin:6px 0 10px">교회에 처음 오실 분께 「우리교회 둘러 보기」를 보내요. 로그인 없이 누구나 볼 수 있어요. 예배 시간·오시는 길·주차·옷차림이 들어 있어요.</p><button class="btn kbtn" id="vsShare" style="width:100%;margin-bottom:8px">💬 카톡으로 보내기</button><div style="display:flex;gap:8px"><button class="btn sm ghost" id="vsCopy" style="flex:1">📋 링크 복사</button><button class="btn sm ghost" id="vsQr" style="flex:1">📷 QR 보여 주기</button></div></div>`:''}
  ${isP?'<button class="btn sm ghost" id="abEdit">✎ 교회 안내 고치기</button>':''}`}
 const VISIT_URL=location.origin.replace(/\/$/,'')+'/visit.html';
 const VS_TXT='⛪ 늘푸른교회에 초대해요\n처음이어도 편하게 오세요. 예배 시간, 오시는 길, 주차, 옷차림을 한 번에 볼 수 있어요 🌿\n\n';
