@@ -2221,7 +2221,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  plDraw()});
 function appGroup(){const a=A(),canPost=['pastor','staff'].includes(me().role);
  if(a.group){const g=grps().find(x=>x.id===a.group);const pv=a.votes[g.id];const inRoom=g.cat==='교류방'&&(g.members.includes(myMid())||canSeeG(g));const lead=me().role==='pastor'||isLeader(g);const gp=lead||inRoom||g.members.includes(myMid());
-  const canChat=g.cat!=='전체'&&gp&&!g.ch2;const gv=canChat?(a.gview||'feed'):'feed';
+  const canChat=false; /* 옛 연습용 채팅 탭은 없앴어요(2026-12-17). 새 채팅은 chat.js */const gv=canChat?(a.gview||'feed'):'feed';
   const canRen=g.cat!=='전체'&&!g.auto&&(me().role==='pastor'||isLeader(g)||opAdm()||(ngMgr()&&ngG(g)));const head=`<div class="rd-top"><button class="lnk" id="gBack">‹ 소통방</button><b>${esc(g.name)}${canRen?' <button class="lnk" id="gRen" aria-label="이름 바꾸기">✏️</button>':''}</b><span class="tiny">${gCount(g)}명</span>${g.ch2&&gp?`<button class="btn sm" data-chopen="${g.id}" style="margin-left:6px">💬 채팅</button>`:''}</div>${canRen&&a.gRen===g.id?`<div class="ph-card"><b>방 이름 바꾸기</b><input class="ph-in" id="gRenIn" value="${esc(g.name)}" maxlength="20"><div class="row-between"><button class="lnk" id="gRenNo">취소</button><button class="btn sm" id="gRenGo">저장</button></div></div>`:''}${canChat?`<div class="seg sm" style="margin-bottom:8px"><button data-gview="feed" class="${gv==='feed'?'on':''}">📋 소식·일정</button><button data-gview="chat" class="${gv==='chat'?'on':''}">💬 채팅${(g.chat||[]).length?' '+g.chat.length:''}</button></div>`:''}`;
   if(gv==='chat')return head+chatView(g);
   return `${head}
