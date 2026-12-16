@@ -56,6 +56,13 @@ function findPost(S, G, b) { // 30분 안에 올라온 저장된 글만
 
 // 채팅 알림: 그 방 사람들(보낸 사람 제외). 채팅이 꺼진 방이면 false
 async function notifyChat(S, P, out, cm, room, id) {
+  if (String(room).startsWith('dm:')) { // 1:1 대화: 상대 한 명에게만, 내용 없이
+    const [, x, y] = String(room).split(':');
+    if (!x || !y || (cm.uid !== x && cm.uid !== y)) return false;
+    const to = cm.uid === x ? y : x, pu = P[to], subs = pu && pu.on !== 0 && pu.chat !== 0 ? (pu.subs || []) : [];
+    if (subs.length && await once(`chat|${id}`)) out.sent.push(await send(subs, { title: `💌 ${cm.name}님의 1:1 메시지`, body: '눌러서 확인해 주세요.', tag: 'npc-dm-' + cm.uid, url: './index.html#app' }));
+    return true;
+  }
   const G = (S.groups || []).find(g => g.id === room), mem = S.members || [], acc = S.accounts || [];
   if (!G || !G.ch2) return false;
   const all = G.cat === '전체'; // 교회 전체 방: 모두에게(소리 없이)

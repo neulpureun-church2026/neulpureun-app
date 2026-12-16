@@ -12,7 +12,7 @@ const myU=()=>SS().user, myN=()=>myName();
 const timeS=ts=>{const d=new Date(ts);const h=d.getHours();return (h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+String(d.getMinutes()).padStart(2,'0')};
 const dayS=ts=>{const d=new Date(ts),w='일월화수목금토'[d.getDay()];return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+w+')'};
 const dayK=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
-const staff=g=>me().role==='pastor'||isLeader(g)||opAdm()||canMod();
+const staff=g=>g.dm?false:me().role==='pastor'||isLeader(g)||opAdm()||canMod();
 const memNames=g=>g.cat==='전체'?[...new Set(SS().members.filter(m=>m.status!=='예시').map(m=>m.name))]:[...new Set((g.members||[]).concat(g.leader?[g.leader]:[]).map(id=>(SS().members.find(m=>m.id===id)||{}).name||"").filter(Boolean))];
 function ensureCss(){if($c('chCss'))return;const s=document.createElement('style');s.id='chCss';s.textContent=`
 #chOv{position:fixed;inset:0;z-index:10002;background:#b9ccd8;display:flex;flex-direction:column;max-width:900px;margin:0 auto}
@@ -106,10 +106,10 @@ async function send(){const sb=phSb();const t=$c('chText');const body=(t.value||
  pushChat(data.id)}
 async function patch(id,f){const sb=phSb();const {data,error}=await sb.from('chat_msg').update(f).eq('id',id).select().single();if(error){alertMsg('처리하지 못했어요.');return}const i=CH.msgs.findIndex(x=>x.id===id);if(i>=0)CH.msgs[i]=data;draw('stay')}
 function open(g){if(CH.g&&$c('chOv'))return;ensureCss();Object.assign(CH,{g,msgs:[],reads:{},more:true,q:'',sel:null,reply:null,imgs:[],files:[],menu:false,panel:null,mres:[],sch:[],pinOpen:false,busy:false,err:''});
- const ov=document.createElement('div');ov.id='chOv';ov.innerHTML=`<div class="chh"><button id="chBack" aria-label="뒤로">‹</button><b>${E(g.name)}</b><span style="font-size:12px;color:#667">${memNames(g).length}명</span><button id="chSrch" aria-label="검색">🔍</button></div><div class="chsw"></div><div class="chpinw"></div><div class="chlist"></div><div class="chf"><div class="chrepw"></div><div class="chthw"></div><div class="chpw"></div><input type="file" id="chPic" accept="image/*" multiple style="display:none"><input type="file" id="chFile" accept=".pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" multiple style="display:none"><div class="row"><button id="chPlus" aria-label="더하기" style="border:0;background:#eef1f4;border-radius:50%;width:40px;height:40px;font-size:24px;flex:0 0 auto">＋</button><textarea id="chText" rows="1" placeholder="메시지 입력 (@이름 으로 부를 수 있어요)"></textarea><button class="chgo" id="chGo">보내기</button></div></div>`;
+ const ov=document.createElement('div');ov.id='chOv';ov.innerHTML=`<div class="chh"><button id="chBack" aria-label="뒤로">‹</button><b>${E(g.name)}</b><span style="font-size:12px;color:#667">${g.dm?'1:1':memNames(g).length+'명'}</span><button id="chSrch" aria-label="검색">🔍</button></div><div class="chsw"></div><div class="chpinw"></div><div class="chlist"></div><div class="chf"><div class="chrepw"></div><div class="chthw"></div><div class="chpw"></div><input type="file" id="chPic" accept="image/*" multiple style="display:none"><input type="file" id="chFile" accept=".pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" multiple style="display:none"><div class="row"><button id="chPlus" aria-label="더하기" style="border:0;background:#eef1f4;border-radius:50%;width:40px;height:40px;font-size:24px;flex:0 0 auto">＋</button><textarea id="chText" rows="1" placeholder="메시지 입력 (@이름 으로 부를 수 있어요)"></textarea><button class="chgo" id="chGo">보내기</button></div></div>`;
  document.body.appendChild(ov);history.pushState({ch:1},'');load();sub();markRead()}
 function close(){const ov=$c('chOv');if(ov)ov.remove();if(CH.ch){try{phSb().removeChannel(CH.ch)}catch(_){}CH.ch=null}CH.g=null}
-window.addEventListener('popstate',()=>{if($c('chOv'))close()});
+window.addEventListener('popstate',()=>{if($c('chOv')){close();if($c('dmOv'))dmLoad()}else if($c('dmOv'))$c('dmOv').remove()});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  const q=a=>t.closest('['+a+']');let x;
  if(x=q('data-chopen')){const g=grps().find(y=>y.id===x.dataset.chopen);if(g)open(g);return}
@@ -148,5 +148,36 @@ document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='chFile
  try{for(const f of fs){CH.files.push(await upFile(f))}}catch(er){alertMsg(er&&er.message==='big'?'10MB보다 큰 파일은 올릴 수 없어요.':'파일을 올리지 못했어요. 파일 종류를 확인해 주세요.')}CH.busy=false;CH.menu=false;CH.panel=null;draw('stay')});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='chText'){e.target.style.height='auto';e.target.style.height=Math.min(110,e.target.scrollHeight)+'px'}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$c('chOv')&&CH.g){load();markRead()}});
-window.CHAT={open,close};
+
+/* ===== 1:1 대화 (같은 채팅방 사람끼리, 둘만 보여요) =====
+   방 번호는 'dm:두 계정id'(작은 쪽 먼저). 관리자·목사님 화면에는 다른 사람의 1:1이 나오지 않아요.
+   지금은 표 규칙이 열려 있어서 서버 잠금 때 '두 사람만 읽기'로 바꿔야 완전해요. */
+const allAcc=()=>{const m=new Map();(X().users?X().users():[]).concat(SS().accounts||[]).forEach(a=>{if(a&&a.id&&!m.has(a.id))m.set(a.id,a)});return [...m.values()]};
+const accOf=id=>allAcc().find(a=>a.id===id);
+const nm1=s=>String(s||'').split(' ')[0];
+const dmId=(a,b)=>'dm:'+[a,b].sort().join(':');
+const dmOther=room=>{const p=String(room).split(':');return p[1]===myU()?p[2]:p[2]===myU()?p[1]:null};
+function dmCands(){const S=SS(),mid=X().myMid(),out=new Map();
+ grps().filter(g=>g.ch2&&g.cat!=='전체'&&((g.members||[]).includes(mid)||g.leader===mid)).forEach(g=>{
+  (g.members||[]).concat(g.leader?[g.leader]:[]).forEach(id=>{const m=S.members.find(x=>x.id===id);if(!m||m.status==='예시'||id===mid)return;
+   allAcc().filter(a=>nm1(a.name)===m.name&&a.id!==myU()).forEach(a=>{const o=out.get(a.id)||{uid:a.id,name:a.name,rooms:[]};if(!o.rooms.includes(g.name))o.rooms.push(g.name);out.set(a.id,o)})})});
+ return [...out.values()].sort((x,y)=>x.name.localeCompare(y.name,'ko'))}
+function dmAny(){try{return me().role!=='guest'&&dmCands().length>0}catch(_){return false}}
+function dmOpen(uid){const a=accOf(uid);if(!a)return;const mid=X().myMid(),om=(SS().members.find(m=>m.name===nm1(a.name))||{}).id;
+ open({id:dmId(myU(),uid),name:a.name,cat:'1대1',dm:true,members:[mid,om].filter(Boolean)})}
+let DML=[];
+async function dmLoad(){const sb=phSb();if(!sb)return;const r=await sb.from('chat_msg').select('room,uid,name,body,card,imgs,files,ts,del').like('room','dm:%').order('ts',{ascending:false}).limit(300);
+ const seen=new Map();(r.data||[]).forEach(m=>{if(m.del||!dmOther(m.room)||seen.has(m.room))return;seen.set(m.room,m)});DML=[...seen.values()];dmDraw()}
+function dmDraw(){const ov=$c('dmOv');if(!ov)return;const cands=dmCands(),ex=new Set(DML.map(m=>dmOther(m.room)));
+ const prev=m=>m.body?m.body.slice(0,30):(m.card?'📍 보냈어요':(m.files||[]).length?'📎 파일':(m.imgs||[]).length?'📷 사진':'');
+ const rows=DML.map(m=>{const o=dmOther(m.room),a=accOf(o);return `<button class="dmr" data-dmgo="${E(o)}"><b>${E(a?a.name:'(알 수 없음)')}</b><span>${E((m.uid===myU()?'나: ':'')+prev(m))}</span><i>${E(timeS(m.ts))}</i></button>`}).join('');
+ const nw=cands.filter(x=>!ex.has(x.uid)).map(x=>`<button class="dmr" data-dmgo="${E(x.uid)}"><b>${E(x.name)}</b><span>${E(x.rooms.join(' · '))}</span></button>`).join('');
+ ov.querySelector('.dmb').innerHTML=(rows?`<div class="dmh">대화 중</div>${rows}`:'')+`<div class="dmh">새로 대화하기</div>${nw||'<p style="padding:8px 14px;color:#667;font-size:14px">새로 대화할 수 있는 사람이 없어요. (같은 채팅방 사람만 가능해요)</p>'}`}
+function dmList(){if($c('dmOv'))return;ensureCss();if(!$c('dmCss')){const s=document.createElement('style');s.id='dmCss';s.textContent=`#dmOv{position:fixed;inset:0;z-index:10001;background:#f6faf8;display:flex;flex-direction:column;max-width:900px;margin:0 auto}#dmOv .chh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid #dde}#dmOv .chh b{flex:1}#dmOv .chh button{border:0;background:none;font-size:20px;min-height:36px;padding:0 6px}#dmOv .dmb{flex:1;overflow-y:auto}#dmOv .dmh{padding:12px 14px 4px;font-size:13px;color:#667;font-weight:700}#dmOv .dmr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #eef;padding:11px 14px;min-height:56px}#dmOv .dmr b{font-size:16px}#dmOv .dmr span{grid-column:1;font-size:13px;color:#667;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#dmOv .dmr i{grid-row:1;grid-column:2;font-style:normal;font-size:11px;color:#889}`;document.head.appendChild(s)}
+ const ov=document.createElement('div');ov.id='dmOv';ov.innerHTML='<div class="chh"><button id="dmBack" aria-label="뒤로">‹</button><b>💌 1:1 대화</b></div><div class="dmb"></div>';document.body.appendChild(ov);history.pushState({dm:1},'');dmDraw();dmLoad()}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+ if(t.closest('[data-dmopen]')){dmList();return}
+ if(t.closest('#dmBack')){history.back();return}
+ const g=t.closest('[data-dmgo]');if(g){dmOpen(g.dataset.dmgo)}});
+window.CHAT={open,close,dmAny,dmList};
 })();
