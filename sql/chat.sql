@@ -8,12 +8,17 @@ create table if not exists chat_msg (
   name text not null,
   body text not null default '',
   imgs jsonb not null default '[]',
+  files jsonb not null default '[]',
+  card jsonb,
   reply uuid,
   react jsonb not null default '{}',
   pinned boolean not null default false,
   del boolean not null default false,
   ts timestamptz not null default now()
 );
+-- 이미 앞에서 표를 만든 적이 있으면 아래 두 줄이 빠진 칸을 채워 줘요
+alter table chat_msg add column if not exists files jsonb not null default '[]';
+alter table chat_msg add column if not exists card jsonb;
 create index if not exists chat_msg_room_ts on chat_msg (room, ts desc);
 
 create table if not exists chat_read (
@@ -22,6 +27,22 @@ create table if not exists chat_read (
   seen timestamptz not null default now(),
   primary key (room, uid)
 );
+
+-- 예약메시지: 정한 시간이 지나면 서버(5분마다)가 채팅에 올려 줘요
+create table if not exists chat_sched (
+  id uuid primary key default gen_random_uuid(),
+  room text not null,
+  uid text not null,
+  name text not null,
+  body text not null,
+  card jsonb,
+  send_at timestamptz not null,
+  sent boolean not null default false
+);
+create index if not exists chat_sched_due on chat_sched (sent, send_at);
+alter table chat_sched enable row level security;
+drop policy if exists chat_sched_open on chat_sched;
+create policy chat_sched_open on chat_sched for all using (true) with check (true);
 
 alter table chat_msg enable row level security;
 alter table chat_read enable row level security;

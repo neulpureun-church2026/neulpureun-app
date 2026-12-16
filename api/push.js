@@ -53,6 +53,33 @@ function findPost(S, G, b) { // 30분 안에 올라온 저장된 글만
   if (b.gid === 'share') { const p = ((S.app || {}).posts || []).find(x => x.id === b.id); return p && fresh(p.ts) ? { who: p.anon ? '익명' : p.who, text: p.text, uid: p.by } : null; }
   const p = G && (G.posts || []).find(x => x[6] === b.id); return p && fresh(p[4]) ? { who: p[0], text: p[1], uid: p[5] } : null;
 }
+
+// 채팅 알림: 그 방 사람들(보낸 사람 제외). 채팅이 꺼진 방이면 false
+async function notifyChat(S, P, out, cm, room, id) {
+  const G = (S.groups || []).find(g => g.id === room), mem = S.members || [], acc = S.accounts || [];
+  if (!G || !G.ch2) return false;
+  const who = new Set(); const mids = new Set([...(G.members || []), G.leader].filter(Boolean));
+  mids.forEach(mid => { const m = mem.find(x => x.id === mid); if (m) acc.filter(a => (a.name || '').split(' ')[0] === m.name).forEach(a => who.add(a.id)); });
+  const subs = Object.keys(P).filter(u => u !== cm.uid && P[u] && P[u].on !== 0 && P[u].chat !== 0 && who.has(u)).flatMap(u => P[u].subs || []);
+  const c = cm.card && cm.card.t, txt = String(cm.body || (c === 'map' ? '📍 장소를 보냈어요' : c === 'music' ? '🎵 찬양을 보냈어요' : (cm.files || []).length ? '📎 파일' : (cm.imgs || []).length ? '📷 사진' : '')).slice(0, 40);
+  if (subs.length && await once(`chat|${id}`)) out.sent.push(await send(subs, { title: `💬 ${G.name}`, body: `${cm.name}: ${txt}`, tag: 'npc-chat-' + G.id, url: './index.html#app' }));
+  return true;
+}
+// 예약 메시지: 보낼 시각이 지난 것을 채팅에 올리고 알림 (5분마다 cron이 부름)
+async function runSched(S, P, out) {
+  try {
+    const r = await fetch(SB + '/rest/v1/chat_sched?sent=eq.false&send_at=lte.' + encodeURIComponent(new Date().toISOString()) + '&select=*&order=send_at.asc&limit=20', { headers: H });
+    const L = await r.json(); if (!Array.isArray(L)) return;
+    for (const x of L) {
+      const c = await fetch(SB + '/rest/v1/chat_sched?id=eq.' + x.id + '&sent=eq.false', { method: 'PATCH', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify({ sent: true }) });
+      const cj = await c.json(); if (!Array.isArray(cj) || !cj.length) continue; // 이미 다른 곳에서 처리
+      const G = (S.groups || []).find(g => g.id === x.room); if (!G || !G.ch2) continue;
+      const row = { room: x.room, uid: x.uid, name: x.name, body: x.body, card: x.card || null, ts: new Date().toISOString() };
+      const m = await fetch(SB + '/rest/v1/chat_msg', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(row) });
+      const mj = await m.json(); const cm = Array.isArray(mj) && mj[0]; if (cm) await notifyChat(S, P, out, cm, x.room, cm.id);
+    }
+  } catch (e) { out.schedErr = String(e && e.message || e); }
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const q = req.query || {}; let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } }
@@ -64,6 +91,7 @@ module.exports = async (req, res) => {
     const S = await state(), P = S.push || {}, k = kst();
     if (q.cron) {
       await notifyJoin(S, P, out); // 요청한 폰이 바로 닫혀도 5분 안에는 알림이 가게
+      await runSched(S, P, out); // 예약 메시지
       const cs = curSvc(S, k);
       if (cs) { // 예배 시간대: 유튜브 라이브 자동 감지
         const y = await ytLive(); out.yt = y.live;
@@ -98,16 +126,10 @@ module.exports = async (req, res) => {
       const pu = P.u1, subs = pu && pu.on !== 0 ? (pu.subs || []) : [];
       if (subs.length && await once(`preq|${q.id}`)) out.sent.push(await send(subs, { title: `🙏 ${q.kind} 요청이 왔어요`, body: `${q.by || '성도'}님이 보냈어요. 눌러서 확인해 주세요.`, tag: 'npc-preq', url: './index.html?go=todo#app' }));
     } else if (b.type === 'chat' && b.id && b.room) { // 채팅 새 메시지 → 그 방 사람들(보낸 사람 빼고). 내용은 저장된 메시지에서만 가져옴
-      const mr = await fetch(SB + '/rest/v1/chat_msg?id=eq.' + encodeURIComponent(b.id) + '&room=eq.' + encodeURIComponent(b.room) + '&select=uid,name,body,imgs,ts,del', { headers: H });
+      const mr = await fetch(SB + '/rest/v1/chat_msg?id=eq.' + encodeURIComponent(b.id) + '&room=eq.' + encodeURIComponent(b.room) + '&select=uid,name,body,imgs,files,card,ts,del', { headers: H });
       const mj = await mr.json(); const cm = Array.isArray(mj) && mj[0];
       if (!cm || cm.del || !(Date.now() - Date.parse(cm.ts) < 10 * 60e3)) return res.status(200).send('{"ok":false,"why":"no msg"}');
-      const G = (S.groups || []).find(g => g.id === b.room), mem = S.members || [], acc = S.accounts || [];
-      if (!G || !G.ch2) return res.status(200).send('{"ok":false,"why":"chat off"}');
-      const who = new Set(); const mids = new Set([...(G.members || []), G.leader].filter(Boolean));
-      mids.forEach(mid => { const m = mem.find(x => x.id === mid); if (m) acc.filter(a => (a.name || '').split(' ')[0] === m.name).forEach(a => who.add(a.id)); });
-      const subs = Object.keys(P).filter(u => u !== cm.uid && P[u] && P[u].on !== 0 && P[u].chat !== 0 && who.has(u)).flatMap(u => P[u].subs || []);
-      const txt = String(cm.body || ((cm.imgs || []).length ? '📷 사진' : '')).slice(0, 40);
-      if (subs.length && await once(`chat|${b.id}`)) out.sent.push(await send(subs, { title: `💬 ${G.name}`, body: `${cm.name}: ${txt}`, tag: 'npc-chat-' + G.id, url: './index.html#app' }));
+      if (!await notifyChat(S, P, out, cm, b.room, b.id)) return res.status(200).send('{"ok":false,"why":"chat off"}');
     } else if (b.type === 'post' && b.id) { // 새 글 → 소리 없는 알림. 보낸 사람 말은 믿지 않고, 저장된 글에서만 내용을 가져옴
       const G = (S.groups || []).find(g => g.id === b.gid), mem = S.members || [], acc = S.accounts || [];
       const post = findPost(S, G, b); if (!post) return res.status(200).send('{"ok":false,"why":"no post"}');
