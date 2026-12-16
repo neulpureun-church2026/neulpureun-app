@@ -1432,7 +1432,7 @@ function sermPage(){const a=A(),k=a.serm,L=S.live&&S.live.url===k?S.live:null,sm
  ${l.filter(x=>x.kind==='결단'&&(x.share||x.who===myName())).map(cmCard).join('')||'<p class="tiny">첫 결단을 남겨 주세요.</p>'}
  <div class="sec-h"><b>💬 댓글 ${l.filter(x=>x.kind==='댓글').length}</b></div>
  ${l.filter(x=>x.kind==='댓글').map(cmCard).join('')||'<p class="tiny">아직 댓글이 없습니다.</p>'}
- <p class="tiny">교회 성도만 볼 수 있습니다. 결단은 내 '큐티·공부' 기록에도 함께 저장됩니다.</p>`}
+ <p class="tiny">교회 성도만 볼 수 있습니다. 큐티 기록과는 따로 저장돼요.</p>`}
 function leaveBox(g,top){const mid=myMid(),a=A();if(g.cat==='전체'||!mid)return '';const inG=g.members.includes(mid)||g.leader===mid;
  const reqs=(g.leaveReq||[]);const lead=isLeader(g)||me().role==='pastor';
  let h=lead&&reqs.length?`<div class="ph-card"><b>나가기 요청 ${reqs.length}건</b>${reqs.map(id=>`<div class="row-between" style="padding:4px 0"><span>${esc(mName(id))}</span><span><button class="btn sm" data-lvok="${id}">보내 드리기</button> <button class="lnk" data-lvno="${id}">취소</button></span></div>`).join('')}</div>`:'';
@@ -2365,7 +2365,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=e=>{e.preventDefault();a.serm=b.dataset.sk;a.ckind='결단';a.tab='home';if(a.sub!=='sermons')a.sub=null;top()});
  on('smBack',()=>{a.serm=null;a.replyTo=null;re()});
  document.querySelectorAll('[data-ckind]').forEach(b=>b.onclick=()=>{a.ckind=b.dataset.ckind;re()});
- on('cmGo',()=>{const t=$('cmText').value.trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}const kd=a.ckind||'결단',d=new Date();const x={id:uid(),kind:kd,who:myName(),text:t,share:kd==='댓글'||$('cmShare').checked,likes:[],replies:[],time:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};cList(a.serm).push(x);if(kd==='결단'){const q=myQt();q[today()]=(q[today()]?q[today()]+'\n':'')+'[설교 결단] '+t;save()}log('설교 '+kd);re()});
+ on('cmGo',()=>{const t=$('cmText').value.trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}const kd=a.ckind||'결단',d=new Date();const x={id:uid(),kind:kd,who:myName(),text:t,share:kd==='댓글'||$('cmShare').checked,likes:[],replies:[],time:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};cList(a.serm).push(x);log('설교 '+kd);re()});
  const findC=id=>{for(const x of cList(a.serm)){if(x.id===id)return x;for(const r of x.replies||[])if(r.id===id)return r}};
  document.querySelectorAll('[data-cmlike]').forEach(b=>b.onclick=()=>{const o=findC(b.dataset.cmlike),n=myName();o.likes=o.likes||[];o.likes=o.likes.includes(n)?o.likes.filter(v=>v!==n):o.likes.concat(n);re()});
  document.querySelectorAll('[data-cmreply]').forEach(b=>b.onclick=()=>{a.replyTo=a.replyTo===b.dataset.cmreply?null:b.dataset.cmreply;re();setTimeout(()=>$('rpText')&&$('rpText').focus(),0)});
