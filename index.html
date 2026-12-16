@@ -1979,7 +1979,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();const a=A(),B=bible(),d=Math.floor(Date.now()/864e5)%DAILY.length,[b,c,v]=(S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[d];const nm=me().name.replace(/ (성도|목사|안수집사|집사)$/,'');
  const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
  const myDuty=Object.entries(S.duty.plan).filter(([dt,row])=>dt>=today()&&NAME_ROLES.some(r=>nmList(row[r]).includes(nm))).sort()[0];const wkD=Object.keys(S.duty.plan).filter(x=>x>=today()).sort()[0];
- return `${liveBanner()}${decCard()}<div class="hero"><div class="d">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${['주일','월요일','화요일','수요일','목요일','금요일','토요일'][new Date().getDay()]}</div><h2 class="hello">${greet()},<br>${esc(nm)}님</h2><p class="v">"${esc(B[b][2][c][v])}"</p><div class="r">오늘의 말씀 · ${ref(b,c,v)}</div><div class="row-end"><button class="lnk" id="vShare">공유</button><button class="lnk" id="vToShare">나눔</button></div></div>
+ return `${liveBanner()}<div class="hero"><div class="d">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${['주일','월요일','화요일','수요일','목요일','금요일','토요일'][new Date().getDay()]}</div><h2 class="hello">${greet()},<br>${esc(nm)}님</h2><p class="v">"${esc(B[b][2][c][v])}"</p><div class="r">오늘의 말씀 · ${ref(b,c,v)}</div><div class="row-end"><button class="lnk" id="vShare">공유</button><button class="lnk" id="vToShare">나눔</button></div></div>
  ${quickGrid()}
  ${stkCard()}${attCard()}${a.install?'':`<div class="ph-card install"><b>홈 화면에 추가하면 앱처럼 쓸 수 있어요</b><div class="tiny">안드로이드: 메뉴(⋮) → 홈 화면에 추가 · 아이폰: 사파리 공유 버튼 → 홈 화면에 추가</div><button class="lnk" id="instOk">알겠어요</button></div>`}
  ${pushNudge()}${candyBanner()}
@@ -1989,7 +1989,7 @@ function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();con
  ${(()=>{const mo=new Date().getMonth()+1,a=bdList(mo);return a.length?`<div class="ph-card bday"><div class="tiny">🎂 ${mo}월 생일을 축하합니다</div>${a.map(m=>`<div class="drow"><b>${esc(m.name)} ${esc(m.pos==='예시'?'':m.pos)}</b><span>${bdTxt(m).replace(/^\d+월 /,'')}</span></div>`).join('')}</div>`:''})()}
  <div class="sec-h"><b>다가오는 일정</b><button class="lnk" data-goto="group">더보기</button></div>
  ${ev.map(e=>`<div class="ph-card ev"><div><b>${esc(e.title)}</b><div class="tiny">${wk(e.date)}요일${e.who?' · '+esc(e.who):''}</div></div><div class="dt"><small>${Number(e.date.slice(5,7))}월</small>${Number(e.date.slice(8))}</div></div>`).join('')||'<p class="tiny">예정된 일정이 없습니다.</p>'}
- <div class="sec-h"><b>최근 설교</b></div>${ytCard()}`}
+ <div class="sec-h"><b>최근 설교</b></div>${ytCard()}${decCard()}`}
 function appBible(){const a=A(),B=bible();if(a.reading)return appReader();
  const tot=B.reduce((s,x)=>s+x[2].length,0),done=Object.keys(a.read).length;
  const res=a.q.trim().length>=2?(()=>{const out=[];for(let bi=0;bi<B.length&&out.length<40;bi++)B[bi][2].forEach((ch,ci)=>ch.forEach((t,vi)=>{if(out.length<40&&t.includes(a.q.trim()))out.push([bi,ci,vi,t])}));return out})():null;
