@@ -1823,7 +1823,7 @@ function prDrag(el){const bar=el.querySelector('#prBar');let p=null;
  bar.onpointermove=e=>{if(!p)return;const x=Math.max(0,Math.min(innerWidth-el.offsetWidth,e.clientX-p.x)),y=Math.max(0,Math.min(innerHeight-el.offsetHeight,e.clientY-p.y));
   Object.assign(el.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto',transform:'none'})};
  bar.onpointerup=bar.onpointercancel=()=>{p=null}}
-document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(t.closest('[data-prmini]')){prSize(!prMini())}else if(t.closest('[data-prnext]')){if(prD)prGo(prD.i+1)}else if(t.closest('[data-prclose]')){prClose();render()}});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(t.closest('[data-prmini]')){prSize(!prMini())}else if(t.closest('[data-prnext]')){if(prD)prGo(prD.i+1)}else if(t.closest('[data-prclose]')){const pb=$('phBody'),y=pb?pb.scrollTop:0;prClose();render();const nb=$('phBody');if(nb)nb.scrollTop=y}});
 /* 악보: S.prSheets[곡키]={pics:[{id,u,by,ts}],pdfs:[{id,u,n,by,ts}]} — 곡키는 유튜브 id(없으면 t:제목). id 목록이라 지워도 되살아나지 않고, 같은 곡이 다시 나오면 악보도 그대로 써요 */
 const shKey=x=>x.id||('t:'+x.t);
 const shGet=k=>(S.prSheets||{})[k]||{pics:[],pdfs:[]};
