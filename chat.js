@@ -44,15 +44,68 @@ function ensureCss(){if($c('chCss'))return;const s=document.createElement('style
 #chOv .chgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}#chOv .chgrid button{border:0;background:#fff;border-radius:12px;padding:10px 0;font-size:13px;min-height:64px}#chOv .chgrid button i{display:block;font-style:normal;font-size:24px}
 #chOv .chpanel input,#chOv .chpanel textarea{width:100%;box-sizing:border-box;border:1px solid #ccd;border-radius:10px;padding:8px 10px;font-size:16px;margin:4px 0}
 #chOv .chpanel button.p{border:0;background:#ffe94f;border-radius:10px;padding:9px 14px;font-weight:700;min-height:40px;margin:4px 4px 0 0}#chOv .chpanel button.g{border:1px solid #ccd;background:#fff;border-radius:10px;padding:8px 12px;min-height:38px;margin:4px 4px 0 0}
-#chOv .chst{width:132px;border-radius:16px;padding:12px 6px 10px;text-align:center}#chOv .chst i{display:block;font-style:normal;font-size:56px;line-height:1.1}#chOv .chst b{display:block;margin-top:6px;font-size:15px;color:#2a3a34}#chOv .chstg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:230px;overflow:auto;margin-top:6px}#chOv .chstg button{border:0;border-radius:12px;padding:8px 2px;font-size:11px;color:#2a3a34}#chOv .chstg button i{display:block;font-style:normal;font-size:30px}#chOv .chcard{border-radius:10px;background:rgba(0,0,0,.05);padding:8px 10px;margin:2px 0}#chOv .chcard a{display:inline-block;margin:6px 8px 0 0;color:#0b6fb5;font-weight:700;text-decoration:none}
+#chOv .chst{width:150px;border-radius:16px;padding:8px 6px 10px;text-align:center}#chOv .chst svg{width:130px;height:126px;display:block;margin:0 auto}#chOv .chst b{display:block;margin-top:6px;font-size:15px;color:#2a3a34}#chOv .chstg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:230px;overflow:auto;margin-top:6px}#chOv .chstg button{border:0;border-radius:12px;padding:8px 2px;font-size:11px;color:#2a3a34}#chOv .chstg button svg{width:100%;height:60px;display:block}#chOv .chcard{border-radius:10px;background:rgba(0,0,0,.05);padding:8px 10px;margin:2px 0}#chOv .chcard a{display:inline-block;margin:6px 8px 0 0;color:#0b6fb5;font-weight:700;text-decoration:none}
 #chOv .chmus img{width:100%;border-radius:8px;display:block}#chOv .chmus iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px}
 #chOv .chfile{display:block;background:rgba(0,0,0,.05);border-radius:8px;padding:6px 9px;margin:3px 0;color:#0b6fb5;text-decoration:none;word-break:break-all}
 #chOv .chlb{position:fixed;inset:0;background:#000;z-index:10;display:flex;align-items:center;justify-content:center}#chOv .chlb img{max-width:100%;max-height:100%}
 `;document.head.appendChild(s)}
 function mentionHtml(t,g){let h=E(t);memNames(g).sort((a,b)=>b.length-a.length).forEach(n=>{h=h.split('@'+E(n)).join('<span class="chmen">@'+E(n)+'</span>')});return h}
-const STK=[['amen','🙏','아멘!','#fff4d6'],['hall','🙌','할렐루야!','#ffe9e0'],['love','❤️','주님 사랑해요','#ffe3ea'],['sprout','🌱','늘푸른 파이팅!','#e3f6e6'],['pray','🤲','기도할게요','#efe7ff'],['bless','🌟','축복해요','#fff8d0'],['praise','🎶','찬양해요','#e4efff'],['word','📖','말씀 감사해요','#f2ece0'],['peace','🕊️','평안하세요','#e6f4fb'],['cross','✝️','십자가의 사랑','#f0f0f4'],['morning','☀️','좋은 아침!','#fff1d2'],['thanks','😊','감사합니다','#fff0d9'],['fight','💪','힘내세요!','#ffe8d6'],['fire','🔥','성령 충만!','#ffe2d6'],['church','⛪','주일에 만나요','#e9eefc'],['together','🤝','함께해요','#e5f5ec'],['light','🕯️','빛 가운데','#fdf3d9'],['joy','😄','기뻐해요','#fff3cf'],['night','🌙','평안한 밤','#e8e8fa'],['grace','🌿','은혜로워요','#e1f3e4']];
+const STKS=(()=>{
+const G='#7ccf6a',GD='#3b8f36',L='#b4e69f',INK='#25382a';
+const sp=(x,y,s,c)=>`<path d="M${x} ${y-s}l${s*.28} ${s*.72} ${s*.72} ${s*.28}-${s*.72} ${s*.28}-${s*.28} ${s*.72}-${s*.28}-${s*.72}-${s*.72}-${s*.28} ${s*.72}-${s*.28}z" fill="${c||'#ffcf2e'}"/>`;
+const ht=(x,y,s,c)=>`<path transform="translate(${x},${y}) scale(${s})" d="M0 8C-14-4-6-16 0-8 6-16 14-4 0 8z" fill="${c||'#ff6f8e'}"/>`;
+const nt=(x,y,c)=>`<g transform="translate(${x},${y})" fill="${c||'#3a6fd8'}" stroke="${c||'#3a6fd8'}" stroke-width="2.4" stroke-linecap="round"><ellipse cx="0" cy="0" rx="4.6" ry="3.4" stroke="none"/><path d="M4.2 0V-15l8 3.5" fill="none"/></g>`;
+const dots=(a)=>a.map(([x,y,c,r])=>`<rect x="${x}" y="${y}" width="5" height="5" rx="1" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('');
+const arm=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="12" transform="rotate(${r} ${x} ${y})" fill="${G}" stroke="${GD}" stroke-width="2.5"/>`;
+const hand=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||7}" fill="${L}" stroke="${GD}" stroke-width="2.5"/>`;
+const EYE={open:`<circle cx="47" cy="64" r="4.6" fill="${INK}"/><circle cx="73" cy="64" r="4.6" fill="${INK}"/><circle cx="48.6" cy="62.4" r="1.5" fill="#fff"/><circle cx="74.6" cy="62.4" r="1.5" fill="#fff"/>`,
+ happy:`<path d="M41 67q6-10 12 0M67 67q6-10 12 0" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`,
+ closed:`<path d="M41 63q6 6 12 0M67 63q6 6 12 0" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`,
+ star:`<g fill="#ffcf2e" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"><path d="M47 56l2.4 5.6 5.6 2.4-5.6 2.4L47 72l-2.4-5.6L39 64l5.6-2.4z"/><path d="M73 56l2.4 5.6 5.6 2.4-5.6 2.4L73 72l-2.4-5.6L65 64l5.6-2.4z"/></g>`,
+ sad:`<path d="M41 65q6-6 12 0M67 65q6-6 12 0" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M45 70q-3 6 0 8q3-2 0-8zM75 70q-3 6 0 8q3-2 0-8z" fill="#8fcaf5"/>`};
+const MOU={smile:`<path d="M52 76q8 9 16 0" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`,
+ open:`<path d="M50 74q10 17 20 0z" fill="#d4574f" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M55 83q5-4 10 0q-5 3-10 0z" fill="#ff9aa2"/>`,
+ flat:`<path d="M54 78h12" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>`,
+ o:`<ellipse cx="60" cy="79" rx="3.6" ry="4.4" fill="#d4574f" stroke="${INK}" stroke-width="2"/>`};
+const SUN=`<g stroke="#f5a623" stroke-width="3" stroke-linecap="round"><path d="M22 4v5M22 39v5M4 22h5M35 22h5M9 9l3.5 3.5M31.5 31.5L35 35M9 35l3.5-3.5M31.5 12.5L35 9"/></g><circle cx="22" cy="22" r="10" fill="#ffd54a" stroke="#f5a623" stroke-width="2.5"/>`;
+const MOON=`<path d="M100 8a15 15 0 1 0 8 24a12 12 0 0 1-8-24z" fill="#ffe27a" stroke="#e0b73e" stroke-width="2"/>`;
+const CROSS=`<g fill="#f0b429" stroke="#b98412" stroke-width="1.5" stroke-linejoin="round"><rect x="57" y="0" width="6" height="26" rx="1.5"/><rect x="49" y="7" width="22" height="6" rx="1.5"/></g>`;
+const FLAME=`<path d="M60 -2c9 9 12 16 7 24-2-4-4-4-7-2-3-2-5-2-7 2-5-8-2-15 7-24z" fill="#ff8a2b" stroke="#e0561a" stroke-width="2" stroke-linejoin="round"/><path d="M60 10c4 5 5 8 2 12-1-2-2-2-2-2s-1 0-2 2c-3-4-2-7 2-12z" fill="#ffd54a"/>`;
+const DOVE=`<g transform="translate(8,6)"><ellipse cx="24" cy="20" rx="14" ry="8" fill="#fff" stroke="#9db4c8" stroke-width="2"/><path d="M22 18c-6-12-14-12-18-8c6 0 10 4 14 10z" fill="#fff" stroke="#9db4c8" stroke-width="2" stroke-linejoin="round"/><circle cx="35" cy="14" r="6" fill="#fff" stroke="#9db4c8" stroke-width="2"/><path d="M40 13l6 2-6 2z" fill="#f5a623"/><circle cx="36" cy="13" r="1.4" fill="${INK}"/><path d="M12 26l-8 8c4 0 8-2 10-5z" fill="#fff" stroke="#9db4c8" stroke-width="2" stroke-linejoin="round"/><path d="M44 28c-4-3-8-2-9 1 4 2 7 1 9-1z" fill="#7ccf6a" stroke="${GD}" stroke-width="1.5"/></g>`;
+const CHURCH=`<g transform="translate(3,14)"><rect x="2" y="18" width="30" height="22" fill="#f3e9d8" stroke="#a58b66" stroke-width="2"/><path d="M-2 20L17 4l19 16z" fill="#d9695f" stroke="#a5453d" stroke-width="2" stroke-linejoin="round"/><rect x="13" y="28" width="8" height="12" rx="4" fill="#8a5a3a"/><rect x="15.4" y="-8" width="3.2" height="11" fill="#f0b429"/><rect x="12" y="-5" width="10" height="3" fill="#f0b429"/></g>`;
+const BOOK=`<g><rect x="38" y="84" width="44" height="26" rx="3" fill="#b8793a" stroke="#7a4a1c" stroke-width="2.5"/><rect x="41" y="87" width="17" height="20" fill="#fffaf0"/><rect x="62" y="87" width="17" height="20" fill="#fffaf0"/><path d="M60 86v22" stroke="#7a4a1c" stroke-width="2"/><path d="M44 93h10M44 98h10M65 93h10M65 98h10" stroke="#c9b99a" stroke-width="1.6"/></g>`;
+const HAT=`<path d="M60 -4L46 30h28z" fill="#ff7aa8" stroke="#d94a7d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="-4" r="5" fill="#ffd54a"/><path d="M52 18l16 0M49 26l22 0" stroke="#fff" stroke-width="2.4"/>`;
+const D={
+amen:['closed','smile','fold',sp(22,30,9)+sp(100,24,7)+sp(96,52,5)],
+hall:['star','open','up',dots([[14,20,'#ff6f8e',20],[100,14,'#3a6fd8',-20],[8,48,'#ffd54a',10],[108,44,'#7ccf6a',35]])+sp(60,12,8)],
+love:['happy','smile','heart',ht(60,26,1.8)],
+sprout:['open','smile','fist',sp(20,34,8)+'<path d="M4 76h10M2 84h10" stroke="#9bb59a" stroke-width="3" stroke-linecap="round"/>'],
+pray:['closed','flat','fold',`<circle cx="60" cy="16" r="22" fill="#fff3b8" opacity=".7"/>`+sp(60,16,9,'#f0b429')],
+bless:['happy','smile','up',sp(18,22,10)+sp(102,18,8)+sp(60,10,7)+sp(104,60,5)],
+praise:['open','open','wave',nt(16,28)+nt(30,12,'#e0568a')+nt(104,22,'#3a6fd8')],
+word:['happy','smile','hold',BOOK],
+peace:['closed','smile','down',DOVE],
+cross:['closed','smile','fold',CROSS],
+morning:['happy','open','wave',SUN],
+thanks:['closed','smile','fold',ht(20,32,1,'#ff6f8e')+ht(100,24,.8,'#ff9ab0')+ht(104,60,.6,'#ff6f8e')],
+fight:['open','smile','fist','<path d="M100 28l8-6M104 38h10M98 48l9 5" stroke="#f5733b" stroke-width="3" stroke-linecap="round"/>'+sp(16,30,8)],
+fire:['star','open','up',FLAME],
+church:['happy','smile','wave',CHURCH],
+light:['closed','smile','fold',`<circle cx="60" cy="60" r="56" fill="#fff0b0" opacity=".55"/>`+sp(20,22,9)+sp(100,26,8)+sp(60,8,7)],
+joy:['happy','open','up',dots([[12,24,'#ff6f8e',20],[100,10,'#3a6fd8',-20],[14,58,'#ffd54a',10],[106,50,'#7ccf6a',35],[30,6,'#a77bf0',15],[88,30,'#ff9a3b',-10]])],
+night:['closed','smile','down',MOON+sp(16,18,6)+sp(40,8,4)+`<text x="86" y="52" font-size="16" font-weight="800" fill="#6b6bd1" font-family="sans-serif">z</text><text x="96" y="40" font-size="12" font-weight="800" fill="#6b6bd1" font-family="sans-serif">z</text>`],
+prayreq:['sad','flat','fold',`<path d="M10 22a9 9 0 0 1 17-4a8 8 0 0 1 13 2a7 7 0 0 1-2 14H15a8 8 0 0 1-5-12z" fill="#dfe8f2" stroke="#9db4c8" stroke-width="2"/>`+ht(100,24,.7,'#ff9ab0')],
+birthday:['happy','open','up',HAT+dots([[12,30,'#ff6f8e',20],[100,24,'#3a6fd8',-20],[10,64,'#ffd54a',10],[108,60,'#7ccf6a',35]])]
+};
+const back=(a)=>{if(a==='down')return arm(26,84,12)+arm(94,84,-12);if(a==='up')return arm(22,56,-38)+arm(98,56,38);if(a==='heart')return arm(30,52,-24)+arm(90,52,24);if(a==='fist')return arm(26,84,12)+arm(97,62,28);if(a==='wave')return arm(26,84,12)+arm(98,62,30);if(a==='hold')return arm(30,90,-10)+arm(90,90,10);return arm(26,86,10)+arm(94,86,-10)};
+const front=(a)=>{if(a==='fold')return hand(54,92,8)+hand(66,92,8);if(a==='fist')return hand(103,50,8);if(a==='wave')return hand(104,50,7);if(a==='heart')return hand(24,40,7)+hand(96,40,7);if(a==='up')return hand(16,42,7)+hand(104,42,7);if(a==='hold')return hand(42,96,6)+hand(78,96,6);return ''};
+return function(id){const d=D[id];if(!d)return '';const [e,m,a,p]=d;
+ const behind=/^<circle cx="60" cy="(60|16)"/.test(p)?p.match(/^<circle[^>]*\/>/)[0]:'';const rest=behind?p.slice(behind.length):p;
+ return `<svg viewBox="-4 -6 128 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${behind}${back(a)}<ellipse cx="46" cy="108" rx="10" ry="5" fill="${GD}"/><ellipse cx="74" cy="108" rx="10" ry="5" fill="${GD}"/><ellipse cx="60" cy="76" rx="36" ry="32" fill="${G}" stroke="${GD}" stroke-width="3"/><ellipse cx="60" cy="86" rx="22" ry="17" fill="${L}" opacity=".6"/><path d="M58 45C50 30 36 28 30 34c2 12 14 18 28 11z" fill="${G}" stroke="${GD}" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 45C70 30 84 28 90 34c-2 12-14 18-28 11z" fill="${G}" stroke="${GD}" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 46v-6" stroke="${GD}" stroke-width="3" stroke-linecap="round"/><circle cx="37" cy="74" r="5.5" fill="#ff9aa8" opacity=".65"/><circle cx="83" cy="74" r="5.5" fill="#ff9aa8" opacity=".65"/>${EYE[e]}${MOU[m]}${front(a)}${m==='x'?'':''}${rest}</svg>`}})();
+
+const STK=[['amen','아멘!','#fff4d6'],['hall','할렐루야!','#ffe9e0'],['love','주님 사랑해요','#ffe3ea'],['sprout','늘푸른 파이팅!','#e3f6e6'],['pray','기도할게요','#efe7ff'],['bless','축복해요','#fff8d0'],['praise','찬양해요','#e4efff'],['word','말씀 감사해요','#f2ece0'],['peace','평안하세요','#e6f4fb'],['cross','십자가의 사랑','#f0f0f4'],['morning','좋은 아침!','#fff1d2'],['thanks','감사합니다','#fff0d9'],['fight','힘내세요!','#ffe8d6'],['fire','성령 충만!','#ffe2d6'],['church','주일에 만나요','#e9eefc'],['light','빛 가운데','#fdf3d9'],['joy','기뻐해요','#fff3cf'],['night','평안한 밤','#e8e8fa'],['prayreq','기도 부탁해요','#e8eef5'],['birthday','생일 축하해요','#ffe6f0']];
 function cardHtml(k){if(!k)return '';
- if(k.t==='st'){const x=STK.find(y=>y[0]===k.i);return x?`<div class="chst" style="background:${x[3]}"><i>${x[1]}</i><b>${E(x[2])}</b></div>`:''}
+ if(k.t==='st'){const x=STK.find(y=>y[0]===k.i);return x?`<div class="chst" style="background:${x[2]}">${STKS(x[0])}<b>${E(x[1])}</b></div>`:''}
  if(k.t==='map'){const q=encodeURIComponent(k.a||k.n||'');return `<div class="chcard">📍 <b>${E(k.n||'장소')}</b>${k.a?`<div style="font-size:14px">${E(k.a)}</div>`:''}<a href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵</a><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버지도</a></div>`}
  if(k.t==='music'&&/^[\w-]{11}$/.test(k.v||''))return `<div class="chcard chmus" data-chmp="${E(k.v)}"><img src="https://i.ytimg.com/vi/${E(k.v)}/mqdefault.jpg" alt=""><div style="margin-top:4px">🎵 <b>${E(k.n||'찬양')}</b> <span style="color:#0b6fb5">▶ 눌러서 듣기</span></div></div>`;
  return ''}
@@ -78,7 +131,7 @@ function drawPanel(){const ov=$c('chOv');const w=ov&&ov.querySelector('.chpw');i
  if(!CH.menu){w.innerHTML='';w.dataset.k='';return}
  const k=CH.panel||'menu';if(act===k)return;w.dataset.k=k;
  if(k==='menu'){w.innerHTML='<div class="chpanel"><div class="chgrid"><button data-chm="pic"><i>📷</i>사진</button><button data-chm="file"><i>📎</i>파일</button><button data-chm="map"><i>📍</i>지도</button><button data-chm="music"><i>🎵</i>뮤직</button><button data-chm="sched"><i>⏰</i>예약</button><button data-chm="st"><i>😊</i>스티커</button></div></div>';return}
- if(k==='st'){w.innerHTML='<div class="chpanel"><b>😊 교회 스티커</b><div class="chstg">'+STK.map(x=>`<button data-chst="${x[0]}" style="background:${x[3]}"><i>${x[1]}</i>${E(x[2])}</button>`).join('')+'</div><button class="g" data-chmx style="margin-top:6px">닫기</button></div>';return}
+ if(k==='st'){w.innerHTML='<div class="chpanel"><b>😊 교회 스티커</b><div class="chstg">'+STK.map(x=>`<button data-chst="${x[0]}" style="background:${x[2]}">${STKS(x[0])}${E(x[1])}</button>`).join('')+'</div><button class="g" data-chmx style="margin-top:6px">닫기</button></div>';return}
  if(k==='map'){w.innerHTML='<div class="chpanel"><b>📍 장소 보내기</b><input id="chMapN" placeholder="장소 이름 (예: 늘푸른교회)"><input id="chMapA" placeholder="주소 (예: 경기도 안산시 상록구 수암길 19)"><button class="g" data-chmapc>교회 넣기</button><button class="p" data-chmapgo>보내기</button><button class="g" data-chmx>닫기</button></div>';return}
  if(k==='music'){w.innerHTML='<div class="chpanel"><b>🎵 찬양 보내기</b><input id="chMusQ" placeholder="찬양 제목 또는 유튜브 주소"><button class="p" data-chmusfind>찾기</button><button class="g" data-chmx>닫기</button><div id="chMusR">'+CH.mres.map(r=>`<button class="g" style="display:block;width:100%;text-align:left" data-chmus="${E(r.id)}">${E(r.title)}</button>`).join('')+'</div></div>';return}
  if(k==='sched'){const mine=CH.sch.map(x=>`<div style="display:flex;justify-content:space-between;gap:6px;margin:4px 0;font-size:14px"><span>⏰ ${new Date(x.send_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} — ${E((x.body||'').slice(0,30))}</span><button data-chsdel="${x.id}" style="border:0;background:none">🗑</button></div>`).join('');
