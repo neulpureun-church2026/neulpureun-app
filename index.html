@@ -2002,7 +2002,7 @@ function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();con
  <div class="sec-h"><b>최근 설교</b></div>${ytCard()}${decCard()}`}
 function prsPage(){return `<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px"><button class="lnk" id="prsBack">‹ 성경</button><b>🎧 함께 듣는 성경</b><a class="lnk" href="https://prs.app/bible" target="_blank" rel="noopener">새 창 ›</a></div>
  <div class="ph-card" style="padding:0;overflow:hidden"><iframe src="https://prs.app/bible" title="드라마바이블" allow="autoplay; encrypted-media" referrerpolicy="no-referrer" style="width:100%;height:68vh;border:0;display:block;background:#fff"></iframe></div>
- <div class="tiny" style="margin:8px 2px">드라마바이블(PRS) 제공 · 화면이 비어 있으면 위의 「새 창」을 눌러 주세요.</div>`}
+ <div class="tiny" style="margin:8px 2px">처음 한 번: 뜨는 창은 X로 닫고, 위쪽 성경 선택에서 한국어(개역개정)를 골라 주세요.<br>드라마바이블(PRS) 제공 · 화면이 비어 있으면 위의 「새 창」을 눌러 주세요.</div>`}
 function appBible(){const a=A(),B=bible();if(a.reading)return appReader();if(a.prs)return prsPage();
  const tot=B.reduce((s,x)=>s+x[2].length,0),done=Object.keys(a.read).length;
  const res=a.q.trim().length>=2?(()=>{const out=[];for(let bi=0;bi<B.length&&out.length<40;bi++)B[bi][2].forEach((ch,ci)=>ch.forEach((t,vi)=>{if(out.length<40&&t.includes(a.q.trim()))out.push([bi,ci,vi,t])}));return out})():null;
