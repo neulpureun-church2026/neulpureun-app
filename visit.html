@@ -54,7 +54,8 @@ function apply(v){v=v||{};const t=k=>String(v[k]||'').trim();
 if(new URLSearchParams(location.search).has('preview')){addEventListener('message',e=>{if(e.origin===location.origin||location.protocol==='file:')apply(e.data)});if(parent!==window)parent.postMessage('visit-ready','*')}
 else{fetch('/api/visit').then(r=>r.json()).then(apply).catch(()=>{});
  let id='';try{id=localStorage.getItem('npc-vid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-vid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}
- fetch('/api/visit?hit='+id).catch(()=>{});}
+ let rc='';try{rc=(new URLSearchParams(location.search).get('r')||'').toLowerCase();if(!/^[a-z0-9]{5,8}$/.test(rc)||localStorage.getItem('npc-refown')===rc)rc=''}catch(_){rc=''}
+ fetch('/api/visit?hit='+id+(rc?'&r='+rc:'')).catch(()=>{});}
 </script>
 </body>
 </html>
