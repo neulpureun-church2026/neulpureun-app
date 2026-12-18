@@ -943,7 +943,7 @@ function dutyYear(){const plan=S.duty.plan,roles=S.duty.roles,dates=Object.keys(
 
 let BIBLE=null;const bible=()=>BIBLE||(BIBLE=JSON.parse(document.getElementById('bibleData').textContent));
 const OT=39;const SHELF=[[0,5,'모세오경'],[5,17,'역사서'],[17,22,'시가서'],[22,39,'선지서'],[39,43,'복음서'],[43,44,'역사'],[44,65,'서신서'],[65,66,'예언']];
-const DAILY=[[18,22,0],[42,2,15],[19,2,4],[22,39,30],[44,7,27],[49,3,12],[18,90,1],[42,13,33],[57,10,22],[18,118,104],[39,5,13],[61,3,17],[18,45,0],[42,13,0],[45,12,3],[22,40,30],[48,1,7],[39,10,27],[18,26,0],[58,0,4],[19,15,2],[42,14,26],[18,120,0],[44,11,1],[50,3,12],[22,52,4],[39,6,6],[18,33,7],[46,4,16],[57,12,7]];
+const DAILY=[[18,22,0],[42,2,15],[19,2,4],[22,39,30],[44,7,27],[49,3,12],[18,90,1],[42,12,33],[57,10,22],[18,118,104],[39,5,13],[61,3,17],[18,45,0],[42,13,0],[45,12,3],[22,40,9],[48,1,7],[39,10,27],[18,26,0],[58,0,4],[19,15,2],[42,14,26],[18,120,0],[44,11,1],[50,3,12],[22,52,4],[39,6,6],[18,33,7],[46,4,16],[57,12,7]];
 const ref=(b,c,v)=>`${bible()[b][1]} ${c+1}:${v+1}`;
 const APP_DEF={tab:'home',book:0,ch:0,reading:false,fs:18,hl:{},bm:{},read:{},last:null,q:'',qt:{},qtDraft:'',mem:{},memOpen:null,reveal:{},posts:null,group:null,votes:{},rsvp:{},install:false};
 function A(){if(!S.app)S.app=JSON.parse(JSON.stringify(APP_DEF));if(!S.app.posts)S.app.posts=[
@@ -2063,7 +2063,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else if(d.skpaper){const v=find(d.skpaper);if(v)stkPaper(v)}
  else if(d.skdel){const v=find(d.skdel);if(v)confirmBox('스티커판 지우기',`'${v.name}'과 모은 스티커를 모두 지울까요? 되돌릴 수 없어요.`,()=>{S.stk=S.stk.filter(x=>x.id!==v.id);save();render()},'지우기')}
  else if(d.skman){const v=find(d.skman),m=S.members.find(x=>x.id===$('skM-'+d.skman).value),day=$('skD-'+d.skman).value;if(!v||!m){alertMsg('성도를 골라 주세요.');return}const acc=(S.accounts||[]).find(a=>(a.name||'').split(' ')[0]===m.name),k=acc?acc.id:'m-'+m.id;v.marks=v.marks||{};const x=v.marks[k]=v.marks[k]||{n:m.name,d:{}};x.d[day]=Date.now();if(day===v.end||today()>v.end)x.sub=Date.now();save();render();alertMsg(`${m.name}님께 ${stkMd(day)} 스티커를 붙였어요.`)}});
-function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();const a=A(),B=bible(),d=Math.floor(Date.now()/864e5)%DAILY.length,[b,c,v]=(S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[d];const nm=me().name.replace(/ (성도|목사|안수집사|집사)$/,'');
+function appHome(){if(A().serm)return sermPage();if(A().sub)return subPage();const a=A(),B=bible(),d=Math.floor(Date.now()/864e5)%DAILY.length,[b,c,v]=((S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[d]).slice();try{if(!B[b][2][c][v])[b,c,v]=DAILY[0]}catch(_){[b,c,v]=DAILY[0]}const nm=me().name.replace(/ (성도|목사|안수집사|집사)$/,'');
  const ev=S.events.filter(e=>e.kind!=='봉사'&&e.date>=today()).concat(myRoomEvents()).sort((x,y)=>x.date<y.date?-1:1).slice(0,4);
  const myDuty=Object.entries(S.duty.plan).filter(([dt,row])=>dt>=today()&&NAME_ROLES.some(r=>nmList(row[r]).includes(nm))).sort()[0];const wkD=Object.keys(S.duty.plan).filter(x=>x>=today()).sort()[0];
  return `${liveBanner()}<div class="hero"><div class="d">${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${['주일','월요일','화요일','수요일','목요일','금요일','토요일'][new Date().getDay()]}</div><h2 class="hello">${greet()},<br>${esc(nm)}님</h2><p class="v">"${esc(B[b][2][c][v])}"</p><div class="r">오늘의 말씀 · ${ref(b,c,v)}</div><div class="row-end"><button class="lnk" id="vShare">공유</button><button class="lnk" id="vToShare">나눔</button></div></div>
