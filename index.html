@@ -1144,21 +1144,25 @@ const RK=Object.keys(RP).sort();const rpM=()=>{const m=+(A().rpMode||1);return [
 function rpSegs(k,m){m=m||rpM();const i=RK.indexOf(k);if(i<0)return RP[k]||[];const out=[];for(let j=0;j<m;j++)(RP[RK[(i*m+j)%RK.length]]||[]).forEach(s=>{const l=out[out.length-1];if(l&&l[0]===s[0]&&l[2]+1===s[1])l[2]=s[2];else out.push(s.slice())});return out}
 const rpChN=k=>rpSegs(k).reduce((n,[,a,z])=>n+z-a+1,0);
 const rpLabel=k=>{const B=bible();return rpSegs(k).map(([bi,a,z])=>B[bi][2].length===1?B[bi][0]:`${B[bi][0]} ${a+1}${z!==a?'-'+(z+1):''}장`).join(', ')};
-function rpDone(){const a=A(),m=rpM(),y=today().slice(0,4)+(m>1?'x'+m:'');a.rp=a.rp||{};return a.rp[y]=a.rp[y]||{}}
-function rpStreak(){const dn=rpDone(),d=new Date(today()+'T00:00:00');if(!dn[rpKey(today())])d.setDate(d.getDate()-1);let n=0;while(d.getFullYear()===+today().slice(0,4)){const s=d.toISOString?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';if(!dn[rpKey(s)])break;n++;d.setDate(d.getDate()-1)}return n}
-const rpTodayDone=()=>{try{return !!rpDone()[rpKey(today())]}catch(_){return true}};
-function planCard(){const a=A(),td=today(),k=rpKey(td),dn=rpDone(),segs=rpSegs(k),y=+td.slice(0,4),m=rpM();
- const done=Object.keys(dn).length,ahead=Object.keys(RP).filter(x=>x<=k).length,totPct=Math.round(done/365*100),st=rpStreak(),ok=!!dn[k];
+const rpMe=()=>A().rpPace==='me';
+function rpDone(){const a=A(),m=rpM(),y=rpMe()?'me'+(m>1?'x'+m:''):today().slice(0,4)+(m>1?'x'+m:'');a.rp=a.rp||{};return a.rp[y]=a.rp[y]||{}}
+/* 내 속도: 읽은 날짜를 값으로 저장하고, 오늘 읽을 곳은 아직 안 읽은 첫 날 분량 */
+function rpCur(){if(!rpMe())return rpKey(today());const dn=rpDone(),t=RK.filter(x=>dn[x]===today());if(t.length)return t[t.length-1];return RK.find(x=>!dn[x])||RK[RK.length-1]}
+function rpStreak(){const dn=rpDone();if(rpMe()){const set=new Set(Object.values(dn)),d=new Date(today()+'T00:00:00');const f=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;if(!set.has(f(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(f(d))){n++;d.setDate(d.getDate()-1)}return n}const d=new Date(today()+'T00:00:00');if(!dn[rpKey(today())])d.setDate(d.getDate()-1);let n=0;while(d.getFullYear()===+today().slice(0,4)){const s=d.toISOString?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';if(!dn[rpKey(s)])break;n++;d.setDate(d.getDate()-1)}return n}
+const rpTodayDone=()=>{try{const dn=rpDone();return rpMe()?Object.values(dn).includes(today()):!!dn[rpKey(today())]}catch(_){return true}};
+function planCard(){const a=A(),td=today(),k=rpCur(),dn=rpDone(),segs=rpSegs(k),y=+td.slice(0,4),m=rpM();
+ const done=Object.keys(dn).length,ahead=rpMe()?Object.keys(dn).length:Object.keys(RP).filter(x=>x<=k).length,totPct=Math.round(done/365*100),st=rpStreak(),ok=!!dn[k];
  const mo=a.rpMon||td.slice(5,7),mk=Object.keys(RP).filter(x=>x.slice(0,2)===mo);
  return `<div class="rphero ${ok?'done':''}">
  <div class="rpmode">${[1,2,3].map(n=>`<button class="${m===n?'on':''}" data-rpmode="${n}">${n}독</button>`).join('')}</div>
+ <div class="rpmode"><button class="${rpMe()?'':'on'}" data-rppace="cal">함께 읽기(달력)</button><button class="${rpMe()?'on':''}" data-rppace="me">내 속도(처음부터)</button></div>
  <div class="row-between"><b class="rpt">📖 ${y} 성경 ${m}독 프로젝트</b>${st?`<span class="rpst">🔥 ${st}일 연속</span>`:''}</div>
  ${ok?`<div class="rpbig">🎉 오늘 ${m}독 분량 완료!</div><div class="rpsub">${rpLabel(k)} · 내일도 함께해요</div>`:`<div class="rpsub">오늘 읽을 말씀 · ${rpChN(k)}장</div><div class="rpbig">${rpLabel(k)}</div>`}
  <div class="rpbar"><i style="width:${Math.max(2,totPct)}%"></i></div>
- <div class="row-between rpsub"><span>${done} / 365일 · ${totPct}%</span><span>오늘까지 계획 ${ahead}일</span></div>
+ <div class="row-between rpsub"><span>${done} / 365일 · ${totPct}%</span><span>${rpMe()?(Object.keys(dn).length+(ok?0:1))+'일째 · 내 속도':'오늘까지 계획 '+ahead+'일'}</span></div>
  <div class="rpbtns"><button class="rpgo" data-go="${segs[0][0]}|${segs[0][1]}" data-tabgo="bible">▶ 읽으러 가기</button><button class="rpok ${ok?'on':''}" data-rpk="${k}">${ok?'✓ 완료':'다 읽었어요'}</button></div>
- <button class="rptog" id="rpTog">${a.rpOpen?'통독표 접기 ▲':'📅 이번 달 통독표 보기 ▼'}</button>
- ${a.rpOpen?`<div class="rpl"><div class="row-between" style="padding:4px 2px"><button class="lnk" data-rpm="-1">‹ 이전 달</button><b>${+mo}월</b><button class="lnk" data-rpm="1">다음 달 ›</button></div>${mk.map(x=>`<div class="rpi ${dn[x]?'ok':''} ${x===k?'now':''}"><button class="rpc" data-rpk="${x}">${dn[x]?'☑':'☐'}</button><span class="tiny">${+x.slice(2)}일</span><button class="lnk" data-go="${rpSegs(x)[0][0]}|${rpSegs(x)[0][1]}" data-tabgo="bible">${rpLabel(x)}</button></div>`).join('')}</div>`:''}
+ <button class="rptog" id="rpTog">${a.rpOpen?'통독표 접기 ▲':(rpMe()?'📅 앞으로 읽을 분량 보기 ▼':'📅 이번 달 통독표 보기 ▼')}</button>
+ ${a.rpOpen&&rpMe()?`<div class="rpl"><div class="row-between" style="padding:4px 2px"><b>앞으로 읽을 분량</b></div>${(()=>{const i0=Math.max(0,RK.indexOf(k)-3);return RK.slice(i0,i0+18).map((x,j)=>`<div class="rpi ${dn[x]?'ok':''} ${x===k?'now':''}"><button class="rpc" data-rpk="${x}">${dn[x]?'☑':'☐'}</button><span class="tiny">${i0+j+1}일째</span><button class="lnk" data-go="${rpSegs(x)[0][0]}|${rpSegs(x)[0][1]}" data-tabgo="bible">${rpLabel(x)}</button></div>`).join('')})()}</div>`:a.rpOpen?`<div class="rpl"><div class="row-between" style="padding:4px 2px"><button class="lnk" data-rpm="-1">‹ 이전 달</button><b>${+mo}월</b><button class="lnk" data-rpm="1">다음 달 ›</button></div>${mk.map(x=>`<div class="rpi ${dn[x]?'ok':''} ${x===k?'now':''}"><button class="rpc" data-rpk="${x}">${dn[x]?'☑':'☐'}</button><span class="tiny">${+x.slice(2)}일</span><button class="lnk" data-go="${rpSegs(x)[0][0]}|${rpSegs(x)[0][1]}" data-tabgo="bible">${rpLabel(x)}</button></div>`).join('')}</div>`:''}
  <div class="rpsrc">${m>1?`일년일독 통독표를 하루 ${m}일분씩 · `:''}성서유니온선교회</div></div>`}
 function parseRef(s){const B=bible();const m=String(s).trim().match(/^(\S+?)\s*(\d+)\s*[:장]\s*(\d+)/);if(!m)return null;const bi=B.findIndex(b=>b[1]===m[1]||b[0]===m[1]);if(bi<0)return null;const c=Number(m[2])-1,v=Number(m[3])-1;if(!B[bi][2][c]||B[bi][2][c][v]==null)return null;return [bi,c,v]}
 function myMemCard(){const a=A();a.myMem=a.myMem||[[42,2,15]];a.hideMem=a.hideMem||{};
@@ -1175,12 +1179,12 @@ function gpList(g){const a=A(),L=(g.posts||[]).map((p,i)=>[p,i]).filter(x=>Array
   return `<div class="ph-card ${p[2]?'pinpost':''}"><div class="row-between"><b>${p[2]?`<span class="pill w">📌 ${g.cat==='전체'?'교회 소식':'공지'}</span> `:''}${esc(p[0])}</b><span class="tiny">${t}${p[7]?' · 수정됨':''}</span></div>${ed?`<textarea class="ph-in" id="gpEditT" rows="3">${esc(p[1])}</textarea><div class="row-between"><button class="btn sm ghost" id="gpEditNo">취소</button><button class="btn sm" id="gpEditOk" data-gpk="${g.id}|${p[6]||i}">수정 완료</button></div>`:(p[1]?`<p>${esc(p[1])}</p>`:'')}${(p[3]||[]).length?`<div class="pgal n${Math.min(p[3].length,3)}">${p[3].map(u=>`<img src="${esc(u)}" alt="올린 사진" loading="lazy" data-phv="${esc(u)}">`).join('')}</div>`:''}${(mine||mod)&&!ed?`<div style="margin-top:4px">${mine||mod?`<button class="lnk" data-gpedit="${g.id}|${p[6]||i}">✏ 수정</button> `:''}<button class="lnk" data-gpdel="${g.id}|${p[6]||i}">삭제</button></div>`:''}${ed?'':gpReact(g,p[6]||String(i))}</div>`}).join('')||'<p class="tiny">아직 글이 없습니다. 첫 글을 올려 보세요!</p>'}
 
 function bindApp2(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};const re=()=>{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y};
- document.querySelectorAll('[data-rpk]').forEach(b=>b.onclick=()=>{const dn=rpDone(),k=b.dataset.rpk;dn[k]?delete dn[k]:dn[k]=1;save();re()});
+ document.querySelectorAll('[data-rpk]').forEach(b=>b.onclick=()=>{const dn=rpDone(),k=b.dataset.rpk;dn[k]?delete dn[k]:dn[k]=rpMe()?today():1;save();re()});
  on('pnOn',()=>pushOn());on('pnLater',()=>{a.pushNo=1;save();re()});on('pnOff',()=>{myPush().on=0;save();re()});on('pnLive',()=>{myPush().live=$('pnLive').checked?1:0;save()});on('pnQuiet',()=>{myPush().quiet=$('pnQuiet').checked?1:0;save()});
  document.querySelectorAll('[data-kshare]').forEach(b=>b.onclick=()=>kShare(b.dataset.kshare));
  document.querySelectorAll('[data-pnsvc]').forEach(b=>b.onchange=()=>{const p=myPush();p.svc=Object.assign({},PN_DEF,p.svc||{});p.svc[b.dataset.pnsvc]=b.checked?1:0;save()});
  document.querySelectorAll('[data-pnoff]').forEach(b=>b.onclick=()=>{myPush().off=+b.dataset.pnoff;save();re()});
- document.querySelectorAll('[data-rpmode]').forEach(b=>b.onclick=()=>{a.rpMode=+b.dataset.rpmode;save();re()});
+ document.querySelectorAll('[data-rppace]').forEach(b=>b.onclick=()=>{a.rpPace=b.dataset.rppace==='me'?'me':'cal';save();re()});  document.querySelectorAll('[data-rpmode]').forEach(b=>b.onclick=()=>{a.rpMode=+b.dataset.rpmode;save();re()});
  on('rpTog',()=>{a.rpOpen=!a.rpOpen;a.rpMon=today().slice(5,7);re()});
  document.querySelectorAll('[data-rpm]').forEach(b=>b.onclick=()=>{let m=+(a.rpMon||today().slice(5,7))+ +b.dataset.rpm;if(m<1)m=12;if(m>12)m=1;a.rpMon=String(m).padStart(2,'0');re()});
  on('memAdd',()=>{const r=parseRef($('memRef').value);if(!r){alertMsg('예: 요 3:16 처럼 책 약자, 장, 절을 적어 주세요.');return}a.myMem.push(r);re()});
