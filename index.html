@@ -1033,7 +1033,7 @@ function deptChal(dk,LL){const L=LL||chals().filter(c=>chActive(c)&&chSc(c)!=='a
   const tops=chTopsK(c,chSc(c)==='group'?gs[0]&&gs[0].id:chKey(c,gs[0]||{cat:''})).filter(t=>t[2].length);
   const mine=gs.find(g=>g.members.includes(myMid())||g.leader===myMid());
   return `<div class="ph-card" style="border-left:4px solid #FF7A59"><div class="row-between"><b>🏁 ${esc(c.title)}</b><span class="tiny">${w.label}${c.period==='month'?' · 매월':' · ~'+c.end.slice(5).replace('-','/')}</span></div>
-  <div class="tiny" style="margin:4px 0 6px">${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')}${c.prize?' · 🎁 '+esc(c.prize):''}</div>
+  <div class="tiny" style="margin:4px 0 6px">${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')}</div>
   ${dk==='*'?(()=>{const n=rows.reduce((x,r)=>x+r[1],0),act=rows.reduce((x,r)=>x+r[2],0),win=rows.reduce((x,r)=>x+r[3],0);return `<div class="row-between tiny" style="padding:2px 0"><span>교회 전체</span><span>참여 ${act}/${n}명 · 🏆 ${win}명</span></div>`})():''}${(dk==='*'?[]:rows).map(([g,n,act,win])=>`<div class="row-between tiny" style="padding:2px 0"><span>${esc(g.name)}${mine&&mine.id===g.id?' <span class="pill ok">내 방</span>':''}</span><span>참여 ${act}/${n}명 · 🏆 ${win}명</span></div>`).join('')}
   ${rankHtml(c,[...new Set(gs.flatMap(g=>cellPeople(g)))],3,`🏅 ${dk==='*'?'교회':dk} 전체 순위`)}
   ${mine||dk==='*'?`<div class="tiny" style="margin-top:6px">내 기록: ${c.items.map(i=>`${esc(i.label)} ${chCnt(c,meN,i.k)}/${i.goal}`).join(' · ')}</div>${chDaily(c,mine?mine.id:'all')}`:'<div class="tiny" style="margin-top:6px">각 방에 들어가면 기록과 나눔을 볼 수 있어요.</div>'}</div>`}).join('')}
@@ -1045,7 +1045,7 @@ function chalCards(g){const L=chals().filter(c=>c.gids.includes(g.id)&&(chActive
  const mine=g.members.includes(myMid())||g.leader===myMid(),meN=mName(myMid())||me().name;
  const cards=L.map(c=>{const w=chWin(c),ky=chKey(c,g),an=chAnnK((c.ann||{})[w.key],ky),sel=((A().chk||{})[c.id])||c.items[0].k;
  return `<div class="ph-card"><div class="row-between"><b>🏁 ${esc(c.title)}</b><span class="tiny">${w.label}${c.period==='month'?' · 매월':' · 결산 '+c.end.slice(5).replace('-','/')}</span></div>
- <div class="tiny" style="margin:4px 0 8px">목표: ${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')} — 모두 넘기면 시상 (${chKeyName(c,ky)} 안에서)${c.prize?` · 🎁 ${esc(c.prize)}`:''}</div>
+ <div class="tiny" style="margin:4px 0 8px">목표: ${c.items.map(i=>`${esc(i.label)} ${i.goal}회`).join(' · ')} — 모두 넘기면 시상 (${chKeyName(c,ky)} 안에서)</div>
  ${an?`<div class="ph-card pin" style="margin:0 0 8px"><b>🎉 ${w.label} 시상자</b><div>${an.names.length?an.names.map(n=>'🏆 '+esc(n)).join(' · '):'목표 달성자 없음'}</div></div>`:''}
  ${chActive(c)?(mine?c.items.map(i=>{const n=chCnt(c,meN,i.k);return `<div class="row-between tiny"><span>${esc(i.label)}</span><b>${n} / ${i.goal}${n>=i.goal?' ✅':''}</b></div><div style="height:6px;border-radius:4px;background:#e8ece9;margin-bottom:6px"><i style="display:block;height:6px;border-radius:4px;background:#0E8F87;width:${Math.min(100,n/i.goal*100)}%"></i></div>`}).join('')+chDaily(c,g.id)+`<details style="margin-top:6px"><summary class="tiny">✏️ 한 줄 나눔 쓰기</summary><textarea class="ph-in" id="chT_${c.id}" rows="2" placeholder="오늘 받은 은혜를 짧게 (안 써도 돼요)"></textarea><button class="btn sm" data-chshare="${c.id}" data-gid="${g.id}">나눔 올리기</button></details>`:'<p class="tiny">이 방 사람만 참여할 수 있습니다.</p>'):''}
  ${rankHtml(c,chPeople(c).filter(x=>x[1].id===g.id).map(x=>x[0]),5,`🏅 ${esc(g.name)} 순위 (모든 항목 합계)`)}
