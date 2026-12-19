@@ -1531,10 +1531,10 @@ document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||!q
 /* 목사님 말씀 미션(2026-12-19, 집사님 요청): 말씀 카드를 화면에 띄워 읽은 시간이 글 길이에 맞게 쌓여야 체크돼요(너무 빨리 누르면 안 됨) */
 let _pmDw=0,_pmD=today(),_pmPend=0;
 try{const x=JSON.parse(localStorage.getItem('npc-pmdw')||'{}');if(x.d===_pmD)_pmDw=x.s|0}catch(_){}
-const pmNeed=x=>Math.min(40,Math.max(10,Math.ceil(((x&&x.body||'').length+(x&&x.verse||'').length)/25)));
+const pmNeed=x=>15;
 function qToast(t){try{const o=document.createElement('div');o.textContent=t;o.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#244;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:10050;max-width:88%;text-align:center';document.body.appendChild(o);setTimeout(()=>o.remove(),3500)}catch(_){}}
-document.addEventListener('click',e=>{try{const t=e.target,b=t&&t.closest&&t.closest('[data-prx],[data-pcsend]');if(!b||!qOK())return;const i=Number(String(b.dataset.prx||b.dataset.pcsend).split('|')[0]),need=pmNeed((S.pmsg||[])[i]);if(_pmDw>=need)qMark(0);else{_pmPend=need;qToast('말씀을 조금 더 읽어 주세요 🙂 ('+(need-_pmDw)+'초 뒤에 갓생 체크돼요)')}}catch(_){}},true);
-setInterval(()=>{try{if(_pmD!==today()){_pmD=today();_pmDw=0;_pmPend=0}if(document.hidden||!qOK())return;const el=document.querySelector('[data-prx]'),c=el&&el.closest('.ph-card');if(c){const r=c.getBoundingClientRect();if(r.bottom>60&&r.top<innerHeight-60)_pmDw++}if(_pmPend&&_pmDw>=_pmPend){_pmPend=0;qMark(0)}if(_pmDw%5===0)localStorage.setItem('npc-pmdw',JSON.stringify({d:_pmD,s:_pmDw}))}catch(_){}},1000);
+document.addEventListener('click',e=>{try{const t=e.target,b=t&&t.closest&&t.closest('[data-prx],[data-pcsend]');if(!b||!qOK())return;const i=Number(String(b.dataset.prx||b.dataset.pcsend).split('|')[0]),need=pmNeed((S.pmsg||[])[i]);if(_pmDw>=need)qMark(0);else{_pmPend=need;qToast('말씀을 조금 더 읽어 주세요 🙂 ('+(need-_pmDw)+'초 뒤에 방앗간 체크돼요)')}}catch(_){}},true);
+setInterval(()=>{try{if(_pmD!==today()){_pmD=today();_pmDw=0;_pmPend=0}if(document.hidden||!qOK())return;if(document.querySelector('[data-prx]'))_pmDw++;if(_pmPend&&_pmDw>=_pmPend){_pmPend=0;qMark(0)}if(_pmDw%5===0)localStorage.setItem('npc-pmdw',JSON.stringify({d:_pmD,s:_pmDw}))}catch(_){}},1000);
 const qDone=(Q,d)=>((Q||{})[d]|0)===QUEST_ALL;
 function qStat(id){const Q=((S.quest||{})[id])||{},t=today(),mo=t.slice(0,7);let days=0;Object.keys(Q).forEach(d=>{if(d.startsWith(mo)&&qDone(Q,d))days++});let streak=0,d=qDone(Q,t)?t:stkDay(t,-1);while(qDone(Q,d)&&streak<400){streak++;d=stkDay(d,-1)}return {Q,days,streak,today:Q[t]|0}}
 const ngOK=()=>{try{return qOK()||me().role==='pastor'}catch(_){return false}};
