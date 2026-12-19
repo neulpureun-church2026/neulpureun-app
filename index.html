@@ -1526,7 +1526,15 @@ const QUEST=[['🙏 목사님 말씀 읽고 반응·댓글 남기기','[data-prx
 const qOK=()=>{try{const n=myBase(),m=(S.members||[]).find(x=>x.name===n);return !!m&&['청년','학생'].includes(m.pos)}catch(_){return false}};
 let _qT=null;
 function qMark(i){try{if(!qOK())return;const d=today();S.quest=S.quest||{};const Q=S.quest[S.user]=S.quest[S.user]||{},old=Q[d]|0,nm=old|(1<<i);if(nm===old)return;Q[d]=nm;const ks=Object.keys(Q).sort();while(ks.length>70)delete Q[ks.shift()];clearTimeout(_qT);_qT=setTimeout(save,1500);if(nm===QUEST_ALL)setTimeout(()=>{try{alertMsg('🎉 오늘의 갓생 미션 완료! 스티커 ⭐ 한 개 받았어요.');render()}catch(_){}},400);else setTimeout(()=>{try{render()}catch(_){}},400)}catch(_){}}
-document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||!qOK())return;QUEST.forEach((q,i)=>{if(t.closest(q[1]))qMark(i)})}catch(_){}},true);
+document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||!qOK())return;QUEST.forEach((q,i)=>{if(i>0&&t.closest(q[1]))qMark(i)})}catch(_){}},true);
+
+/* 목사님 말씀 미션(2026-12-19, 집사님 요청): 말씀 카드를 화면에 띄워 읽은 시간이 글 길이에 맞게 쌓여야 체크돼요(너무 빨리 누르면 안 됨) */
+let _pmDw=0,_pmD=today(),_pmPend=0;
+try{const x=JSON.parse(localStorage.getItem('npc-pmdw')||'{}');if(x.d===_pmD)_pmDw=x.s|0}catch(_){}
+const pmNeed=x=>Math.min(60,Math.max(15,Math.ceil(((x&&x.body||'').length+(x&&x.verse||'').length)/16)));
+function qToast(t){try{const o=document.createElement('div');o.textContent=t;o.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#244;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:10050;max-width:88%;text-align:center';document.body.appendChild(o);setTimeout(()=>o.remove(),3500)}catch(_){}}
+document.addEventListener('click',e=>{try{const t=e.target,b=t&&t.closest&&t.closest('[data-prx],[data-pcsend]');if(!b||!qOK())return;const i=Number(String(b.dataset.prx||b.dataset.pcsend).split('|')[0]),need=pmNeed((S.pmsg||[])[i]);if(_pmDw>=need)qMark(0);else{_pmPend=need;qToast('말씀을 조금 더 읽어 주세요 🙂 ('+(need-_pmDw)+'초 뒤에 갓생 체크돼요)')}}catch(_){}},true);
+setInterval(()=>{try{if(_pmD!==today()){_pmD=today();_pmDw=0;_pmPend=0}if(document.hidden||!qOK())return;const el=document.querySelector('[data-prx]'),c=el&&el.closest('.ph-card');if(c){const r=c.getBoundingClientRect();if(r.bottom>60&&r.top<innerHeight-60)_pmDw++}if(_pmPend&&_pmDw>=_pmPend){_pmPend=0;qMark(0)}if(_pmDw%5===0)localStorage.setItem('npc-pmdw',JSON.stringify({d:_pmD,s:_pmDw}))}catch(_){}},1000);
 const qDone=(Q,d)=>((Q||{})[d]|0)===QUEST_ALL;
 function qStat(id){const Q=((S.quest||{})[id])||{},t=today(),mo=t.slice(0,7);let days=0;Object.keys(Q).forEach(d=>{if(d.startsWith(mo)&&qDone(Q,d))days++});let streak=0,d=qDone(Q,t)?t:stkDay(t,-1);while(qDone(Q,d)&&streak<400){streak++;d=stkDay(d,-1)}return {Q,days,streak,today:Q[t]|0}}
 const ngOK=()=>{try{return qOK()||me().role==='pastor'}catch(_){return false}};
@@ -1546,7 +1554,7 @@ function ngPage(){const nm=myName(),G=(()=>{try{return grps()}catch(_){return []
 function questCard(){if(!qOK())return '';const st=qStat(S.user),t=today(),mo=Number(t.slice(5,7)),last=new Date(Number(t.slice(0,4)),mo,0).getDate(),done=QUEST.filter((q,i)=>st.today&(1<<i)).length;
  const dots=Array.from({length:last},(_,k)=>{const d=t.slice(0,8)+String(k+1).padStart(2,'0');return `<span style="display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;font-size:12px;border-radius:50%;margin:1px;${qDone(st.Q,d)?'background:#f2b544;color:#fff':d===t?'border:2px solid #0E8F87':'background:#eef3f1;color:#9aa'}">${qDone(st.Q,d)?'⭐':k+1}</span>`}).join('');
  return `<div class="ph-card" style="border:2px solid ${done===QUEST.length?'#f2b544':'#cfe6e2'}"><div class="row-between"><b>🔥 늘푸른 갓생 · 오늘의 미션 ${done}/${QUEST.length}</b><span class="tiny">${st.streak?'🔥 '+st.streak+'일 연속':''}</span></div>
- ${QUEST.map((q,i)=>`<div style="padding:5px 0;${st.today&(1<<i)?'color:#0a7a55;font-weight:700':''}">${st.today&(1<<i)?'✅':'⬜'} ${q[0]}</div>`).join('')}
+ ${QUEST.map((q,i)=>`<div style="padding:5px 0;${st.today&(1<<i)?'color:#0a7a55;font-weight:700':''}">${st.today&(1<<i)?'✅':'⬜'} ${q[0]}${i===0&&!(st.today&1)?'<div class="tiny" style="font-weight:400;color:#667;margin-left:22px">말씀을 천천히 읽은 뒤에 눌러 주세요</div>':''}</div>`).join('')}
  <div class="tiny" style="margin:8px 0 4px">${mo}월 스티커판 · <b>${st.days}</b>/${QUEST_GOAL}일 ${st.days>=QUEST_GOAL?'🎉 목표 달성! 월말에 작은 선물이 있어요':'· '+QUEST_GOAL+'일을 채우면 월말에 작은 선물이 있어요'}</div><div>${dots}</div></div>`}
 let uvD=null,uvM=null;
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-uv]');if(!b)return;const v=b.dataset.uv;if(v==='dp')uvD=stkDay(uvD||today(),-1);else if(v==='dn')uvD=stkDay(uvD||today(),1);else if(v==='dt'){uvD=today();uvM=today().slice(0,7)}else if(v==='mp'||v==='mn'){const [y,m]=(uvM||today().slice(0,7)).split('-').map(Number),n=new Date(y,m-1+(v==='mn'?1:-1),1);uvM=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')}else if(v.startsWith('d:')){uvD=v.slice(2)}render()});
