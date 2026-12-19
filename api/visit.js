@@ -10,12 +10,12 @@ module.exports = async (req, res) => {
   if (q.hit !== undefined) {
     try {
       if (/^[a-z0-9]{8,20}$/.test(String(q.hit))) await fetch(SB + '/rest/v1/push_sent', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ k: 'visit:' + day + ':' + q.hit }) });
-      // 전도왕: 성도 코드(r)가 있으면 '그 달 · 그 코드 · 그 기기'를 한 번만 적어요. 이름·연락처는 받지 않아요.
+      // 전파왕: 성도 코드(r)가 있으면 '그 달 · 그 코드 · 그 기기'를 한 번만 적어요. 이름·연락처는 받지 않아요.
       if (/^[a-z0-9]{8,20}$/.test(String(q.hit)) && /^[a-z0-9]{5,8}$/.test(String(q.r || ''))) await fetch(SB + '/rest/v1/push_sent', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ k: 'ref:' + day.slice(0, 7) + ':' + q.r + ':' + q.hit }) });
     } catch (e) {}
     return res.status(200).json({ ok: true });
   }
-  // 전도왕 숫자: ?ref=코드 → 그 코드의 이번 달 숫자와 순위만(다른 사람 것은 안 줘요). ?refall=달 → 코드별 숫자(PC 순위표용)
+  // 전파왕 숫자: ?ref=코드 → 그 코드의 이번 달 숫자와 순위만(다른 사람 것은 안 줘요). ?refall=달 → 코드별 숫자(PC 순위표용)
   if (q.ref !== undefined || q.refall !== undefined) {
     try {
       const m = /^\d{4}-\d{2}$/.test(String(q.m || q.refall || '')) ? String(q.m || q.refall) : day.slice(0, 7);
