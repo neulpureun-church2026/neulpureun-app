@@ -37,6 +37,9 @@ module.exports = async (req, res) => {
     const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=v:data->visit', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
     const j = await r.json(), v = (j[0] && j[0].v) || {}, out = {};
     TEXT.forEach(k => { if (typeof v[k] === 'string') out[k] = v[k].slice(0, 1500); });
+    // 인스타: @아이디 또는 instagram.com 주소만 받아서 아이디만 뽑아 안전한 주소로 다시 만들어요
+    const ig = String(v.insta || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
+    if (/^[A-Za-z0-9._]{1,30}$/.test(ig)) out.insta = 'https://www.instagram.com/' + ig + '/';
     if (okUrl(v.photo)) out.photo = v.photo;
     out.pics = (Array.isArray(v.pics) ? v.pics : []).filter(okUrl).slice(0, 6);
     res.status(200).json(out);

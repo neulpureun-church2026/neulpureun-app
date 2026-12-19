@@ -133,6 +133,18 @@ module.exports = async (req, res) => {
       if (!q || q.status !== '접수' || !(Date.now() - ts < 3 * 864e5)) return res.status(200).send('{"ok":false,"why":"no request"}');
       const pu = P.u1, subs = pu && pu.on !== 0 ? (pu.subs || []) : [];
       if (subs.length && await once(`preq|${q.id}`)) out.sent.push(await send(subs, { title: `🙏 ${q.kind} 요청이 왔어요`, body: `${q.by || '성도'}님이 보냈어요. 눌러서 확인해 주세요.`, tag: 'npc-preq', url: './index.html?go=todo#app' }));
+    } else if ((b.type === 'mrep' || b.type === 'mrok') && /^[\w-]{3,40}$/.test(String(b.id || ''))) { // 사역 보고: 새 보고 → 담임목사님께, 확인 → 쓴 분께. 내용은 잠금 화면에 안 보이게 이름만 알려 줌. 저장된 데이터에서만 확인
+      const x = ((S.mrep || {}).items || []).find(i => i.id === b.id), fresh = t => t && Date.now() - t < 3 * 3600e3;
+      const url = './index.html?go=mrep&mid=' + encodeURIComponent(b.id) + '#app';
+      if (b.type === 'mrep') {
+        if (!x || x.ok || !fresh(x.ts)) return res.status(200).send('{"ok":false,"why":"no report"}');
+        const pu = P.u1, subs = pu && pu.on !== 0 ? (pu.subs || []) : [];
+        if (subs.length && await once(`mrep|${x.id}|${x.ts}`)) out.sent.push(await send(subs, { title: '📝 사역 보고가 올라왔어요', body: `${x.n || '담당자'}님의 보고예요. 눌러서 확인해 주세요.`, tag: 'npc-mrep', url }));
+      } else {
+        if (!x || !fresh(x.ok) || !x.u) return res.status(200).send('{"ok":false,"why":"no confirm"}');
+        const pu = P[x.u], subs = pu && pu.on !== 0 ? (pu.subs || []) : [];
+        if (subs.length && await once(`mrok|${x.id}|${x.ok}`)) out.sent.push(await send(subs, { title: '✔ 목사님이 사역 보고를 확인하셨어요', body: '눌러서 보기', tag: 'npc-mrok', url }));
+      }
     } else if (b.type === 'chat' && b.id && b.room) { // 채팅 새 메시지 → 그 방 사람들(보낸 사람 빼고). 내용은 저장된 메시지에서만 가져옴
       const mr = await fetch(SB + '/rest/v1/chat_msg?id=eq.' + encodeURIComponent(b.id) + '&room=eq.' + encodeURIComponent(b.room) + '&select=uid,name,body,imgs,files,card,ts,del', { headers: H });
       const mj = await mr.json(); const cm = Array.isArray(mj) && mj[0];
