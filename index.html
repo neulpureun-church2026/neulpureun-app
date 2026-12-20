@@ -1585,7 +1585,7 @@ function ngPage(){const nm=myName(),G=(()=>{try{return grps()}catch(_){return []
  ${questCard()}
  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0">${go('bible','📖','성경')}${go('qt','✏️','큐티')}${go('share','💬','나눔')}${go('praise','🎵','찬양')}</div>
  ${pastorCard()}${songShareCard()}
- ${(()=>{try{const h=R.map(g=>chalCards(g)).join('')+allChal();return h?`<div class="sec-h"><b>🏁 챌린지</b></div>${h}`:''}catch(_){return ''}})()}
+ ${(()=>{try{const h=R.map(g=>chalCards(g)).join('')+allChal();return `<div class="sec-h"><b>🏁 챌린지</b></div>`+(h||`<div class="ph-card"><div class="tiny">지금 진행 중인 다음세대 챌린지가 없어요.${(S.user==='u0'||me().role==='pastor')?'<br>PC 「챌린지」에서 만들 때 <b>대상 방</b>에 이 방들(청년회·학생회 등)을 골라야 여기에 나와요.':''}</div></div>`)}catch(_){return ''}})()}
  <div class="sec-h"><b>🌱 다음세대 소통방</b></div>${R.length?R.map(g=>`<button class="ph-card" data-ngroom="${esc(g.id)}" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left"><b>${esc(g.name)}</b><span>\u203a</span></button>`).join(''):'<div class="ph-card"><div class="tiny">내가 속한 다음세대 방이 아직 없어요. 방이 만들어지면 여기에 나와요.</div></div>'}
  ${AL?`<div class="sec-h"><b>⛪ 교회 전체</b></div><button class="ph-card" data-ngroom="${esc(AL.id)}" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left"><b>${esc(AL.name)}</b><span>\u203a</span></button>`:''}`}
 function questCard(){const pv=!qOK();if(pv&&me().role!=='pastor')return '';const st=qStat(S.user),t=today(),mo=Number(t.slice(5,7)),last=new Date(Number(t.slice(0,4)),mo,0).getDate(),done=QUEST.filter((q,i)=>st.today&(1<<i)).length;
