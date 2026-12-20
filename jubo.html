@@ -35,6 +35,8 @@ button.main{background:#0E8F87;color:#fff;font-weight:700;width:100%;font-size:1
 .xc button{position:absolute;margin:0;padding:0;width:22px;height:22px;line-height:20px;font-size:13px;border-radius:50%;text-align:center}
 .xc .xd{top:-11px;right:-11px;background:#c33;color:#fff;border-color:#c33}
 .xc .xe{top:-11px;left:-11px;background:#0E8F87;color:#fff}
+.xc .xs{bottom:-11px;left:-11px;width:auto;min-width:26px;padding:0 4px;font-size:11px;border-radius:5px;background:#fff;color:#0E8F87}
+.xc .xs2{bottom:-11px;left:22px}
 .xc .xr{right:-8px;bottom:-8px;width:18px;height:18px;border-radius:4px;background:#0E8F87;border-color:#0E8F87;cursor:nwse-resize}
 .xadd{position:absolute;top:6px;right:6px;z-index:6;margin:0;padding:6px 10px;font-size:13px;background:#fffd;box-shadow:0 1px 4px #0004}
 .xmenu{position:absolute;top:40px;right:6px;z-index:7;background:#fff;border:1px solid #0E8F87;border-radius:8px;padding:6px;box-shadow:0 2px 8px #0004}
@@ -290,7 +292,7 @@ function draw(){
 }
 function xList(){return Array.isArray(D.extras)?D.extras:(D.extras=[])}
 function drawExtras(){if(VIEW)return;['s1','s2'].forEach(id=>{const sh=$(id);if(!sh)return;
- const items=xList().filter(x=>x.s===id).map(x=>`<div class="xi" data-xid="${x.id}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;height:${x.h}%">${x.img?`<img src="${x.img}" alt="">`:`<div class="xt" style="font-size:${x.fs||10}pt;text-align:${x.al||'left'}">${esc(x.text||'')}</div>`}<span class="xc"><button class="xd" data-xdel="${x.id}" title="지우기">✕</button>${x.img?'':`<button class="xe" data-xedit="${x.id}" title="글 고치기">✎</button>`}<button class="xr" data-xres="${x.id}" title="크기"></button></span></div>`).join('');
+ const items=xList().filter(x=>x.s===id).map(x=>`<div class="xi" data-xid="${x.id}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;height:${x.h}%">${x.img?`<img src="${x.img}" alt="">`:`<div class="xt" style="font-size:${x.fs||10}pt;text-align:${x.al||'left'}">${esc(x.text||'')}</div>`}<span class="xc"><button class="xd" data-xdel="${x.id}" title="지우기">✕</button>${x.img?'':`<button class="xe" data-xedit="${x.id}" title="글 고치기">✎</button><button class="xs" data-xfs="${x.id}" data-d="-1" title="글자 작게">A−</button><button class="xs xs2" data-xfs="${x.id}" data-d="1" title="글자 크게">A+</button>`}<button class="xr" data-xres="${x.id}" title="크기"></button></span></div>`).join('');
  sh.insertAdjacentHTML('beforeend',`<div class="xl">${items}</div><button class="xadd" data-xadd="${id}">＋ 추가</button>`)})}
 function xAdd(sid,kind,img){const L=xList();const id='x'+Date.now().toString(36);
  if(kind==='img'){L.push({id,s:sid,x:60,y:60,w:25,h:35,img})}
@@ -299,8 +301,8 @@ function xAdd(sid,kind,img){const L=xList();const id='x'+Date.now().toString(36)
 function xImg(file,sid){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);const ar=c.height/c.width;const w=22,h=Math.min(60,w*ar*297/210);xAdd(sid,'img',c.toDataURL('image/jpeg',.92));const L=xList(),z=L[L.length-1];if(z){z.w=w;z.h=h;save();draw()}};i.src=r.result};r.readAsDataURL(file)}
 (()=>{let drag=null;
  const pt=e=>({x:e.clientX,y:e.clientY});
- document.addEventListener('pointerdown',e=>{if(VIEW)return;const t=e.target;const res=t.closest&&t.closest('[data-xres]');const it=t.closest&&t.closest('.xi');if(!it||(t.closest('[data-xdel],[data-xedit]')))return;
-  const id=it.dataset.xid,x=xList().find(v=>v.id===id);if(!x)return;const sh=it.closest('.sheet').getBoundingClientRect();
+ document.addEventListener('pointerdown',e=>{if(VIEW)return;const t=e.target;const res=t.closest&&t.closest('[data-xres]');const it=t.closest&&t.closest('.xi');if(!it||(t.closest('[data-xdel],[data-xedit],[data-xfs]')))return;
+  const id=it.dataset.xid,x=xList().find(v=>v.id===id);if(!x)return;window._xArm=x.s;const sh=it.closest('.sheet').getBoundingClientRect();
   drag={id,x,mode:res?'res':'mv',sx:e.clientX,sy:e.clientY,ox:x.x,oy:x.y,ow:x.w,oh:x.h,W:sh.width,H:sh.height,el:it};try{it.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  document.addEventListener('pointermove',e=>{if(!drag)return;const dx=(e.clientX-drag.sx)/drag.W*100,dy=(e.clientY-drag.sy)/drag.H*100,x=drag.x;
   if(drag.mode==='mv'){x.x=Math.max(-5,Math.min(100-x.w+5,drag.ox+dx));x.y=Math.max(-5,Math.min(100-x.h+5,drag.oy+dy))}
@@ -328,11 +330,13 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='flip'){if(!co
  if((t.id==='imp'||t.classList.contains('imp'))&&t.files[0])t.files[0].text().then(x=>{try{D={...DEF,...JSON.parse(x)};autoFill();save();form();draw()}catch(_){alert('불러올 수 없는 파일이에요.')}})});
 document.addEventListener('click',e=>{const t=e.target;
  if(!VIEW){document.querySelectorAll('.xmenu').forEach(m=>{if(!(t.dataset&&t.dataset.xadd&&m.dataset.for===t.dataset.xadd))m.remove()});
-  if(t.dataset.xadd){const sid=t.dataset.xadd;const old=t.parentNode.querySelector('.xmenu');if(old){old.remove();return}
-   t.insertAdjacentHTML('afterend',`<div class="xmenu" data-for="${sid}"><button data-xpic="${sid}">🖼 그림 (QR 등)</button><button data-xtxt="${sid}">🔤 글</button></div>`);return}
+  if(!(t.closest&&t.closest('.xi,.xadd,.xmenu')))window._xArm=null;
+  if(t.dataset.xadd){const sid=t.dataset.xadd;window._xArm=sid;const old=t.parentNode.querySelector('.xmenu');if(old){old.remove();return}
+   t.insertAdjacentHTML('afterend',`<div class="xmenu" data-for="${sid}"><button data-xpic="${sid}">🖼 그림 (QR 등)</button><button data-xtxt="${sid}">🔤 글</button><div style="font-size:12px;color:#555;padding:4px 6px;white-space:nowrap">📋 복사한 그림·사진은<br>그냥 Ctrl+V 하세요</div></div>`);return}
   if(t.dataset.xpic){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{if(f.files[0])xImg(f.files[0],t.dataset.xpic)};document.querySelectorAll('.xmenu').forEach(m=>m.remove());f.click();return}
   if(t.dataset.xtxt){document.querySelectorAll('.xmenu').forEach(m=>m.remove());xAdd(t.dataset.xtxt,'txt');return}
   if(t.dataset.xdel){if(confirm('이 칸을 지울까요?')){D.extras=xList().filter(v=>v.id!==t.dataset.xdel);save();draw()}return}
+  if(t.dataset.xfs){const x=xList().find(v=>v.id===t.dataset.xfs);if(x){x.fs=Math.max(5,Math.min(60,(Number(x.fs)||10)+Number(t.dataset.d)));save();draw()}return}
   if(t.dataset.xedit){const x=xList().find(v=>v.id===t.dataset.xedit);if(x){const v=prompt('글을 고쳐 주세요.',x.text||'');if(v!=null){x.text=v.trim();save();draw()}}return}}
  if(t.id==='print')window.print();
  if(t.id==='pubapp')publish();
@@ -360,7 +364,7 @@ document.addEventListener('drop',e=>{if(!hasFile(e))return;e.preventDefault();co
  if(!el){alert('그림 자리에 놓아 주세요.\n· 오늘의 찬양(악보)\n· 대표기도 오른쪽\n· 새가족 안내 위');return}
  let k=el.dataset.drop||el.querySelector('input').dataset.img;if(k==='score'&&D.pmode==='other')k='other';readImg(f,k)});
 /* 복사한 그림 붙여 넣기 (Ctrl+V): 4쪽의 악보(또는 사진) 자리에 들어가요 */
-document.addEventListener('paste',e=>{if(VIEW)return;const it=[...(e.clipboardData?.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;const f=it.getAsFile();if(!f)return;e.preventDefault();readImg(f,D.pmode==='other'?'other':'score')});
+document.addEventListener('paste',e=>{if(VIEW)return;const it=[...(e.clipboardData?.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;const f=it.getAsFile();if(!f)return;e.preventDefault();if(window._xArm){const sid=window._xArm;document.querySelectorAll('.xmenu').forEach(m=>m.remove());xImg(f,sid)}else readImg(f,D.pmode==='other'?'other':'score')});
 addEventListener('resize',scale);
 addEventListener('storage',e=>{if(!VIEW&&e.key===APP_KEY){autoFill();save();syncInputs();draw()}});
 if(!VIEW)addEventListener('beforeprint',fit);
