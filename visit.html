@@ -58,6 +58,7 @@ else{fetch('/api/visit').then(r=>r.json()).then(apply).catch(()=>{});
  let id='';try{id=localStorage.getItem('npc-vid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-vid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}
  let rc='';try{rc=(new URLSearchParams(location.search).get('r')||'').toLowerCase();if(!/^[a-z0-9]{5,8}$/.test(rc)||localStorage.getItem('npc-refown')===rc)rc=''}catch(_){rc=''}
  let mem=false;try{mem=!!(localStorage.getItem('npc-test1')||localStorage.getItem('npc-acct'))}catch(_){}
+ try{if(new URLSearchParams(location.search).get('m')==='1')mem=true}catch(_){}/* 성도용 주소(?m=1)는 세지 않아요 */
  if(!mem)fetch('/api/visit?hit='+id+(rc?'&r='+rc:'')).catch(()=>{});}
 </script>
 </body>

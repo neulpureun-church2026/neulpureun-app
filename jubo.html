@@ -323,15 +323,72 @@ function viewScale(){const box=$('pages');if(!box)return;const w=box.clientWidth
 function viewMode(){let S,p;try{S=JSON.parse(localStorage.getItem(APP_KEY))}catch(_){}
  p=((S&&S.papers)||[]).find(x=>x.d===VIEW);
  document.title='늘푸른교회 주보';
- const css=document.createElement('style');css.textContent='#form{display:none}#view{margin:0;padding:8px}#pages{max-width:800px;margin:0 auto}.pg{margin:0 auto 12px;overflow:hidden;background:#fff;box-shadow:0 2px 10px #0003}.pg>.half{transform-origin:top left;background:#fff}.empty{display:none}.back{display:inline-block;margin:4px 0 10px;padding:10px 16px;background:#0E8F87;color:#fff;border-radius:8px;text-decoration:none;font-weight:700}';document.head.appendChild(css);
+ const css=document.createElement('style');css.textContent=`
+#form{display:none}#view{margin:0;padding:0}
+body{background:linear-gradient(160deg,#ffe3ec 0%,#e3efff 50%,#e2f6e6 100%) fixed;min-height:100vh;color:#3a3350;font-family:"Noto Sans KR","Malgun Gothic",sans-serif}
+.pv{max-width:560px;margin:0 auto;padding:10px 12px 28px}
+.pv .back{display:inline-block;margin:2px 0 8px;padding:9px 15px;background:#fff;color:#6b4fa0;border-radius:20px;text-decoration:none;font-weight:700;box-shadow:0 2px 8px #6b4fa022}
+.pv .tabs{display:flex;gap:6px;justify-content:center;margin:2px 0 10px;position:sticky;top:0;padding:6px 0;z-index:5;background:linear-gradient(#ffe9f0e6,#ffe9f000)}
+.pv .tabs button{border:0;background:#fff9;color:#6b4fa0;border-radius:16px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;margin:0}
+.pv .tabs button.on{background:#6b4fa0;color:#fff}
+.pv .pg{display:none}.pv .pg.on{display:block}
+.card{background:#fff;border-radius:20px;padding:16px 16px;margin-bottom:12px;box-shadow:0 3px 14px #6b4fa01c}
+.card h2{font-size:18px;color:#6b4fa0;margin:0 0 8px;font-weight:800}
+.card .sub{font-size:13px;color:#8a7fa3}
+.pv p,.pv .pre{font-size:15px;line-height:1.65;white-space:pre-line}
+.cover{text-align:center;padding:20px 14px}.cover .no{font-size:13px;color:#8a7fa3;display:flex;justify-content:space-between}
+.cover small{display:block;letter-spacing:.4em;color:#8a7fa3;font-size:12px;margin-top:10px}
+.cover h1{font-size:34px;color:#6b4fa0;font-weight:900;letter-spacing:.08em;margin:2px 0}
+.cover .verse{font-size:15px;line-height:1.6;color:#5a4a80;margin:10px 0 4px;white-space:pre-line;font-weight:700}
+.cover .motto{font-size:13px;color:#8a7fa3}
+.ord .t{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #d9cdf0;padding-bottom:6px;margin-bottom:6px}.ord .t b{font-size:17px;color:#6b4fa0}.ord .t span{font-size:13px;color:#6f6590}
+.it{display:grid;grid-template-columns:6.4em 1fr auto;gap:8px;padding:7px 0;border-bottom:1px dashed #eee5f5;font-size:15px;line-height:1.5;align-items:baseline}
+.it:last-child{border-bottom:0}.it b{color:#6b4fa0;white-space:nowrap}.it span{white-space:pre-line}.it i{font-style:normal;text-align:right;color:#4a4066}.it small{color:#8a7fa3;font-size:12px}
+.sermon{background:linear-gradient(135deg,#ffd6e5,#fff3b8);border-radius:16px;padding:12px 14px;margin:8px 0}.sermon .k{font-size:12px;color:#a0517a;font-weight:700}.sermon .n{font-size:19px;font-weight:800;color:#4a3470;line-height:1.4;margin:2px 0}.sermon .w{font-size:13px;color:#6f6590}
+.nh{font-weight:800;color:#6b4fa0;margin:12px 0 2px;font-size:15px}.nh:first-child{margin-top:0}
+.duty{display:grid;gap:8px}.duty .d{background:#f6f1fd;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.7}.duty .d b{color:#6b4fa0}
+.srv{display:grid;grid-template-columns:5.6em 1fr;gap:4px 10px;font-size:14.5px;line-height:1.55}.srv b{color:#6b4fa0}.srv span{white-space:pre-line}
+.mt .h{margin-top:8px;font-size:14.5px}.mt .h b{color:#6b4fa0}.mt .s{font-size:13px;color:#6f6590;line-height:1.55}
+.score{background:#fff;border-radius:20px;padding:10px;margin-bottom:12px;box-shadow:0 3px 14px #6b4fa01c;text-align:center}
+.score img{width:100%;height:auto;display:block;border-radius:10px;touch-action:pinch-zoom}
+.big{display:block;width:100%;margin:10px 0 0;padding:12px;border:0;border-radius:14px;background:#6b4fa0;color:#fff;font:inherit;font-weight:700;font-size:15px}
+.zoom{position:fixed;inset:0;background:#000;z-index:50;overflow:auto;display:none;touch-action:pinch-zoom pan-x pan-y}
+.zoom.on{display:block}.zoom img{display:block;min-width:100%;width:160%;max-width:none;height:auto;margin:0 auto;background:#fff}
+.zoom .x{position:fixed;right:12px;top:12px;z-index:51;padding:10px 16px;border:0;border-radius:20px;background:#fff;color:#6b4fa0;font:inherit;font-weight:800}
+.addr{text-align:center;font-size:13px;color:#8a7fa3;margin-top:4px}.cover .verse{border:0;padding:0}.card .duty{border:0;margin:0;padding:0;display:grid}.pv .addr{padding:0}`;document.head.appendChild(css);
  const top='<a class="back" href="./index.html#app">‹ 앱으로</a>';
- if(!p){$('view').innerHTML=top+'<p>아직 올라온 주보가 없어요. 앱을 한 번 열었다가 다시 눌러 주세요.</p>';return}
- D={...DEF,...p.D};cmode=p.color||'0';colorOn=cmode!=='0';draw();
- const h=[...document.querySelectorAll('.sheet>.half')];/* s1: 교회소개|표지, s2: 소식|4페이지 */
- const box=document.createElement('div');box.id='pages';
- [h[1],h[2],h[3],h[0]].forEach(x=>{const d=document.createElement('div');d.className='pg';d.appendChild(x);box.appendChild(d)});
- $('view').innerHTML=top;$('view').appendChild(box);viewScale();
- if(document.fonts)document.fonts.ready.then(()=>{document.querySelectorAll('.fit').forEach(el=>{let s=Number(el.dataset.base);el.style.fontSize=s+'pt';while(el.scrollHeight>el.clientHeight+1&&s>7.5){s-=.25;el.style.fontSize=s+'pt'}})})}
+ if(!p){$('view').innerHTML='<div class="pv">'+top+'<div class="card"><p>아직 올라온 주보가 없어요. 앱을 한 번 열었다가 다시 눌러 주세요.</p></div></div>';return}
+ D={...DEF,...p.D};
+ const dot=s=>String(s||'').replace(/^\s*♪\s*/,'');
+ const it=(k,v,w)=>`<div class="it"><b>${k}</b><span>${v||''}</span><i>${w||''}</i></div>`;
+ const songs=lines(D.songs).map(x=>esc(dot(x))).join('\n');
+ const meet=lines(D.meet).map(l=>l.includes('|')?`<div class="h"><b>${esc(cells(l)[0])}</b> &nbsp;${esc(cells(l)[1])}</div>`:`<div class="s">${esc(l)}</div>`).join('');
+ const serv=lines(D.servants).map(l=>{const c=cells(l);return c.length>=4?`<b>${esc(c[0])}</b><span>${esc(c[1])}</span><b>${esc(c[2])}</b><span>${esc(c[3])}</span>`:`<b>${esc(c[0])}</b><span>${esc(c[1]||'').replace(/ \/\/ /g,'\n')}</span>`}).join('');
+ const news=lines(D.news).map(l=>l.startsWith('●')?`<div class="nh">${esc(l)}</div>`:`<p>${esc(l)}</p>`).join('');
+ const fam=[D.family.replace(/\s+$/,''),D.bday.trim()?' + 생일 ▍'+D.bday.trim():''].filter(Boolean).join('\n');
+ const duty=lines(D.duty).map(cells).map(c=>`<div class="d"><b>${esc(c[0])}월 ${esc(c[1])}일</b><br>기도 ${esc(c[2])}${c[3]?'<br>특송 '+esc(c[3]):''}${c[4]?'<br>안내·헌금 '+esc(c[4]):''}${c[5]?'<br>점심 '+esc(c[5]):''}</div>`).join('');
+ const other=D.pmode==='other',img=other?D.other:D.score;
+ const free=other?lines(D.stext).map(l=>l.startsWith('●')?`<div class="nh">${esc(l)}</div>`:`<p>${esc(l)}</p>`).join(''):'';
+ const pages=[
+ ['교회소개',`<div class="card"><h2>Welcome! 환영합니다 ♡</h2><div class="pre">${esc(D.welcome)}</div></div>
+  <div class="card"><h2>새가족 등록 안내</h2><div class="pre">${esc(D.join)}</div></div>
+  <div class="card mt"><h2>예배 및 모임</h2>${meet}</div>
+  <div class="card"><h2>섬기는 이들</h2><div class="srv">${serv}</div></div><div class="addr">${esc(D.addr)}</div>`],
+ ['예배순서',`<div class="card cover"><div class="no"><span>제 ${esc(D.no)}호</span><span>${esc(fmt(D.date))}</span></div><small>기독교한국침례회</small><h1>늘푸른교회</h1><div class="motto">${esc(D.motto)}</div><div class="verse">${esc(D.verse)}</div></div>
+  <div class="card ord"><div class="t"><b>주일예배</b><span>${esc(D.time)} · 인도 ${esc(D.lead)}</span></div>
+  ${it('묵상기도',esc(D.open))}${it('경배와 찬양',songs,esc(D.team))}${it('대표기도','',esc(D.prayer))}${it('교회소식')}${it('새가족환영')}${it('특송','',esc(D.special))}
+  ${it('봉헌','<small>'+esc(D.offer)+'</small>')}${it('†성경봉독',esc(D.text)+(D.page?' <small>'+esc(D.page)+'</small>':''))}
+  <div class="sermon"><div class="k">오늘의 말씀</div><div class="n">${esc(D.sermon)||'&nbsp;'}</div><div class="w">${esc(D.preacher)}</div></div>
+  ${it('결단과 헌신',esc(dot(D.resp)))}${it('축복기도','',esc(D.bless))}<div class="sub" style="margin-top:6px">† 표시는 일어서서 진행합니다</div></div>`],
+ ['교회소식',`<div class="card"><h2>교회소식</h2>${news}${fam.trim()?`<div class="nh">[늘푸른 가족]</div><div class="pre">${esc(fam)}</div>`:''}</div>
+  <div class="card"><h2>주일 섬김이</h2><div class="duty">${duty}</div>${D.clean?`<div class="sub" style="margin-top:8px">교회청소 ▶ ${esc(D.clean)}</div>`:''}</div>`],
+ [p4(),`${free?`<div class="card"><h2>${esc(p4())}</h2>${free}</div>`:`<div class="card"><h2>${esc(p4())}</h2></div>`}${img?`<div class="score"><img id="scimg" src="${img}" alt=""><button class="big" id="scbig">⤢ 악보 크게 보기</button></div>`:''}`]];
+ $('view').innerHTML='<div class="pv">'+top+'<div class="tabs">'+pages.map((x,i)=>`<button data-pg="${i}">${esc(x[0])}</button>`).join('')+'</div>'+pages.map((x,i)=>`<div class="pg" data-i="${i}">${x[1]}</div>`).join('')+'</div><div class="zoom" id="zoom"><button class="x" id="zx">✕ 닫기</button>'+(img?`<img src="${img}" alt="">`:'')+'</div>';
+ const go=i=>{document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',Number(e.dataset.i)===i));document.querySelectorAll('.tabs button').forEach(e=>e.classList.toggle('on',Number(e.dataset.pg)===i));scrollTo(0,0)};
+ document.addEventListener('click',e=>{const t=e.target;if(t.dataset.pg!=null)go(Number(t.dataset.pg));if(t.id==='scbig'||t.id==='scimg')$('zoom').classList.add('on');if(t.id==='zx')$('zoom').classList.remove('on')});
+ let x0=null;document.addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
+ document.addEventListener('touchend',e=>{if(x0==null||$('zoom').classList.contains('on'))return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<70)return;const cur=Number((document.querySelector('.pg.on')||{dataset:{i:0}}).dataset.i);go(Math.max(0,Math.min(3,cur+(dx<0?1:-1))))});
+ go(1)}
 if(VIEW)viewMode();else{autoFill();save();form();draw()}
 if(!VIEW&&document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}
 </script>
