@@ -18,7 +18,7 @@ async function access() {
 async function ytOwnLive() {
   try {
     const t = await access(); if (!t) return null;
-    const r = await fetch('https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status&broadcastStatus=active&mine=true&maxResults=5', { headers: { Authorization: 'Bearer ' + t } });
+    const r = await fetch('https://www.googleapis.com/youtube/v3/liveBroadcasts?part=snippet,status&broadcastStatus=active&maxResults=5', { headers: { Authorization: 'Bearer ' + t } });
     const j = await r.json();
     if (j.error) return { live: false, err: String(j.error.message || j.error.code).slice(0, 80) };
     const b = (j.items || [])[0];
