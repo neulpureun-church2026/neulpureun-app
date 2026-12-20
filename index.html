@@ -381,7 +381,7 @@ const LOCAL_KEYS=['user','view','rYear','rMode','bYear','mTab','grpOpen','famOpe
 const SHARED_APP=['posts','votes'];
 window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window.supabase){setTimeout(()=>syncBadge('off'),0);return null}
  const sb=window.supabase.createClient(cfg.url,cfg.key),ROW='main',ME=Math.random().toString(36).slice(2);let t=null,last='',pending=null,ready=false,busyUp=false,ver=null;window._npcSb=sb;
- let LOCK=false,isMoney=false,uid=null,regKey='',finVer=null,finLast='',finT=null,finBusy=false,finReady=false,finSubd=false,chkAt=0;const MONEY=['offerings','expenses','budgets','budgetsY','finHist'],MDEF=k=>(k==='budgets'||k==='budgetsY')?{}:[];
+ let LOCK=false,isMoney=false,uid=null,regKey='',finVer=null,finLast='',finT=null,finBusy=false,finReady=false,finSubd=false,chkAt=0,FH=false,fhBusy=false,fhMax=0,fhTm=null,fhPoll=null,fhQ=(()=>{try{return JSON.parse(localStorage.getItem('npc-fhq')||'[]')}catch(_){return[]}})();const MONEY=['offerings','expenses','budgets','budgetsY','finHist'],MDEF=k=>(k==='budgets'||k==='budgetsY')?{}:[];
  const pack=()=>{const o={};for(const k in S)if(!LOCAL_KEYS.includes(k)&&k!=='app')o[k]=S[k];o.app={};SHARED_APP.forEach(k=>{if(S.app&&S.app[k]!==undefined)o.app[k]=S.app[k]});if(LOCK)MONEY.forEach(k=>delete o[k]);return JSON.parse(JSON.stringify(o))};
  const J=x=>JSON.stringify(x===undefined?null:x);
  // 두 기기가 동시에 바꿔도 서로 지우지 않도록 합치기 (같은 항목은 id 기준으로 합침)
@@ -397,7 +397,8 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
  const flush=()=>setTimeout(()=>{if(pending&&!busy()){const R=pending;pending=null;take(R)}},50);document.addEventListener('focusout',flush);document.addEventListener('click',flush);
 
  // ===== 서버 잠금 1단계: 기기 자동 로그인 + 돈 자료는 fin_state 표(돈 권한 기기만 읽고 씀) =====
- const finPack=()=>{const o={};MONEY.forEach(k=>{o[k]=S[k]!==undefined?S[k]:MDEF(k)});return JSON.parse(JSON.stringify(o))};
+ const MK=()=>FH?MONEY.filter(k=>k!=='finHist'):MONEY;
+ const finPack=()=>{const o={};MK().forEach(k=>{o[k]=S[k]!==undefined?S[k]:MDEF(k)});return JSON.parse(JSON.stringify(o))};
  async function reg(){if(!uid)return;let nm=null,ac=null;try{ac=S.user||null;nm=me().name}catch(_){}const key=ac+'|'+nm;if(regKey===key)return;const r=await sb.from('device_auth').upsert({uid,acct:ac,name:nm,seen_at:new Date().toISOString()},{onConflict:'uid'});if(!r.error)regKey=key}
  // ===== 서버 잠금 3단계(준비): 이 기기가 어느 성도인지 서버가 확인하게 하고(claim_existing), 방 구성원을 서버에 알려요(set_room_members) =====
  // sql/lock3.sql 을 아직 실행하지 않았으면 함수가 없어서 조용히 건너뛰어요(앱은 지금처럼 그대로 돌아가요).
@@ -410,8 +411,8 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
  async function pushRooms(){if(!uid||claimSt==='nofn'||!(claimSt&&claimSt.level==='staff')){dbgR='대기:'+(claimSt==='nofn'?'nofn':claimSt?(claimSt.why||claimSt.level||'x'):'없음');return}const rows=roomRows(),j=J(rows);if(j===roomLast)return;let r;try{r=await sb.rpc('set_room_members',{p_rows:rows})}catch(e){dbgR='오류:'+String(e&&e.message||e).slice(0,40);return}dbgR=r.error?'오류:'+String(r.error.message).slice(0,40):'방 '+rows.length+'줄→'+(r.data&&r.data.ok?'성공 '+r.data.n:String(r.data&&r.data.why||'?'));if(!r.error&&r.data&&r.data.ok)roomLast=j}
  function claimInit(){claimMe().then(()=>pushRooms());if(!roomTimer)roomTimer=setInterval(()=>{claimMe().then(()=>pushRooms())},60000)}
  async function authInit(){try{let g=await sb.auth.getSession(),ss=g.data&&g.data.session;if(!ss){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;ss=r.data.session}uid=ss.user.id;await reg();claimInit();const d=await sb.from('device_auth').select('money').eq('uid',uid).maybeSingle();if(d.error)throw d.error;const f=await sb.from('fin_state').select('id').limit(1);if(f.error)throw f.error;LOCK=true;isMoney=!!(d.data&&d.data.money);if(!isMoney){MONEY.forEach(k=>{S[k]=MDEF(k)});try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}}}catch(e){LOCK=false}}
- const finTake=R=>{let base={};try{base=finLast?JSON.parse(finLast):{}}catch(_){}const L=finPack(),M=finLast?mergeVal(base,L,R):R;finLast=J(R);MONEY.forEach(k=>{S[k]=M[k]!==undefined?M[k]:MDEF(k)});try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}if(J(finPack())!==finLast)finPush();if(!busy())keepRender()};
- async function finLoad(){if(!LOCK||!isMoney)return;const{data,error}=await sb.from('fin_state').select('data,updated_at').eq('id','main').maybeSingle();if(error)return;if(data&&data.data&&Object.keys(data.data).length){finVer=data.updated_at;finTake(data.data);finReady=true}else{finReady=true;finUp(true)}
+ const finTake=R=>{let base={};try{base=finLast?JSON.parse(finLast):{}}catch(_){}const L=finPack(),M=finLast?mergeVal(base,L,R):R;finLast=J(R);MK().forEach(k=>{S[k]=M[k]!==undefined?M[k]:MDEF(k)});try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}if(J(finPack())!==finLast)finPush();if(!busy())keepRender()};
+ async function finLoad(){if(!LOCK||!isMoney)return;await fhLoad();const{data,error}=await sb.from('fin_state').select('data,updated_at').eq('id','main').maybeSingle();if(error)return;if(data&&data.data&&Object.keys(data.data).length){finVer=data.updated_at;finTake(data.data);finReady=true}else{finReady=true;finUp(true)}
   if(!finSubd){finSubd=true;sb.channel('npcfin').on('postgres_changes',{event:'*',schema:'public',table:'fin_state'},m=>{const n=m.new;if(!n||n.by===ME)return;finVer=n.updated_at;finTake(n.data)}).subscribe()}}
  async function finUp(force){if(finBusy){clearTimeout(finT);finT=setTimeout(()=>{finT=null;finUp()},400);return}const p=finPack(),j=J(p);if(!force&&j===finLast)return;finBusy=true;const nt=new Date().toISOString();let res;
   try{res=finVer?await sb.from('fin_state').update({data:p,by:ME,updated_at:nt}).eq('id','main').eq('updated_at',finVer).select('updated_at'):await sb.from('fin_state').upsert({id:'main',data:p,by:ME,updated_at:nt}).select('updated_at')}catch(e){res={error:e}}
@@ -421,6 +422,16 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
  function finPush(){if(!LOCK||!isMoney||!finReady)return;clearTimeout(finT);finT=setTimeout(()=>{finT=null;finUp()},700)}
  async function finPull(){if(!LOCK||document.hidden)return;if(!isMoney){if(Date.now()-chkAt<20000)return;chkAt=Date.now();const d=await sb.from('device_auth').select('money').eq('uid',uid).maybeSingle();if(d.data&&d.data.money){isMoney=true;await finLoad()}return}
   if(!finReady||finT||finBusy)return;const h=await sb.from('fin_state').select('updated_at').eq('id','main').maybeSingle();if(!h.data||h.data.updated_at===finVer)return;const{data}=await sb.from('fin_state').select('data,updated_at').eq('id','main').maybeSingle();if(data){finVer=data.updated_at;finTake(data.data)}}
+  // ===== 서버 잠금 4단계: 재정 수정 기록(finHist)은 fin_hist 표에 '추가만' 해요 (sql/lock4.sql 을 실행하면 켜지고, 표가 없으면 옛 방식 그대로) =====
+ const fhSave=()=>{try{localStorage.setItem('npc-fhq',JSON.stringify(fhQ))}catch(_){}};
+ const fhRow=e=>({cid:e.c,t:e.t,who:e.who,u:e.u,what:e.what,before:e.before,after:e.after});
+ async function fhFlush(){if(!FH||fhBusy||!fhQ.length)return;fhBusy=true;const b=fhQ.slice();try{const r=await sb.from('fin_hist').upsert(b.map(fhRow),{onConflict:'cid',ignoreDuplicates:true});if(r.error)throw r.error;fhQ=fhQ.filter(x=>!b.includes(x));fhSave()}catch(e){syncBadge('err','재정 수정 기록 저장 실패 · 다시 시도해요');clearTimeout(fhTm);fhTm=setTimeout(fhFlush,8000)}finally{fhBusy=false}}
+ async function fhLoad(inc){if(!LOCK||!isMoney)return;let rows=[],from=inc?fhMax:0,ok=true;try{for(let n=0;n<50;n++){const r=await sb.from('fin_hist').select('id,cid,t,who,u,what,before,after').gt('id',from).order('id',{ascending:true}).limit(1000);if(r.error){if(/relation|does not exist|schema cache|fin_hist/i.test(r.error.message||'')){if(!inc)FH=false}ok=false;break}rows=rows.concat(r.data||[]);if(!r.data||r.data.length<1000)break;from=r.data[r.data.length-1].id}}catch(e){ok=false}
+  if(!ok)return;if(!inc&&!rows.length&&(S.finHist||[]).length){FH=false;return}if(!inc||!FH){FH=true}
+  if(rows.length||!inc){const cur=inc?(S.finHist||[]):[],seen=new Set(cur.map(x=>x.c).filter(Boolean)),add=rows.filter(x=>!seen.has(x.cid)).map(x=>({t:x.t,who:x.who,u:x.u,what:x.what,before:x.before,after:x.after,c:x.cid}));if(rows.length)fhMax=rows[rows.length-1].id;
+   const mine=fhQ.filter(q=>!rows.some(x=>x.cid===q.c)&&!cur.some(x=>x.c===q.c));S.finHist=cur.concat(add).concat(inc?[]:mine);try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}if(add.length&&!busy())keepRender()}
+  fhFlush();if(!fhPoll){fhPoll=setInterval(()=>{if(LOCK&&isMoney&&FH&&!document.hidden)fhLoad(true)},15000)}}
+ window.NPC_FH=e=>{if(!LOCK||!isMoney||!FH)return;fhQ.push(e);fhSave();fhFlush()};
  async function load(){const to=setTimeout(()=>{if(!ready)syncBadge('err','서버 응답이 늦어요 · 새로고침해 주세요')},12000);try{await authInit();await load0();await finLoad()}catch(e){syncBadge('err',e.message);__showErr('서버 불러오기 오류: '+e.message)}}
  async function load0(){syncBadge('wait');const{data,error}=await sb.from('app_state').select('data,updated_at').eq('id',ROW).maybeSingle();if(error){syncBadge('err',error.message);return}
   ready=true;if(data&&data.data&&Object.keys(data.data).length){last=J(data.data);ver=data.updated_at;apply(data.data);keepRender()}else{await up(true)}syncBadge('ok')}
@@ -466,7 +477,7 @@ const canVisit=()=>S.user==='u0'||['이명선','최용','최성환','여영신',
 function can(view){if(view==='mrep')return mrOK();if(view==='stk')return canStk();if(view==='visit')return canVisit();if(MONEY.includes(view))return moneyOK();if(view==='members')return permOK('members');return MENUS.find(m=>m[0]===view)[2].includes(me().role)}
 function log(a){S.log.unshift({t:new Date().toLocaleString('ko-KR'),who:me().name,a})}
 /* 💰 재정 수정 기록: 본인이 고쳐도 남아요. 지우거나 줄이는 코드를 넣지 마세요 */
-function finRec(what,before,after){S.finHist=S.finHist||[];S.finHist.push({t:new Date().toLocaleString('ko-KR'),who:me().name,u:S.user,what,before:before==null?'':String(before),after:after==null?'':String(after)})}
+function finRec(what,before,after){S.finHist=S.finHist||[];const e={t:new Date().toLocaleString('ko-KR'),who:me().name,u:S.user,what,before:before==null?'':String(before),after:after==null?'':String(after),c:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};S.finHist.push(e);try{window.NPC_FH&&window.NPC_FH(e)}catch(_){}}
 function post(o){S.txns.push({id:uid(),date:o.date,kind:'income',src:'헌금 '+o.type,amount:o.amount,entries:[[o.method,o.amount]],ref:o.id})}
 function postExp(e){S.txns.push({id:uid(),date:e.date,kind:'expense',src:e.cat+' · '+e.payee,amount:e.amount,entries:[['bank',-e.amount]],ref:e.id})}
 const bal=a=>S.opening[a]+S.txns.reduce((s,t)=>s+t.entries.filter(x=>x[0]===a).reduce((q,x)=>q+x[1],0),0);
