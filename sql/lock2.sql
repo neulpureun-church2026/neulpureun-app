@@ -14,7 +14,7 @@ alter table device_auth add column if not exists active boolean not null default
 -- 앱(로그인한 기기)에서는 확인 칸을 못 바꿔요. 아래 함수와 SQL Editor에서만 바뀌어요.
 create or replace function da_guard() returns trigger language plpgsql as $$
 begin
-  if auth.uid() is not null and (
+  if auth.uid() is not null and coalesce(current_setting('app.da_ok', true), '') <> '1' and (
        new.money is distinct from old.money or new.admin is distinct from old.admin or new.uid <> old.uid
     or new.vacct is distinct from old.vacct or new.vname is distinct from old.vname
     or new.vlevel is distinct from old.vlevel or new.verified_at is distinct from old.verified_at
@@ -23,6 +23,11 @@ begin
   end if;
   return new;
 end $$;
+
+-- 1-1) 기기가 처음 등록할 때 확인 칸을 스스로 채우지 못하게 (등록 규칙 강화)
+drop policy if exists da_ins on device_auth;
+create policy da_ins on device_auth for insert to authenticated
+  with check (uid = auth.uid() and money = false and admin = false and vacct is null and vname is null and vlevel is null and verified_at is null and active = true);
 
 -- 2) 서버가 아는 초대 코드 (앱의 S.invites와 별개, 서버만 읽고 씀)
 create table if not exists acct_invite(
@@ -77,6 +82,7 @@ begin
   -- 중요 계정(staff)은 초대 코드만으로 확인되지 않아요: 관리자 승인 필요
   if r.vlevel = 'staff' then return json_build_object('ok', false, 'why', 'needadmin'); end if;
   update acct_invite set used_by = auth.uid(), used_at = now() where code = p_code;
+  perform set_config('app.da_ok', '1', true);
   update device_auth set vacct = r.acct, vname = r.name, vlevel = r.vlevel, verified_at = now()
     where uid = auth.uid();
   return json_build_object('ok', true, 'acct', r.acct);
@@ -99,6 +105,7 @@ grant execute on function request_claim(text, text) to authenticated;
 create or replace function approve_claim(p_uid uuid, p_acct text, p_name text, p_level text default 'member') returns json language plpgsql security definer set search_path = public as $$
 begin
   if not is_admin() then return json_build_object('ok', false, 'why', 'noadmin'); end if;
+  perform set_config('app.da_ok', '1', true);
   update device_auth set vacct = p_acct, vname = p_name, vlevel = p_level, verified_at = now(), active = true where uid = p_uid;
   update acct_req set status = '승인', decided_by = auth.uid(), decided_at = now() where uid = p_uid;
   return json_build_object('ok', true);
@@ -110,6 +117,7 @@ grant execute on function approve_claim(uuid, text, text, text) to authenticated
 create or replace function set_active(p_acct text, p_on boolean) returns json language plpgsql security definer set search_path = public as $$
 begin
   if not is_admin() then return json_build_object('ok', false, 'why', 'noadmin'); end if;
+  perform set_config('app.da_ok', '1', true);
   update device_auth set active = p_on where vacct = p_acct;
   return json_build_object('ok', true);
 end $$;
