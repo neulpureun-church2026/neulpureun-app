@@ -998,7 +998,7 @@ function chal(){if(!S.chal||S.chal.month!==curYm())S.chal={month:curYm(),goals:{
  if(!S.cfeed){S.cfeed=[];const ex=[['cell1','예시 셀원A','감사','시험 끝나서 감사합니다'],['cell1','예시 셀원B','큐티','시 23:1 — 부족함이 없다는 말씀 붙잡아요'],['cell2','예시 셀원C','감사','친구랑 화해해서 감사'],['cell3','예시 셀원D','감사','가족이 다 건강해서 감사'],['cell2','예시 셀원E','큐티','마 6:34 내일 일은 내일이 염려할 것']];ex.forEach((x,i)=>S.cfeed.push({id:'cf'+i,gid:x[0],who:x[1],kind:x[2],text:x[3],date:today()}))}
  S.cfeed.forEach(f=>{if(!f.date)f.date=today()});return S.chal}
 const demoCnt=(nm,k)=>{const h=hsh(nm+k),g=chal().goals[k];return Math.max(0,g-6+h%12)};
-function cnt(name,k){const real=S.cfeed.filter(f=>f.who===name&&f.kind===k&&f.date.slice(0,7)===curYm()).length;if(k==='성경'&&name===mName(myMid()))return Object.keys(A().read||{}).length;return name.startsWith('예시')?demoCnt(name,k)+real:real}
+function cnt(name,k){const real=new Set(S.cfeed.filter(f=>f.who===name&&f.kind===k&&f.date.slice(0,7)===curYm()).map(f=>f.date)).size;if(k==='성경'&&name===mName(myMid()))return Object.keys(A().read||{}).length;return name.startsWith('예시')?demoCnt(name,k)+real:real}
 function cellPeople(g){const ppl=g.members.map(mName);S.cfeed.filter(f=>f.gid===g.id).forEach(f=>{if(!ppl.includes(f.who))ppl.push(f.who)});return ppl}
 const winner=n=>CHK.every(([k])=>cnt(n,k)>=chal().goals[k]);
 function allPeople(){const r=[];grps().filter(x=>x.cat==='셀').forEach(g=>cellPeople(g).forEach(n=>r.push([n,g])));return r}
@@ -1027,7 +1027,7 @@ function chals(){chal();if(!S.chals){const o=chal();S.chals=[{id:'ch0',title:'�
 function chWin(c){if(c.period==='month'){const m=curYm();return {key:m,from:m+'-01',to:m+'-31',label:Number(m.slice(5))+'월'}}return {key:'range',from:c.start,to:c.end,label:c.start.slice(5).replace('-','/')+'~'+c.end.slice(5).replace('-','/')}}
 function chActive(c){if(c.ended)return false;if(c.period==='month')return true;const t=today();return t>=c.start&&t<=c.end}
 function chState(c){return c.ended?'끝남':c.period==='range'&&today()>c.end?'결산할 때':c.period==='range'&&today()<c.start?'시작 전':'진행 중'}
-function chCnt(c,name,k){const w=chWin(c);const real=S.cfeed.filter(f=>f.who===name&&f.kind===k&&f.date>=w.from&&f.date<=w.to&&(f.cid?f.cid===c.id:c.id==='ch0')).length;
+function chCnt(c,name,k){const w=chWin(c);const real=new Set(S.cfeed.filter(f=>f.who===name&&f.kind===k&&f.date>=w.from&&f.date<=w.to&&(f.cid?f.cid===c.id:c.id==='ch0')).map(f=>f.date)).size;/* 하루 한 번만: 여러 기기·여러 번 눌러도 날짜 하나로 세요 */
  if(c.id==='ch0'){if(k==='성경'&&name===mName(myMid()))return Object.keys(A().read||{}).length+real;if(String(name).startsWith('예시')){const it=c.items.find(i=>i.k===k);return Math.max(0,(it?it.goal:10)-6+hsh(name+k)%12)+real}}return real}
 function chPeople(c){const r=[];c.gids.forEach(id=>{const g=grps().find(x=>x.id===id);if(g)cellPeople(g).forEach(n=>{if(n&&!r.some(x=>x[0]===n))r.push([n,g])})});return r}
 const CH_SC={group:'🏠 모임마다 따로',cat:'👥 부서별 (다음세대끼리·장년끼리)',all:'🌐 전체 함께'};
