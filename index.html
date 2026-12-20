@@ -1319,6 +1319,7 @@ async function pubPaper(){if(_pubBusy)return;let p;try{p=JSON.parse(localStorage
  if(!p||!p.D||!/^\d{4}-\d\d-\d\d$/.test(p.d))return;if(window.SYNC&&!SYNC.ready())return;_pubBusy=true;
  try{const D=Object.assign({},p.D);delete D.auto;
   for(const k of Object.keys(D)){if(typeof D[k]==='string'&&D[k].startsWith('data:image')){const b=await(await fetch(D[k])).blob();D[k]=await phUpload(b,1600)}}
+  if(Array.isArray(D.extras))D.extras=await Promise.all(D.extras.map(async x=>{if(x&&typeof x.img==='string'&&x.img.startsWith('data:image')){const b=await(await fetch(x.img)).blob();return Object.assign({},x,{img:await phUpload(b,1200)})}return x}));
   S.papers=(S.papers||[]).filter(x=>x.d!==p.d).concat([{d:p.d,D,color:p.color,t:Date.now()}]).sort((a,b)=>a.d<b.d?1:-1).slice(0,12);
   localStorage.removeItem('npc-jubo-pub');log('주보 성도앱에 올림 '+p.d);save();render();alertMsg(p.d+' 주보를 올렸어요.\n성도님은 홈 → 주보에서 봐요.')}
  catch(e){alertMsg('주보를 올리지 못했어요. 인터넷을 확인하고 이 화면을 새로고침하면 다시 올려요.');_pubBusy=false;return}
