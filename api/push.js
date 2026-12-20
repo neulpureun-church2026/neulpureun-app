@@ -11,7 +11,9 @@ function vapid() {
   const e = crypto.createECDH('prime256v1'); e.setPrivateKey(priv);
   return { pub: b64u(e.getPublicKey()), priv: b64u(priv) };
 }
-const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+// 서버 잠금: Vercel에 SUPABASE_SERVICE_KEY가 있으면 그 열쇠(서버만)로, 없으면 지금처럼 공개 열쇠로 (값은 코드·채팅에 쓰지 않아요)
+const SK = process.env.SUPABASE_SERVICE_KEY || '';
+const H = SK ? (SK.startsWith('eyJ') ? { apikey: SK, Authorization: 'Bearer ' + SK } : { apikey: SK }) : { apikey: KEY, Authorization: 'Bearer ' + KEY };
 async function state() { const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=data', { headers: H }); const j = await r.json(); return (j[0] && j[0].data) || {}; }
 async function once(k) {
   const r = await fetch(SB + '/rest/v1/push_sent', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'return=representation,resolution=ignore-duplicates' }, body: JSON.stringify({ k }) });

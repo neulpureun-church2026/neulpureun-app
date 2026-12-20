@@ -5,7 +5,8 @@ const okUrl = u => typeof u === 'string' && u.startsWith(SB + '/storage/v1/objec
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   // 방문 수: 이름 없이 기기마다 만든 임의 번호만 하루 한 번 push_sent 표에 적어요.
-  const q = req.query || {}, H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+  const SK = process.env.SUPABASE_SERVICE_KEY || '';
+  const q = req.query || {}, H = SK ? (SK.startsWith('eyJ') ? { apikey: SK, Authorization: 'Bearer ' + SK } : { apikey: SK }) : { apikey: KEY, Authorization: 'Bearer ' + KEY };
   const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   if (q.hit !== undefined) {
     try {
