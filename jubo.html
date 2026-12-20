@@ -168,7 +168,10 @@ function fromApp(date){
  const pr=nm(cur['대표기도']);
  return {found:!!plan[date],prayer:pr?pr.split(' ').map(title).join(', '):'',special:sp(cur)||old[(day.getMonth()+1)+'-'+day.getDate()]||'',clean:String(cur['교회청소']||'').replace(/\s*\/\s*/g,', '),duty,bday:bd.join(', '),sermon:pub.sermon||'',text:pub.text||''};
 }
+/* 섬기는 이들이 비어 있으면, 앱에 올라간 가장 최근 주보의 것을 가져와요(이름은 코드에 없고 앱 자료에서만 읽어요) */
+function fillFixed(){if(D.servants)return;try{const S=JSON.parse(localStorage.getItem(APP_KEY));const p=((S&&S.papers)||[]).find(x=>x&&x.D&&x.D.servants);if(p)D.servants=p.D.servants}catch(_){}}
 function autoFill(force){
+ fillFixed();
  if(!/^\d{4}-\d\d-\d\d$/.test(D.date))return;
  const A=fromApp(D.date);
  if(!A){autoMsg='앱의 PC 주보 화면에서 들어오면 봉사·생일이 자동으로 채워져요.';return}
