@@ -205,7 +205,7 @@ ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내
 <details open><summary>① 이번 주 예배</summary>${F('date','주일 날짜')}<div class="tip"><span id="automsg">${autoMsg}</span><br><button id="refill">↻ 일정에서 다시 채우기</button></div>${F('no','호수')}${F('songs','찬양 곡 (한 줄에 한 곡)',5)}${F('prayer','대표기도')}${F('special','특송')}${F('text','성경 본문')}${F('page','성경 쪽수')}${F('sermon','설교 제목')}${F('resp','결단과 헌신 찬양')}</details>
 <details open><summary>② 교회 소식</summary>${F('news','소식',12,'● 로 시작하면 제목')}${F('family','늘푸른 가족',3)}${F('bday','이번 주 생일',2,'자동')}${F('duty','주일 섬김이',3,'자동 · 월 | 일 | 기도 | 특송 | 안내/헌금 | 점심')}${F('clean','교회청소')}</details>
 <details open><summary>③ 4페이지에 올릴 것</summary><div class="pick"><label><input type="radio" name="pm" data-mode="score" ${D.pmode!=='other'?'checked':''}> 🎵 악보</label><label><input type="radio" name="pm" data-mode="other" ${D.pmode==='other'?'checked':''}> 📄 다른 내용</label></div>
-${D.pmode==='other'?F('stitle','제목')+F('stext','글',8,'● 로 시작하면 소제목')+IMG('other','사진·포스터 (선택)'):IMG('score','악보 사진이나 그림 파일')}</details>
+${D.pmode==='other'?F('stitle','제목')+F('stext','글',8,'● 로 시작하면 소제목')+IMG('other','사진·포스터 (선택)'):IMG('score','악보 사진이나 그림 파일 (복사한 그림은 Ctrl+V로 붙여 넣어도 돼요)')}</details>
 <details><summary>④ 가끔 바꾸는 내용</summary>${F('time','예배 시간')}${F('lead','인도')}${F('open','묵상기도 옆')}${F('team','찬양 담당')}${F('preacher','설교자')}${F('bless','축복기도')}${F('verse','표지 성구',3)}${F('motto','표어')}${F('offer','봉헌 안내',3)}${F('welcome','환영 글',8)}${F('join','새가족 등록 안내',4)}${F('meet','예배 및 모임',10,'제목 | 시간')}${F('servants','섬기는 이들',6,'구분 | 이름')}${F('addr','주소·전화')}${IMG('cover','표지 그림 (선택)')}${IMG('love','새가족 옆 그림 (선택)')}</details>
 <details><summary>백업</summary><button id="exp">파일로 저장</button><label>저장한 파일 불러오기<input type="file" class="imp" accept=".json"></label><button id="reset">처음 상태로</button></details>`}
 const fmt=d=>{const p=String(d).split('-');return p.length===3?`${p[0]}년 ${p[1]}월 ${p[2]}일`:d};
@@ -263,7 +263,7 @@ function draw(){
  <div class="duty"><div class="t"><span>✞ 주일 섬김이</span><span>[교회청소 ▶ ${esc(D.clean)}]</span></div><table><tr><th colspan="2">날짜</th><th>기도</th><th>특송(헌금찬양)</th><th>안내/헌금</th><th>점심식사</th></tr>${duty.map(c=>`<tr>${[0,1,2,3,4,5].map(i=>`<td>${esc(c[i]||'')}</td>`).join('')}</tr>`).join('')}</table></div></div></div>`;
  const other=D.pmode==='other',img=other?D.other:D.score;
  const free=other?lines(D.stext).map(l=>l.startsWith('●')?`<b class="h">${esc(l)}</b>`:`<div>${esc(l)}</div>`).join(''):'';
- const pic=img?`<div class="score"><img src="${img}" alt=""></div>`:free?'':`<div class="score"><div class="empty">${other?'사진':'악보 그림'} 파일을 여기로<br>끌어다 놓으세요<br>(왼쪽 ③에서 골라도 돼요)</div></div>`;
+ const pic=img?`<div class="score"><img src="${img}" alt=""></div>`:free?'':`<div class="score"><div class="empty">${other?'사진':'악보 그림'} 파일을 여기로<br>끌어다 놓으세요<br>(복사한 그림은 Ctrl+V로 붙여 넣어도 돼요)</div></div>`;
  const song=`<div class="half" data-drop="score"><div class="fit" data-base="10.5"><div class="bar">${esc(p4())} <i></i></div>${free?`<div class="free">${free}</div>`:''}${pic}</div></div>`;
  document.body.classList.remove('s0','s1','s2','s3','f0','f1','f2','f3','f4','f5','f6');document.body.classList.toggle('color',colorOn);if(colorOn)document.body.classList.add(cmode==='2'?'f'+feast().i:'s'+season());{const e=document.getElementById('feastinfo');if(e){e.style.display=cmode==='2'?'':'none';if(cmode==='2')e.textContent='다가오는 절기: '+feast().name+' ('+feast().md+')'}}
  $('s1').innerHTML=back+(colorOn?colorCover():front);$('s2').innerHTML=news+song;
@@ -314,6 +314,8 @@ document.addEventListener('drop',e=>{if(!hasFile(e))return;e.preventDefault();co
  if(!f||!/^image\//.test(f.type)){alert('그림(사진) 파일만 넣을 수 있어요. PDF 악보는 화면을 캡처해서 그림으로 넣어 주세요.');return}
  if(!el){alert('그림 자리에 놓아 주세요.\n· 오늘의 찬양(악보)\n· 대표기도 오른쪽\n· 새가족 안내 위');return}
  let k=el.dataset.drop||el.querySelector('input').dataset.img;if(k==='score'&&D.pmode==='other')k='other';readImg(f,k)});
+/* 복사한 그림 붙여 넣기 (Ctrl+V): 4쪽의 악보(또는 사진) 자리에 들어가요 */
+document.addEventListener('paste',e=>{if(VIEW)return;const it=[...(e.clipboardData?.items||[])].find(x=>x.kind==='file'&&/^image\//.test(x.type));if(!it)return;const f=it.getAsFile();if(!f)return;e.preventDefault();readImg(f,D.pmode==='other'?'other':'score')});
 addEventListener('resize',scale);
 addEventListener('storage',e=>{if(!VIEW&&e.key===APP_KEY){autoFill();save();syncInputs();draw()}});
 if(!VIEW)addEventListener('beforeprint',fit);
