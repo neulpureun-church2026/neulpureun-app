@@ -81,7 +81,7 @@ declare n int;
 begin
   if not is_staff() then return json_build_object('ok', false, 'why', 'nostaff'); end if;
   if jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) > 5000 then return json_build_object('ok', false, 'why', 'bad'); end if;
-  delete from room_member;
+  delete from room_member where true;
   insert into room_member(room, acct, lead)
     select left(x->>'room', 80), left(x->>'acct', 40), bool_or(coalesce((x->>'lead')::boolean, false))
     from jsonb_array_elements(p_rows) x
