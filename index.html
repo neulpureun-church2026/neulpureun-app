@@ -1507,7 +1507,11 @@ const canLive=()=>!['member','guest'].includes(me().role)||S.user==='u8'||livers
 const sKey=s=>s[4]||s[1]+'|'+s[3];
 const cList=k=>{S.scom=S.scom||{};return S.scom[k]=S.scom[k]||[]};
 const vKey=id=>Object.keys(S.scom||{}).find(k=>String(k).slice(-11)===id)||'https://www.youtube.com/watch?v='+id;
-const vCnt=k=>{const l=(S.scom||{})[k]||[],d=l.filter(x=>x.kind==='결단'&&(x.share||x.who===myName())).length,c=l.filter(x=>x.kind==='댓글').length;return d+c?`🙏 결단 ${d} · 💬 ${c}`:'🙏 결단·댓글 남기기'};
+/* 👀 본 사람 수(2026-12-22 집사님 요청): 예배 다시 보기·특송을 앱에서 연 성도 수(한 사람 1번), 모든 성도에게 숫자만. S.vseen[영상id][계정id]=1 */
+const vsK=k=>{const m=String(k||'').match(/[\w-]{11}$/);return m?m[0]:String(k||'')};
+const vSeenAdd=k=>{try{if(!S.user||S.user==='u8'||me().role==='guest')return;S.vseen=S.vseen||{};const o=S.vseen[vsK(k)]=S.vseen[vsK(k)]||{};if(!o[S.user]){o[S.user]=1;save()}}catch(_){}};
+const vSeenN=k=>Object.keys((S.vseen||{})[vsK(k)]||{}).length;
+const vCnt=k=>{const vn=vSeenN(k),vw=vn?`👀 ${vn}명 · `:'';const l=(S.scom||{})[k]||[],d=l.filter(x=>x.kind==='결단'&&(x.share||x.who===myName())).length,c=l.filter(x=>x.kind==='댓글').length;return vw+(d+c?`🙏 결단 ${d} · 💬 ${c}`:'🙏 결단·댓글 남기기')};
 const spDef=()=>{try{const a=ytAll().filter(v=>v&&v.d);a.sort((x,y)=>String(y.d).localeCompare(String(x.d)));if(a[0])return{d:a[0].d,s:vidSvc(a[0].t||'')}}catch(e){}return{d:today(),s:'sun'}};
 const vInfo=k=>{const id=(String(k).match(/[\w-]{11}$/)||[])[0];if(!id)return null;const sp=(S.spVids||[]).find(v=>v.id===id);return ytAll().find(v=>v.id===id)||(sp?{id,d:sp.d,t:'🎵 특송'+(sp.n?' · '+sp.n:'')}:null)};
 const cCount=k=>{const l=(S.scom||{})[k]||[],d=l.filter(x=>x.kind==='결단').length,c=l.filter(x=>x.kind==='댓글').length;return d+c?` · 🙏 결단 ${d} · 💬 ${c}`:' · 결단·댓글 남기기'};
@@ -2875,7 +2879,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  document.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{a.ck=b.dataset.ck;re()});
  on('cShare',()=>{const t=$('cText').value.trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}const k=a.ck||'감사';S.cfeed.push({id:uid(),gid:a.group,who:mName(myMid())||me().name,kind:k,text:t,date:today()});if(k==='큐티'&&!myQt()[today()])myQt()[today()]=t;log('셀 나눔: '+k);const n=cnt(mName(myMid()),k),gl=chal().goals[k];alertMsg(n===gl?`🎉 ${k} 목표 ${gl}회를 채웠습니다!`:`셀에 나눴습니다. 이번 달 ${k} ${n}/${gl}`);re()});
  document.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>{const v=b.dataset.adm;if(v==='rooms'){a.tab='group';a.group=null;a.adm=null}else if(v==='word'){a.tab='home';a.adm=null}else a.adm=v;top()});
- document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=e=>{e.preventDefault();a.serm=b.dataset.sk;a.ckind='결단';a.tab='home';if(a.sub!=='sermons')a.sub=null;top()});
+ document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=e=>{e.preventDefault();a.serm=b.dataset.sk;vSeenAdd(b.dataset.sk);a.ckind='결단';a.tab='home';if(a.sub!=='sermons')a.sub=null;top()});
  on('smBack',()=>{a.serm=null;a.replyTo=null;re()});
  document.querySelectorAll('[data-ckind]').forEach(b=>b.onclick=()=>{a.ckind=b.dataset.ckind;re()});
  on('cmGo',()=>{const t=$('cmText').value.trim();if(!t){alertMsg('한 줄이라도 적어 주세요.');return}const kd=a.ckind||'결단',d=new Date();const x={id:uid(),kind:kd,who:myName(),text:t,d:today(),share:kd==='댓글'||$('cmShare').checked,likes:[],replies:[],time:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};cList(a.serm).push(x);log('설교 '+kd);re()});
