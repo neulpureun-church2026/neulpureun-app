@@ -2202,6 +2202,7 @@ function bellSave(keys){try{localStorage.setItem('npc-bell-'+S.user,JSON.stringi
 function bellNew(){const it=bellItems(),seen=bellSeen();if(!seen){bellSave(it.map(x=>x.k));return []}const ss=new Set(seen);return it.filter(x=>!ss.has(x.k))}
 function bellSheet(){const nw=A().bellList||[];return `<div class="room-sheet" role="menu"><div class="row-between" style="padding:4px 6px 8px"><b>🔔 새 소식</b><button class="lnk" id="bellClose">닫기</button></div>${nw.length?nw.slice(0,20).map(x=>`<button class="room-it bell-it" data-bgo="${x.go}" data-bk="${esc(x.k)}"><span>${x.ic} <b>${x.t}</b><br><span class="tiny">${esc(String(x.d).slice(0,60))}</span></span></button>`).join(''):'<p class="tiny" style="padding:6px">새 소식이 없습니다. 👍</p>'}</div>`}
 const PATCH=[
+['12/22',['큐티 본문도 누르면 형광펜 (성경 탭과 같이 보여요)','구절을 꾹 누르면 📝 메모 쓰기 · 📋 복사 (메모는 내 폰에만 저장, 나만 봐요)']],
 ['12/21',['성경 형광펜 5가지 색 (읽기 화면 위쪽 동그라미)','성경·큐티 구절을 꾹 누르면 그 구절이 복사돼요','소통방 글에 링크·PDF·사진 파일 바로 보기','앱 의견에 확인 표시와 답변','찬양 올리기 글칸에서 오타 고칠 때 커서가 튀지 않아요']],
 ['12/20',['다음세대 공간과 챌린지 개선','출석 QR','주보 「＋ 추가」(그림·글 넣기)','소통방 글에 파일(PDF 등) 올리기']]
 ];
