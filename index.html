@@ -2008,6 +2008,7 @@ document.addEventListener('click',e=>{try{const t=e.target&&e.target.closest?e.t
   tx.forEach(line=>{const m=line.split(/\s*[:：]\s*|\s+/);const team=(m.shift()||'').trim(),nm=(m.join(' ')||'').trim().replace(/\s*(안수집사|집사|권사|장로|목사|전도사|간사)$/,'');if(!team||!nm)return;
    if(team==='총무'){O.gm=m.join(' ').trim();ok++;return}
    O.teams[team]=nm;ok++;
+   try{const lid=((S.members||[]).find(m=>m.name===nm&&m.status!=='예시')||{}).id;if(lid){let g=S.groups.find(x=>x.cat==='팀'&&x.name===team);if(!g){g={id:uid(),cat:'팀',name:team,leader:lid,members:[lid],pin:'팀 소통방이에요. 팀원은 팀장님이 넣어요.',posts:[]};S.groups.push(g)}else{g.leader=lid;g.members=g.members||[];if(!g.members.includes(lid))g.members.push(lid)}}}catch(_){}
    if(!names.includes(nm)){skip.push(nm);return}
    const ex=R.need.find(x=>x.n===nm);if(ex){if(!ex.t)ex.t=team;else if(!ex.t.split('·').includes(team))ex.t+='·'+team}else R.need.push({n:nm,t:team})});
   log('팀·팀장 정리');save();render();alertMsg(ok+'줄을 넣었어요.'+(skip.length?'\n성도 명단에 없어서 사역 보고 받을 분에서는 빠진 이름: '+[...new Set(skip)].join(', ')+'\n명단에 넣은 뒤 같은 내용을 다시 넣어 주세요.':''))}
