@@ -2161,7 +2161,7 @@ function appAdmin(){const a=A(),r=me().role,onlyLive=r==='member',sub=onlyLive?'
   <button class="btn" id="rmGo" style="width:100%;margin-top:8px">방 만들기</button></div>`}
  if(sub==='care'&&careOK())return `<div class="sec-h">${back}<b>💌 성도 안부</b><span></span></div>${careAdmin()}`;
  if(sub==='mok'&&careFull())return `<div class="sec-h">${back}<b>🌿 목장 인원</b><span></span></div>${mokView()}`;
-  if(sub==='ask'&&askOK())return `<div class="sec-h">${back}<b>📮 홈페이지 문의</b><span></span></div>${askView()}`;  if(sub==='fb')return `<div class="sec-h">${back}<b>💬 성도 의견 함</b><span></span></div>${fbAdmin()}`;
+  if(sub==='ask'&&askOK())return `<div class="sec-h">${back}<b>📮 홈페이지 문의</b><span></span></div>${S.user==='u0'?'<a class="btn ghost" href="https://www.neulpureunchurch.com/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;line-height:44px;margin:0 0 10px">🌐 교회 홈페이지 열기</a>':''}${askView()}`;  if(sub==='fb')return `<div class="sec-h">${back}<b>💬 성도 의견 함</b><span></span></div>${fbAdmin()}`;
  if(sub==='mem'&&(permOK('members')||S.user==='u0'))return `<div class="sec-h">${back}<b>📇 ${permOK('members')?'성도 등록':'성도 이름 추가'}</b><span></span></div>${pmView()}`;
  if(sub==='chreq')return `<div class="sec-h">${back}<b>👤 정보 변경 요청</b><span></span></div>${chReqCards()||'<div class="ph-card"><p class="tiny">기다리는 요청이 없어요.</p></div>'}`;
  if(sub==='dev'&&devOK())return `<div class="sec-h">${back}<b>🔐 기기 승인</b><span></span></div>${devView()}`;
