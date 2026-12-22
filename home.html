@@ -45,7 +45,7 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 </style>
 <header class="top"><div class="w">
  <a class="logo" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36V20" stroke="#0E8F87" stroke-width="3" stroke-linecap="round"/><path d="M20 22C12 22 6 16 6 8c8 0 14 5 14 14Z" fill="#0E8F87"/><path d="M20 20c0-9 6-15 15-15 0 9-6 15-15 15Z" fill="#3fb59d"/></svg><span><b>늘푸른교회</b><small>기독교한국침례회</small></span></a>
- <nav class="menu"><a href="#times">예배 안내</a><a href="#sermon">설교 말씀</a><a href="#first">처음 오시는 분</a><a href="#hello">교회 소개</a><a href="#come">오시는 길</a><a href="#ask">문의하기</a></nav>
+ <nav class="menu"><a href="#times">예배 안내</a><a href="#sermon">설교 말씀</a><a href="#first">처음 오시는 분</a><a href="#about">교회 소개</a><a href="#come">오시는 길</a><a href="#ask">문의하기</a></nav>
  <a class="btn login" href="https://neulpureun-app.vercel.app/"><svg class="ic" style="stroke:#fff;width:18px;height:18px" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>성도 로그인</a>
 </div></header>
 
@@ -118,15 +118,52 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
  <div class="card" id="sermon"><div class="vh"><h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg>최신 설교 말씀</h2><a href="https://www.youtube.com/@%EB%8A%98%ED%91%B8%EB%A5%B8%EA%B5%90%ED%9A%8C%EC%9D%B4%EB%AA%85%EC%84%A0" target="_blank" rel="noopener">유튜브에서 더 보기 ›</a></div>
   <div id="vids"></div></div>
 </section>
+<style>
+.about{margin-top:18px}.about .ab-sub{font-size:19px;font-weight:800;color:var(--gd);margin:-4px 0 10px;word-break:keep-all}.about .intro{font-size:17px;line-height:1.75;word-break:keep-all;margin:0 0 18px;color:#2b3d38}
+.ab-k{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--g);margin:6px 0 8px}
+.mission{background:var(--soft);border-radius:18px;padding:22px 20px;text-align:center;margin-bottom:20px}
+.mission q{display:block;font-size:clamp(22px,4.6vw,30px);font-weight:900;color:var(--gd);quotes:"“" "”";line-height:1.35;word-break:keep-all}
+.mission small{display:block;margin:8px 0 6px;color:var(--mute);font-weight:700}.mission p{margin:0;word-break:keep-all;line-height:1.6}
+.vis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.vis div{border:1px solid var(--line);border-radius:16px;padding:18px 16px;background:#fff}.vis .ic{width:30px;height:30px;stroke:var(--g)}
+.vis b{display:block;font-size:17px;margin:8px 0 4px}.vis p{margin:0;font-size:14.5px;color:#46574f;line-height:1.6;word-break:keep-all}
+.vals{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.vals li{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:12px 16px}
+.vals b{font-size:16px;white-space:nowrap}.vals b i{font-style:normal;color:var(--g);margin-right:6px}.vals span{font-size:14.5px;color:#46574f;word-break:keep-all;line-height:1.5}
+.ab-end{text-align:center;font-weight:800;font-size:18px;color:var(--gd);margin:20px 0 0;word-break:keep-all}
+@media(max-width:760px){.vis{grid-template-columns:minmax(0,1fr)}.vals li{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="w about" id="about"><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M8 7h8"/><path d="M5 21h14"/></svg>늘푸른교회가 걸어가는 길</h2>
+ <p class="ab-sub">한 영혼을 품고, 말씀과 십자가 위에 서서 함께 자라 가는 교회</p>
+ <p class="intro">늘푸른교회는 「기독교한국침례회」에 소속된 정통교단으로, 영혼을 구원하여 예수님을 닮은 제자로 자라나도록 함께 동행하는 교회입니다.</p>
+ <span class="ab-k">우리의 사명 · 우리가 존재하는 이유</span>
+ <div class="mission"><q>영혼을 구원하여 제자 삼는 교회</q><small>마태복음 28:19-20</small><p>잃어버린 영혼을 찾아 구원하고, 예수님을 닮은 제자로 자라나도록 끝까지 동행합니다.</p></div>
+ <span class="ab-k">우리의 비전 · 우리가 꿈꾸는 교회의 모습</span>
+ <div class="vis">
+  <div><svg class="ic" viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1Z"/><path d="M12 6v14"/></svg><b>말씀 중심의 교회</b><p>살아 있는 하나님의 말씀이 교회의 방향을 결정하고 성도들의 걸음을 이끄는 교회</p></div>
+  <div><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v20M7 7h10"/></svg><b>그리스도 중심의 교회</b><p>예수 그리스도 안에서 상처 입은 마음과 지친 삶이 회복되고, 모든 모임의 주인공이 오직 그리스도이신 교회</p></div>
+  <div><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v14M8 7h8M3 21c3-4 6-5 9-5s6 1 9 5"/></svg><b>십자가 복음 중심의 교회</b><p>십자가의 사랑이 말과 행동, 가정과 일터로 흘러가 복음이 삶을 이끌어 가는 교회</p></div>
+ </div>
+ <span class="ab-k">우리의 핵심 가치 · 매주 실천하는 5가지 걸음</span>
+ <ul class="vals">
+  <li><b><i>예배</i>중심되신 그리스도</b><span>마음을 다해 예수님께 반응하는 살아 있는 예배</span></li>
+  <li><b><i>교육</i>제자 되는 그리스도인</b><span>말씀을 삶으로 익혀 예수님을 닮아 가는 성숙한 신앙</span></li>
+  <li><b><i>교제</i>변화와 성숙</b><span>기쁨과 아픔을 나누며 함께 자라나는 믿음의 가족</span></li>
+  <li><b><i>전도</i>세상을 변화시키는 그리스도인</b><span>가정과 일터와 이웃에게 복음의 빛을 전하는 삶</span></li>
+  <li><b><i>섬김</i>하나님 나라의 실현</b><span>이웃과 지역 사회를 돌보는 사랑의 실천</span></li>
+ </ul>
+ <p class="ab-end">계절이 바뀌어도 시들지 않고, 날마다 푸르게 자라나는 믿음</p>
+</div></section>
+
 
 <style>
-.times{margin-top:18px}.tg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.times{margin-top:18px}.tg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .tg div{background:var(--soft);border-radius:14px;padding:14px 16px}.tg span{display:block;font-size:14px;color:var(--mute)}.tg b{font-size:21px;color:var(--gd)}.tg em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}
 .tg div:first-child{background:var(--g);color:#fff}.tg div:first-child span,.tg div:first-child em{color:#d8f3ee}.tg div:first-child b{color:#fff}
-@media(max-width:860px){.tg{grid-template-columns:repeat(2,minmax(0,1fr))}.tg div:first-child{grid-column:1/-1}}
+@media(max-width:860px){.tg{grid-template-columns:repeat(2,minmax(0,1fr))}.tg div:first-child,.tg div:last-child{grid-column:1/-1}}
 </style>
 <style>
-.comepic{display:block;width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:14px;margin:0 0 14px;background:var(--soft)}
+.comepic{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 72%;border-radius:14px;margin:0 0 14px;background:var(--soft)}
 .galsec{margin-top:18px}.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .gal a{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--soft)}.gal a:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
 .gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.gal a:hover img{transform:scale(1.03)}
@@ -137,7 +174,7 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 </style>
 <section class="w galsec" id="galSec" hidden><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>늘푸른교회의 모습</h2><div class="gal" id="gal"></div></div></section>
 <section class="w times"><div class="card" id="times"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>예배 시간 안내</h2>
- <div class="tg"><div><span>주일 낮 예배</span><b>오전 10:50</b></div><div><span>주일 오후 예배</span><b>오후 1:30</b><em>다음세대</em></div><div><span>수요 예배</span><b>밤 8:00</b></div><div><span>금요 기도회</span><b>밤 9:00</b><em>매달 첫째 주</em></div><div><span>새벽 기도</span><b>새벽 5:00</b><em>일·화·수·목·금</em></div></div>
+ <div class="tg"><div><span>주일 낮 예배</span><b>오전 10:50</b></div><div><span>주일 오후 예배</span><b>오후 1:30</b><em>다음세대</em></div><div><span>수요 예배</span><b>밤 8:00</b></div><div><span>목장 모임</span><b>금요일</b><em>목장별로 정한 시간</em></div><div><span>금요 연합 기도회</span><b>밤 9:00</b><em>매월 첫째 주 금요일</em></div><div><span>새벽 기도</span><b>새벽 5:00</b><em>일·화·수·목·금</em></div></div>
 </div></section>
 
 <style>
@@ -238,7 +275,7 @@ function weather(k,t){const fx=$('fx');fx.className='fx'+(k==='rain'||k==='snow'
  const d=new Date(),sun=d.getDay()===0,msg={sun:sun?'맑은 주일이에요. 기쁜 마음으로 오세요':'맑은 날이에요. 오늘도 평안하세요',cloud:'구름이 많아요. 마음은 맑은 하루 되세요',fog:'안개가 짙어요. 오시는 길 조심하세요',rain:sun?'비 오는 주일이에요. 우산 챙겨 오세요':'비가 와요. 우산 챙기세요',snow:sun?'눈 오는 주일이에요. 길이 미끄러우니 천천히 오세요':'눈이 와요. 길 조심하세요'}[k];
  const ic={sun:'☀️',cloud:'☁️',fog:'🌫️',rain:'☔',snow:'❄️'}[k];const el=$('wxline');if(!k){el.hidden=true;return}el.textContent=`${ic}${t!=null?' '+t+'°':''} ${msg}`;el.hidden=false}
 /* ---- 앱에서 고치는 글 ---- */
-const FALL={slogan:'영혼을 구원하고\n제자 삼는 교회',hello:'늘푸른교회에 오신 것을 환영합니다.\n처음 오셔도 괜찮아요. 편한 마음으로 오셔서 함께 예배드려요.',dress:'편한 옷차림으로 오세요',parking:'주차는 교회로 전화해 주세요',kids:'주일 오후 1:30 다음세대 예배',lunch:'주일 예배 후 함께 식사해요',phone:'031-401-8463',moreTitle:'새가족 안내',more:'주일 예배는 누구나 오실 수 있어요. 예배를 드려 보시고 원하시면 등록 카드를 써 주세요. 부담 갖지 마세요.'};
+const FALL={slogan:'영혼을 구원하고\n제자 삼는 교회',hello:'샬롬.\n계절이 바뀌어도 시들지 않는 "늘푸른교회"를 꿈꾸며, 당신의 믿음과 삶이 늘푸른교회를 통해 날마다 푸르게 자라나길 소망합니다.\n하나님 안에서 참된 쉼과 회복을 누리며, 함께 걸어가는 믿음의 여정에 당신을 초대합니다.',dress:'편한 옷차림으로 오세요',parking:'주차는 교회로 전화해 주세요',kids:'주일 오후 1:30 다음세대 예배',lunch:'주일 예배 후 함께 식사해요',phone:'031-401-8463',moreTitle:'새가족 안내',more:'주일 예배는 누구나 오실 수 있어요. 예배를 드려 보시고 원하시면 등록 카드를 써 주세요. 부담 갖지 마세요.'};
 const T=(v,k)=>String(v[k]||'').trim();
 const FIC={dress:'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-2 3-4 3S8 5 8 3Z"/>',parking:'<path d="M5 17V11l2-5h10l2 5v6M5 17h14M5 17v2M19 17v2M7 13h1M16 13h1"/>',kids:'<circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10 11.5c1 .8 3 .8 4 0M8 20c1-3 2.5-4 4-4s3 1 4 4"/>',lunch:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 6 0 8v10"/>'};
 function fill(v){$('slogan').innerHTML=T(v,'slogan').split('\n').map(x=>x.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')).join('<br>');
@@ -250,7 +287,9 @@ function fill(v){$('slogan').innerHTML=T(v,'slogan').split('\n').map(x=>x.replac
  if(v.pm&&v.pm.title){$('pmT').textContent=v.pm.title;$('pmP').textContent=v.pm.text||'';$('pm').hidden=false}
  const ig=v.ig||[];const box=$('ig');if(ig.length){box.replaceChildren(...ig.slice(0,12).map(p=>{const a=document.createElement('a');a.href=p.link||'#';a.target='_blank';a.rel='noopener';const i=document.createElement('img');i.src=p.img;i.alt='교회 소식 사진';i.loading='lazy';a.append(i);return a}));$('igNote').hidden=true;$('igSec').hidden=false}/* 인스타를 연결하기 전에는 칸을 숨겨요(빈 사진 자리가 보이지 않게) */
  /* 실제 사진(앱 PC 「둘러 보기」에서 올림): 대표 사진 → 오시는 길의 그림 지도 자리, 앨범(최대 6장) → 「늘푸른교회의 모습」. 사진이 없으면 칸을 숨겨요 */
- const ok=u=>typeof u==='string'&&/^https:\/\//.test(u);
+ const ok=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^photos\//.test(u));
+ /* 앱에서 사진을 아직 안 올렸으면 교회가 보내 준 기본 사진(photos/)을 써요 (2026-12-22) */
+ if(!ok(v.photo))v=Object.assign({},v,{photo:'photos/church.jpg'});if(!(v.pics||[]).some(ok))v=Object.assign({},v,{pics:['photos/worship.jpg','photos/praise.jpg','photos/sanctuary.jpg']});
  if(ok(v.photo)){const im=$('comePic');im.src=v.photo;im.hidden=false;const m=document.querySelector('.mapart');if(m)m.style.display='none'}
  const P=(v.pics||[]).filter(ok).slice(0,6);if(P.length){$('gal').replaceChildren(...P.map((u,i)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';const im=document.createElement('img');im.src=u;im.alt='늘푸른교회 사진 '+(i+1);im.loading='lazy';a.append(im);return a}));$('gal').dataset.n=P.length;$('galSec').hidden=false}
 }
