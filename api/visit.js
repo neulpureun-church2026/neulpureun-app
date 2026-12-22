@@ -41,10 +41,17 @@ module.exports = async (req, res) => {
     } catch (e) { return res.status(200).json({ error: true }); }
   }
   try {
-    const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=v:data->visit,pm:data->pmsg', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+    const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=v:data->visit,pm:data->pmsg,pr:data->praise', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
     const j = await r.json(), v = (j[0] && j[0].v) || {}, out = {};
     // 목사님 말씀: 목사님이 「🌐 홈페이지에도 보이기」를 켠 말씀 중 가장 최근 것 하나만(2026-12-22)
     try { const pm = (Array.isArray(j[0] && j[0].pm) ? j[0].pm : []).find(x => x && x.web === true && x.title); if (pm) out.pm = { title: String(pm.title).slice(0, 80), text: String(pm.body || '').slice(0, 1500), verse: String(pm.verse || '').slice(0, 300), ref: String(pm.refLabel || '').slice(0, 40), date: String(pm.date || '').slice(0, 10) }; } catch (e) {}
+    // 예배 찬양: 찬양팀이 성도앱 「🎵 찬양 듣기」에 올린 것 중 오늘 이후 것만(제목·유튜브 번호만, 올린 사람 이름은 안 보내요) (2026-12-22)
+    try {
+      const ORD = ['주일 낮예배', '오후 다음세대 예배', '금요기도회', '성탄 예배', '송구영신 예배'], sv = x => (typeof x.svc === 'string' && x.svc) || '주일 낮예배';
+      const P = (Array.isArray(j[0] && j[0].pr) ? j[0].pr : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) && x.date >= day && Array.isArray(x.items) && x.items.length);
+      P.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ORD.indexOf(sv(a)) - ORD.indexOf(sv(b)));
+      out.praise = P.slice(0, 3).map(x => ({ date: x.date, svc: sv(x).slice(0, 20), items: x.items.slice(0, 12).map(it => ({ t: String((it && it.t) || '').replace(/\(참고 영상\)/g, '').trim().slice(0, 80), id: /^[\w-]{11}$/.test(String((it && it.id) || '')) ? it.id : '' })).filter(it => it.t) })).filter(x => x.items.length);
+    } catch (e) {}
     TEXT.forEach(k => { if (typeof v[k] === 'string') out[k] = v[k].slice(0, 1500); });
     // 인스타: @아이디 또는 instagram.com 주소만 받아서 아이디만 뽑아 안전한 주소로 다시 만들어요
     const ig = String(v.insta || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0];

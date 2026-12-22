@@ -119,6 +119,31 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
   <div id="vids"></div></div>
 </section>
 <style>
+#lisSec.one{grid-template-columns:minmax(0,1fr)}
+.dbl{background:linear-gradient(150deg,#0f766e,#0b5a54);color:#fff;border:0}.dbl h2{color:#fff}.dbl h2 .ic{stroke:#fff}.dbl p{margin:0 0 16px;line-height:1.7;color:#e3f3ef;word-break:keep-all}
+.dbl .dk{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#a7e3d4;margin-bottom:4px}
+.dbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#0b5a54;font-weight:800;font-size:17px;border-radius:14px;padding:14px;text-decoration:none}
+.dbl .dsub{display:block;text-align:center;margin-top:10px;font-size:14px;color:#cfeee6;text-decoration:underline}.dbl small{display:block;margin-top:12px;font-size:12.5px;color:#a9d6cb}
+.prh{font-size:15px;font-weight:800;color:var(--gd);margin:14px 0 6px}.prh:first-of-type{margin-top:4px}
+.prl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.prl li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
+.prl .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--g);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.prl b{flex:1;font-size:15.5px;font-weight:700;word-break:keep-all}
+.prl button,.prl a{flex:none;border:0;border-radius:50%;width:36px;height:36px;background:var(--g);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
+.prl a{background:var(--soft);color:var(--g)}.prl li.on{border-color:var(--g);background:var(--soft)}
+#prPlay{margin-top:12px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000}#prPlay iframe{width:100%;height:100%;border:0;display:block}
+.prnote{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="w two" id="lisSec">
+ <div class="card dbl" id="dblCard"><span class="dk">DRAMA BIBLE</span><h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg>함께 듣는 성경</h2>
+  <p>배우와 성우들이 실감 나게 읽어 주는 드라마바이블이에요. 출퇴근길에, 잠들기 전에 말씀을 귀로 들어 보세요.</p>
+  <a class="dbtn" href="https://prs.app/bible" target="_blank" rel="noopener">🎧 지금 바로 듣기</a>
+  <a class="dsub" href="https://www.prsi.org/ko/app" target="_blank" rel="noopener">무료 앱 받기 (공동체성경읽기 PRS)</a>
+  <small>처음 열면 성경 선택에서 한국어를 골라 주세요 · 공동체성경읽기(PRS) 제공</small></div>
+ <div class="card" id="praSec" hidden><div class="vh"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>예배 때 함께 부를 찬양</h2></div>
+  <div id="praBox"></div><div id="prPlay" hidden></div><p class="prnote">미리 들어 보시고 예배 때 함께 불러요 🎵</p></div>
+</section>
+<style>
 .about{margin-top:18px}.about .ab-sub{font-size:19px;font-weight:800;color:var(--gd);margin:-4px 0 10px;word-break:keep-all}.about .intro{font-size:17px;line-height:1.75;word-break:keep-all;margin:0 0 18px;color:#2b3d38}
 .ab-k{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--g);margin:6px 0 8px}
 .mission{background:var(--soft);border-radius:18px;padding:22px 20px;text-align:center;margin-bottom:20px}
@@ -297,10 +322,20 @@ function vids(L){const pick=L.filter(x=>/주일/.test(x.title)).concat(L.filter(
  $('vids').replaceChildren(...pick.map(x=>{const a=document.createElement('a');a.className='vid';a.href=x.id?'https://www.youtube.com/watch?v='+x.id:'#sermon';if(x.id){a.target='_blank';a.rel='noopener'}
   const f=document.createElement('div');f.className='th';if(x.id&&!PREVIEW){const i=document.createElement('img');i.alt='';i.loading='lazy';i.src='https://i.ytimg.com/vi/'+x.id+'/mqdefault.jpg';i.onerror=()=>i.remove();f.append(i)}
   const m=(x.title.match(/\((\d\d)\/(\d\d)\/(\d\d)\)/)||[]);const t=document.createElement('b');t.textContent=x.title.replace(/^늘푸른교회\s*/,'').replace(/\s*\([^)]*\)\s*$/,'');const s=document.createElement('span');s.textContent=m[0]?`20${m[1]}.${m[2]}.${m[3]}`:(x.published||'').slice(0,10).replace(/-/g,'.');a.append(f,t,s);return a}))}
+
+/* 예배 찬양: 성도앱 「🎵 찬양 듣기」에 찬양팀이 올린 다가올 찬양을 그대로 보여 줘요 (2026-12-22) */
+function praise(L){const box=$('praBox'),sec=$('praSec'),wrap=$('lisSec');L=(L||[]).filter(x=>x&&x.items&&x.items.length);if(!L.length){sec.hidden=true;wrap.classList.add('one');return}
+ const d0=L[0].date,show=L.filter(x=>x.date===d0).slice(0,2);
+ box.replaceChildren(...show.flatMap(p=>{const d=p.date.split('-'),h=document.createElement('div');h.className='prh';h.textContent=`${+d[1]}월 ${+d[2]}일 · ${p.svc}`;
+  const ul=document.createElement('ol');ul.className='prl';p.items.forEach((x,i)=>{const li=document.createElement('li'),n=document.createElement('span'),b=document.createElement('b');n.className='n';n.textContent=i+1;b.textContent=x.t;li.append(n,b);
+   if(x.id){const bt=document.createElement('button');bt.type='button';bt.textContent='▶';bt.setAttribute('aria-label',x.t+' 듣기');bt.onclick=()=>{const pl=$('prPlay'),on=li.classList.contains('on');document.querySelectorAll('.prl li.on').forEach(e=>{e.classList.remove('on');e.querySelector('button').textContent='▶'});if(on){pl.replaceChildren();pl.hidden=true;return}
+     li.classList.add('on');bt.textContent='■';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+x.id+'?autoplay=1&rel=0';f.title=x.t;f.allow='autoplay; encrypted-media';f.allowFullscreen=true;pl.replaceChildren(f);pl.hidden=false;pl.scrollIntoView({behavior:'smooth',block:'nearest'})};li.append(bt)}
+   else{const a=document.createElement('a');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.t);a.target='_blank';a.rel='noopener';a.textContent='🔍';a.setAttribute('aria-label',x.t+' 유튜브에서 찾기');li.append(a)}
+   ul.append(li)});return [h,ul]}));sec.hidden=false;wrap.classList.remove('one')}
 /* ---- 시작 ---- */
 const now=new Date();draw(now.getMonth(),feast(now));fill(FALL);
 vids([{id:'',title:'주일 낮 예배 (26/12/20)'},{id:'',title:'수요 예배 (26/12/16)'},{id:'',title:'주일 낮 예배 (26/12/13)'}]);
-fetch('/api/visit').then(r=>r.json()).then(v=>fill(Object.assign({},FALL,v))).catch(()=>{});
+praise([]);fetch('/api/visit').then(r=>r.json()).then(v=>{fill(Object.assign({},FALL,v));praise(v.praise)}).catch(()=>{});
 fetch('/api/videos').then(r=>r.json()).then(d=>{if(d&&d.videos&&d.videos.length)vids(d.videos)}).catch(()=>{});
 fetch('/api/weather').then(r=>r.json()).then(j=>{if(j&&j.code!=null)weather(KIND(j.code),j.temp)}).catch(()=>{});
 /* 문의하기 */
