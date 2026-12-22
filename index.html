@@ -393,15 +393,16 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
  const J=x=>JSON.stringify(x===undefined?null:x);
  // 두 기기가 동시에 바꿔도 서로 지우지 않도록 합치기 (같은 항목은 id 기준으로 합침)
  const mergeVal=(b,l,r)=>{if(J(l)===J(b)||J(l)===J(r))return r;if(J(r)===J(b))return l;
-  if(Array.isArray(l)&&Array.isArray(r)){const isId=a=>a.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&'id' in x);if(isId(l)&&isId(r)){const bm=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!==undefined).map(x=>[x.id,x])),lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x]));const out=[];r.forEach(x=>{if(!lm.has(x.id)&&bm.has(x.id))return;out.push(lm.has(x.id)?mergeVal(bm.get(x.id),lm.get(x.id),x):x)});l.forEach(x=>{if(!rm.has(x.id)&&!bm.has(x.id))out.push(x)});return out}
-   const bs=new Set((Array.isArray(b)?b:[]).map(J)),rs=new Set(r.map(J)),ls=new Set(l.map(J));return r.filter(x=>!(bs.has(J(x))&&!ls.has(J(x)))).concat(l.filter(x=>!rs.has(J(x))&&!bs.has(J(x))))}
+  if(Array.isArray(l)&&Array.isArray(r)){const isId=a=>a.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&'id' in x);if(isId(l)&&isId(r)){const bm=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id!==undefined).map(x=>[x.id,x])),lm=new Map(l.map(x=>[x.id,x])),rm=new Map(r.map(x=>[x.id,x]));const out=[];r.forEach(x=>{if(!lm.has(x.id)&&bm.has(x.id))return;out.push(lm.has(x.id)?mergeVal(bm.get(x.id),lm.get(x.id),x):x)});const isN=x=>!rm.has(x.id)&&!bm.has(x.id);let k=0;while(k<l.length&&isN(l[k]))k++;return l.slice(0,k).concat(out,l.slice(k).filter(isN))}
+   const bs=new Set((Array.isArray(b)?b:[]).map(J)),rs=new Set(r.map(J)),ls=new Set(l.map(J));const isN2=x=>!rs.has(J(x))&&!bs.has(J(x));let k2=0;while(k2<l.length&&isN2(l[k2]))k2++;return l.slice(0,k2).concat(r.filter(x=>!(bs.has(J(x))&&!ls.has(J(x)))),l.slice(k2).filter(isN2))}
   if(l&&r&&typeof l==='object'&&typeof r==='object'&&!Array.isArray(l)&&!Array.isArray(r)){const o={},bb=(b&&typeof b==='object')?b:{};new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const v=mergeVal(bb[k],l[k],r[k]);if(v!==undefined)o[k]=v});return o}
   return l};
  const apply=R=>{if(!R||!Object.keys(R).length)return false;if(LOCK){R=Object.assign({},R);MONEY.forEach(k=>{R[k]=S[k]!==undefined?S[k]:MDEF(k)})}const keep={};LOCAL_KEYS.forEach(k=>{if(S[k]!==undefined)keep[k]=S[k]});const la=S.app;S=Object.assign({},R,keep);S.app=Object.assign({},la||{},R.app||{});try{localStorage.setItem('npc-test1',JSON.stringify(S))}catch(e){}return true};
  const busy=()=>{const a=document.activeElement;return !!document.querySelector('.prv iframe,#phBody iframe[src*="youtube-nocookie"]')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox')||Date.now()<(window._fdUntil||0)};/* 사진·파일 고르는 창이 열려 있는 동안은 화면을 다시 그리지 않아요(다시 그리면 고른 파일이 사라져요) */
  const keepRender=()=>{const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0,wy=window.scrollY;render();const pb2=document.getElementById('phBody');if(pb2)pb2.scrollTop=y;window.scrollTo(0,wy);if(J(pack())!==last)SYNCpush()};
- const take=(R,v)=>{if(v)ver=v;if(J(R)===last)return;if(busy()){pending=R;return}let base={};try{base=last?JSON.parse(last):{}}catch(_){}const M=last?mergeVal(base,pack(),R):R;last=J(R);if(apply(M))keepRender()};
- const flush=()=>setTimeout(()=>{if(pending&&!busy()){const R=pending;pending=null;take(R)}},50);document.addEventListener('focusout',flush);document.addEventListener('click',flush);
+ /* 글 쓰는 중(busy)이라 합치기를 미룰 때는 서버 판 번호(ver)를 올리지 않아요. 올려 버리면 합치기 전에 일어난 저장이 '최신 판 위에 덮어쓰기'가 되어 다른 분 글이 지워져요(2026-12-23 재현·고침) */
+  let pendV=null;const take=(R,v)=>{if(J(R)===last){if(v)ver=v;return}if(busy()){pending=R;if(v)pendV=v;return}if(v)ver=v;let base={};try{base=last?JSON.parse(last):{}}catch(_){}const M=last?mergeVal(base,pack(),R):R;last=J(R);if(apply(M))keepRender()};
+ const flush=()=>setTimeout(()=>{if(pending&&!busy()){const R=pending,v=pendV;pending=null;pendV=null;take(R,v)}},50);document.addEventListener('focusout',flush);document.addEventListener('click',flush);
 
  // ===== 서버 잠금 1단계: 기기 자동 로그인 + 돈 자료는 fin_state 표(돈 권한 기기만 읽고 씀) =====
  const MK=()=>FH?MONEY.filter(k=>k!=='finHist'):MONEY;
@@ -447,13 +448,13 @@ window.SYNC=(()=>{const cfg=window.NPC_CONFIG||{};if(!cfg.url||!cfg.key||!window
   const nt=new Date().toISOString();let res;
   try{res=ver?await sb.from('app_state').update({data:p,by:ME,updated_at:nt}).eq('id',ROW).eq('updated_at',ver).select('updated_at'):await sb.from('app_state').upsert({id:ROW,data:p,by:ME,updated_at:nt}).select('updated_at')}catch(e){res={error:e}}
   busyUp=false;if(res.error){syncBadge('err',res.error.message||'저장 실패');setTimeout(()=>up(),5000);return}
-  if(!res.data||!res.data.length){const{data}=await sb.from('app_state').select('data,updated_at').eq('id',ROW).maybeSingle();if(data&&J(data.data)!==last){ver=data.updated_at;take(data.data)}else{const r2=await sb.from('app_state').upsert({id:ROW,data:p,by:ME,updated_at:nt}).select('updated_at');if(!r2.error&&r2.data&&r2.data.length){last=j;ver=r2.data[0].updated_at}else{ver=null;SYNCpush()}}return}
+  if(!res.data||!res.data.length){const{data}=await sb.from('app_state').select('data,updated_at').eq('id',ROW).maybeSingle();if(data&&J(data.data)!==last){take(data.data,data.updated_at)}else{const r2=await sb.from('app_state').upsert({id:ROW,data:p,by:ME,updated_at:nt}).select('updated_at');if(!r2.error&&r2.data&&r2.data.length){last=j;ver=r2.data[0].updated_at}else{ver=null;SYNCpush()}}return}
   last=j;ver=res.data[0].updated_at;if(window._sbErr){window._sbErr=0;syncBadge('ok')}}
  function SYNCpush(){finPush();if(!ready)return;clearTimeout(t);t=setTimeout(()=>{t=null;up()},700)}
  sb.channel('npc').on('postgres_changes',{event:'*',schema:'public',table:'app_state',filter:'id=eq.'+ROW},m=>{const n=m.new;if(!n||n.by===ME)return;take(n.data,n.updated_at)}).subscribe();
  const pull=async()=>{reg();finPull();if(!ready||t||busyUp||document.hidden)return;const h=await sb.from('app_state').select('updated_at').eq('id',ROW).maybeSingle();if(!h.data||h.data.updated_at===ver)return;const{data}=await sb.from('app_state').select('data,updated_at').eq('id',ROW).maybeSingle();if(data)take(data.data,data.updated_at)};
  // 앱을 다시 열면 바로 새 내용(입장 요청 등)을 받아 옵니다
- setInterval(pull,10000);document.addEventListener('visibilitychange',pull);window.addEventListener('online',pull);
+ setInterval(pull,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden&&t&&ready){clearTimeout(t);t=null;up()}});document.addEventListener('visibilitychange',pull);window.addEventListener('online',pull);
 
  setTimeout(load,0);
  return{push:SYNCpush,rpc:(n,a)=>sb.rpc(n,a),ready:()=>ready,info:()=>({lock:LOCK,money:isMoney,uid:uid,dbg:dbgR,cs:claimSt&&claimSt!=='nofn'?(claimSt.level||claimSt.why||''):String(claimSt||'')})}})();
