@@ -169,6 +169,11 @@ module.exports = async (req, res) => {
       const uid = post && post[5]; if (!uid || uid === c.byU) return res.status(200).send('{"ok":true,"sent":[]}');
       const pu = P[uid]; const subs = pu && pu.on !== 0 && pu.quiet !== 0 ? (pu.subs || []) : [];
       if (subs.length && await once(`cmt|${c.id}`)) out.sent.push(await send(subs, { title: `💬 ${c.by}님이 내 글에 댓글을 남겼어요`, body: String(c.text || '').slice(0, 60), tag: 'npc-cmt', silent: true, url: './index.html#app' }));
+    } else if (b.type === 'ask' && /^\d{1,12}$/.test(String(b.id || ''))) { // 홈페이지 문의 → 목사님·집사님(u0)께. 내용은 잠금 화면에 안 보이게 종류만. 저장된 표(web_ask)에서만 확인
+      const r = await fetch(SB + '/rest/v1/web_ask?id=eq.' + b.id + '&select=id,kind,created_at', { headers: H }); const j = await r.json().catch(() => null); const x = Array.isArray(j) && j[0];
+      if (!x || !(Date.now() - Date.parse(x.created_at) < 15 * 60e3)) return res.status(200).send('{"ok":false,"why":"no ask"}');
+      const subs = ['u1', 'u0'].flatMap(u => P[u] && P[u].on !== 0 ? (P[u].subs || []) : []);
+      if (subs.length && await once(`ask|${x.id}`)) out.sent.push(await send(subs, { title: '📮 홈페이지 문의가 왔어요', body: `${x.kind || '문의'} · 눌러서 확인해 주세요.`, tag: 'npc-ask', url: './index.html?go=ask#app' }));
     } else if (b.type === 'test' && b.uid && b.ep) {
       const p = P[b.uid]; const subs = (p && p.subs || []).filter(s => s.endpoint === b.ep);
       out.sent.push(await send(subs, { title: '🔔 예배 알림이 켜졌어요', body: '예배 시작 전에 이렇게 알려 드릴게요.', tag: 'test' }));

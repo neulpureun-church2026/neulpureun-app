@@ -16,6 +16,11 @@ module.exports = async (req, res) => {
     } catch (e) {}
     return res.status(200).json({ ok: true });
   }
+  // 홈페이지(home.html) 방문: 기기마다 만든 임의 번호만 하루 한 번 'home:날짜:번호'로 적어요. 이름은 받지 않아요.
+  if (q.hp !== undefined) {
+    try { if (/^[a-z0-9]{8,20}$/.test(String(q.hp))) await fetch(SB + '/rest/v1/push_sent', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ k: 'home:' + day + ':' + q.hp }) }); } catch (e) {}
+    return res.status(200).json({ ok: true });
+  }
   // 전파왕 숫자: ?ref=코드 → 그 코드의 이번 달 숫자와 순위만(다른 사람 것은 안 줘요). ?refall=달 → 코드별 숫자(PC 순위표용)
   if (q.ref !== undefined || q.refall !== undefined) {
     try {
@@ -31,7 +36,8 @@ module.exports = async (req, res) => {
   if (q.count !== undefined) {
     try {
       const n = async like => { const r = await fetch(SB + '/rest/v1/push_sent?select=k&k=like.' + like, { headers: { ...H, Prefer: 'count=exact', Range: '0-0' } }); const t = String(r.headers.get('content-range') || '').split('/')[1]; if (!/^\d+$/.test(t || '')) throw 0; return +t; };
-      return res.status(200).json({ today: await n('visit:' + day + ':*'), total: await n('visit:*') });
+      let home = null, homeTotal = null; try { home = await n('home:' + day + ':*'); homeTotal = await n('home:*'); } catch (e) {}
+      return res.status(200).json({ today: await n('visit:' + day + ':*'), total: await n('visit:*'), home, homeTotal });
     } catch (e) { return res.status(200).json({ error: true }); }
   }
   try {
