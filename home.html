@@ -98,6 +98,30 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 </section>
 
 <style>
+.ivs{margin-top:22px}
+.ivc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:12px;width:100%;border:1px solid #efe2d5;border-radius:22px;background:linear-gradient(115deg,#fdf5ef,#f7ede4 55%,#edf4ee);padding:24px 28px 0;cursor:pointer;text-align:left;font:inherit;color:inherit;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.ivc:hover,.ivc:focus-visible{border-color:var(--g);outline:none}
+.ivc .tx{display:block;padding-bottom:24px}
+.ivc small{display:block;font-size:13.5px;font-weight:800;letter-spacing:.04em;color:var(--g)}
+.ivc b{display:block;font-size:clamp(22px,2.7vw,30px);line-height:1.3;margin:6px 0 16px;word-break:keep-all;color:#14322d;letter-spacing:-.01em}
+.ivc .pl{display:inline-flex;align-items:center;gap:10px;background:var(--g);color:#fff;font-weight:800;font-size:16px;border-radius:999px;padding:9px 22px 9px 10px}
+.ivc .pl i{width:32px;height:32px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.ivc .pl svg{width:15px;height:15px;fill:var(--g);margin-left:2px}
+.ivc img{display:block;width:100%;height:auto;max-width:540px;justify-self:end;align-self:end}
+@media(max-width:700px){.ivc{grid-template-columns:minmax(0,1fr);padding:20px 18px 0;gap:2px}.ivc .tx{padding-bottom:4px}.ivc img{justify-self:center;max-width:430px}}
+#ivOv{position:fixed;inset:0;z-index:9999;background:rgba(10,24,21,.92);display:flex;align-items:center;justify-content:center;padding:12px}
+/* 영상 아래에 빈 띠를 둬서 재생 단추가 자막을 가리지 않게 해요 (영상은 위쪽에 붙여요) */
+#ivOv video{display:block;height:min(92vh,calc((100vw - 24px)*17.8/9));height:min(92dvh,calc((100vw - 24px)*17.8/9));aspect-ratio:9/17.8;max-width:calc(100vw - 24px);object-fit:contain;object-position:50% 0;border-radius:18px;background:#f6ece3;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#ivX{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.94);font-size:20px;font-weight:800;color:#14322d;cursor:pointer;z-index:2;line-height:1}
+</style>
+<section class="w ivs" id="intro">
+ <button type="button" class="ivc" id="ivOpen" aria-label="늘푸른 친구들이 소개하는 우리 교회 — 소개 영상 보기 (48초, 소리가 나와요)">
+  <span class="tx"><small>소개 영상 · 48초</small><b>늘푸른 친구들이 소개하는<br>우리 교회</b><span class="pl"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></i>영상 보기</span></span>
+  <img src="intro-kids.webp" alt="늘푸른 친구들 — 늘봄이, 믿음이, 기쁨이, 소망이, 사랑이" width="1040" height="500" loading="lazy" decoding="async">
+ </button>
+</section>
+
+<style>
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;margin-top:34px}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 #helloT{white-space:pre-line;margin:0;color:#2c3d38;word-break:keep-all}
@@ -355,6 +379,18 @@ function dblOpen(){if($('dblOv'))return;const o=document.createElement('div');o.
  $('dblX').onclick=()=>{if(history.state&&history.state.dbl)history.back();else dblClose()};try{history.pushState({dbl:1},'')}catch(_){}}
 addEventListener('popstate',()=>dblClose());
 $('dblGo').addEventListener('click',e=>{e.preventDefault();dblOpen()});
+
+/* 소개 영상(2026-12-22): 「영상 보기」를 누르면 세로 영상이 화면 가득 떠요. 누르기 전에는 영상을 내려받지 않아요. 닫기·뒤로가기·Esc로 닫혀요 */
+function ivClose(){const o=$('ivOv');if(!o)return;const v=o.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(_){}o.remove();document.body.style.overflow=''}
+function ivShow(){if($('ivOv'))return;const o=document.createElement('div');o.id='ivOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','교회 소개 영상');
+ o.innerHTML='<button type="button" id="ivX" aria-label="영상 닫기">✕</button><video src="intro.mp4" poster="intro-poster.jpg" controls playsinline autoplay preload="auto"></video>';
+ document.body.appendChild(o);document.body.style.overflow='hidden';
+ const back=()=>{if(history.state&&history.state.iv)history.back();else ivClose()};
+ $('ivX').onclick=back;o.addEventListener('click',e=>{if(e.target===o)back()});
+ try{history.pushState({iv:1},'')}catch(_){}
+ try{const p=o.querySelector('video').play();if(p&&p.catch)p.catch(()=>{})}catch(_){}}
+addEventListener('popstate',()=>ivClose());addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ivOv')){if(history.state&&history.state.iv)history.back();else ivClose()}});
+$('ivOpen').addEventListener('click',ivShow);
 /* ---- 시작 ---- */
 const now=new Date();draw(now.getMonth(),feast(now));fill(FALL);
 vids([{id:'',title:'주일 낮 예배 (26/12/20)'},{id:'',title:'수요 예배 (26/12/16)'},{id:'',title:'주일 낮 예배 (26/12/13)'}]);
