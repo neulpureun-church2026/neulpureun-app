@@ -25,4 +25,18 @@ async function ytOwnLive() {
     return b ? { live: true, id: b.id, title: (b.snippet && b.snippet.title) || '', privacy: b.status && b.status.privacyStatus } : { live: false, id: null, title: '' };
   } catch (e) { return { live: false, err: String(e && e.message || e).slice(0, 80) }; }
 }
-module.exports = { ytOwnLive };
+// 교회 계정의 업로드 목록(공개 + 일부 공개, 비공개는 빼요) — 성도앱 「예배 다시 보기」용. 5분 캐시 (2026-12-22)
+let upC = null, upT = 0;
+async function ytOwnUploads() {
+  if (upC && Date.now() - upT < 300000) return upC;
+  const t = await access(); if (!t) return null;
+  const r = await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,status&maxResults=30&playlistId=UUajaGZFHIIVx7akKz_Mf_2g', { headers: { Authorization: 'Bearer ' + t } });
+  const j = await r.json();
+  if (j.error) throw new Error(String(j.error.message || j.error.code).slice(0, 80));
+  upC = (j.items || []).map(x => ({ id: x.snippet && x.snippet.resourceId && x.snippet.resourceId.videoId, title: (x.snippet && x.snippet.title) || '', published: (x.snippet && x.snippet.publishedAt) || '', priv: x.status && x.status.privacyStatus }))
+    .filter(v => /^[\w-]{11}$/.test(v.id || '') && (v.priv === 'public' || v.priv === 'unlisted'))
+    .map(v => ({ id: v.id, title: v.title, published: v.published, ul: v.priv === 'unlisted' ? 1 : 0 }));
+  upT = Date.now();
+  return upC;
+}
+module.exports = { ytOwnLive, ytOwnUploads };

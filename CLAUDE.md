@@ -277,3 +277,9 @@
 - 다가올 찬양이 없으면 찬양 카드는 숨기고 드라마바이블 카드만 한 줄로 보여요(#lisSec.one).
 - 성도앱 성경 탭에는 이미 「🎧 함께 듣는 성경」(prsPage, prs.app/bible iframe)이 있어요.
 - 드라마바이블(prs.app)은 처음에 영어(NKJV)로 열려요. 성도앱 prsGuide와 홈페이지 dblOpen 둘 다 「안에서 여는 화면」 위쪽에 3단계 안내(접기 가능): 🌐 → 한국어, 「NKJV」 칸 → 한국어·개역개정, ▶ 재생. 홈페이지 카드 겉은 안내 없이 깔끔하게. 닫기·뒤로가기로 닫혀요(history.pushState). (2026-12-22)
+
+## 예배 다시 보기: 성도앱은 일부 공개까지, 홈페이지는 공개만 (2026-12-22)
+- `api/videos.js?mem=1`: 요청의 Supabase 로그인 토큰으로 `my_acct()`를 불러 **확인된 성도 기기**일 때만 `ytapi.js`의 `ytOwnUploads()`(교회 계정 OAuth, 업로드 목록 30개, 공개+일부 공개, 비공개 제외, 5분 캐시)를 돌려줘요. `Cache-Control: private, no-store`. 성도가 아니면 빈 목록.
+- 성도앱 `ytLoad` → `ytFetchAll()`이 공개 목록(`/api/videos`)과 성도 목록을 합쳐요. 일부 공개 영상은 「🔒 성도 전용」 표시. 목록은 각 기기 localStorage(npc-ytv)에만 저장(앱 공용 저장소 S에는 안 넣음).
+- 홈페이지(home.html)는 그대로 `/api/videos`(RSS, 공개만).
+- 유튜브 OAuth가 「테스트 중」이면 7일마다 토큰이 끊겨 성도 목록이 비어요(공개 목록은 계속 나옴) → 「프로덕션 게시」 필요(성탄절 예정).

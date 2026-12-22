@@ -17,7 +17,20 @@ function parsePage(html, all) { // 보통은 제목에 날짜가 있는 영상�
   return out;
 }
 const get = async u => { const r = await fetch(u, { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1' } }); return r.ok ? r.text() : ''; };
+// 성도앱 전용(?mem=1): 확인된 성도 기기(Supabase my_acct)만 일부 공개 영상까지 받아요. 홈페이지는 공개만 (2026-12-22)
+const SB = 'https://qxsuzijipgtbnveyhukb.supabase.co', KEY = 'sb_publishable_4FQUx4h8X9666cQWHYGsmQ_qioXY11x';
+async function member(req) {
+  const h = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || '');
+  const jwt = (h.match(/^Bearer\s+([\w.-]{20,})$/) || [])[1]; if (!jwt) return false;
+  try { const r = await fetch(SB + '/rest/v1/rpc/my_acct', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + jwt, 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) return false; const v = await r.json(); return typeof v === 'string' && v.length > 0; } catch (e) { return false; }
+}
 module.exports = async (req, res) => {
+  if (req.query && req.query.mem !== undefined) {
+    res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    if (!(await member(req))) return res.status(200).send(JSON.stringify({ videos: [], mem: false }));
+    try { const L = await require('./ytapi.js').ytOwnUploads(); return res.status(200).send(JSON.stringify({ videos: L || [], mem: true, from: L ? 'account' : 'none' })); }
+    catch (e) { return res.status(200).send(JSON.stringify({ videos: [], mem: true, error: String(e && e.message || e).slice(0, 80) })); }
+  }
   const out = { videos: [], checked: new Date().toISOString() };
   const feeds = [
     ['feed', `https://www.youtube.com/feeds/videos.xml?channel_id=${CH}`],
