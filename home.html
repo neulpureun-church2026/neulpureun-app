@@ -93,7 +93,7 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
   <a class="qb" href="#times"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>예배 시간</a>
   <a class="qb" href="#come"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>오시는 길</a>
   <a class="qb" href="#sermon"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg>설교 말씀</a>
-  <a class="qb tel" href="tel:0314018463"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>교회 문의</a>
+  <a class="qb" href="#ask" data-ask="예배·시간 안내"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>교회 문의</a>
  </div>
 </section>
 
@@ -125,6 +125,17 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 .tg div:first-child{background:var(--g);color:#fff}.tg div:first-child span,.tg div:first-child em{color:#d8f3ee}.tg div:first-child b{color:#fff}
 @media(max-width:860px){.tg{grid-template-columns:repeat(2,minmax(0,1fr))}.tg div:first-child{grid-column:1/-1}}
 </style>
+<style>
+.comepic{display:block;width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:14px;margin:0 0 14px;background:var(--soft)}
+.galsec{margin-top:18px}.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gal a{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--soft)}.gal a:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.gal a:hover img{transform:scale(1.03)}
+.gal[data-n="1"] a:first-child{grid-column:1/-1;grid-row:auto;aspect-ratio:16/7}.gal[data-n="2"] a:nth-child(2){grid-row:span 2;aspect-ratio:auto}
+.gal[data-n="4"] a:last-child{grid-column:1/-1;aspect-ratio:16/6}.gal[data-n="5"] a:last-child{grid-column:span 2;aspect-ratio:auto}
+@media(max-width:640px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.gal a:first-child{grid-column:1/-1;grid-row:auto;aspect-ratio:16/9}
+ .gal[data-n] a:not(:first-child){grid-row:auto;grid-column:auto;aspect-ratio:4/3}.gal[data-n="2"] a:last-child,.gal[data-n="4"] a:last-child,.gal[data-n="6"] a:last-child{grid-column:1/-1;aspect-ratio:16/9}}
+</style>
+<section class="w galsec" id="galSec" hidden><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>늘푸른교회의 모습</h2><div class="gal" id="gal"></div></div></section>
 <section class="w times"><div class="card" id="times"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>예배 시간 안내</h2>
  <div class="tg"><div><span>주일 낮 예배</span><b>오전 10:50</b></div><div><span>주일 오후 예배</span><b>오후 1:30</b><em>다음세대</em></div><div><span>수요 예배</span><b>밤 8:00</b></div><div><span>금요 기도회</span><b>밤 9:00</b><em>매달 첫째 주</em></div><div><span>새벽 기도</span><b>새벽 5:00</b><em>일·화·수·목·금</em></div></div>
 </div></section>
@@ -141,13 +152,14 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 </style>
 <section class="w three">
  <div class="card" id="come"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>오시는 길</h2>
+  <img id="comePic" class="comepic" alt="늘푸른교회 건물" hidden>
   <svg class="mapart" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="120" fill="#eef4f1"/><path d="M-10 80 L310 50M60 -10 L110 130M190 -10 L230 130M-10 20 L310 110" stroke="#fff" stroke-width="10"/><path d="M0 100 Q80 90 140 104 T300 96" stroke="#cfe5dc" stroke-width="6" fill="none"/><g transform="translate(150 58)"><path d="M0 22S-14 9-14 0a14 14 0 0 1 28 0c0 9-14 22-14 22Z" fill="#0E8F87"/><circle r="5" fill="#fff"/></g></svg>
   <p class="addr">경기도 안산시 상록구 수암길 19</p>
   <div class="row"><a class="btn" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%95%88%EC%82%B0%EC%8B%9C%20%EC%83%81%EB%A1%9D%EA%B5%AC%20%EC%88%98%EC%95%94%EA%B8%B8%2019" target="_blank" rel="noopener">네이버 지도 열기</a><a class="btn l tel" href="tel:0314018463" id="telBtn">031-401-8463</a></div>
  </div>
  <div class="card" id="first"><h2><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5M15 15c2.5 0 4.5 1.5 5.5 4.5"/></svg>처음 오시는 날, 이렇게 준비하세요</h2>
   <div id="firstRows"></div></div>
- <div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg><span id="moreT">새가족 안내</span></h2><p id="moreP"></p><a class="btn l" href="tel:0314018463" style="width:100%">새가족 안내 문의</a></div>
+ <div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg><span id="moreT">새가족 안내</span></h2><p id="moreP"></p><a class="btn l" href="#ask" data-ask="처음 방문·새가족" style="width:100%">새가족 안내 문의</a></div>
 </section>
 
 <style>
@@ -237,6 +249,10 @@ function fill(v){$('slogan').innerHTML=T(v,'slogan').split('\n').map(x=>x.replac
  const tel=T(v,'phone'),n=tel.replace(/[^0-9+]/g,'');document.querySelectorAll('a.tel').forEach(a=>a.href='tel:'+n);$('telBtn').textContent=tel;
  if(v.pm&&v.pm.title){$('pmT').textContent=v.pm.title;$('pmP').textContent=v.pm.text||'';$('pm').hidden=false}
  const ig=v.ig||[];const box=$('ig');if(ig.length){box.replaceChildren(...ig.slice(0,12).map(p=>{const a=document.createElement('a');a.href=p.link||'#';a.target='_blank';a.rel='noopener';const i=document.createElement('img');i.src=p.img;i.alt='교회 소식 사진';i.loading='lazy';a.append(i);return a}));$('igNote').hidden=true;$('igSec').hidden=false}/* 인스타를 연결하기 전에는 칸을 숨겨요(빈 사진 자리가 보이지 않게) */
+ /* 실제 사진(앱 PC 「둘러 보기」에서 올림): 대표 사진 → 오시는 길의 그림 지도 자리, 앨범(최대 6장) → 「늘푸른교회의 모습」. 사진이 없으면 칸을 숨겨요 */
+ const ok=u=>typeof u==='string'&&/^https:\/\//.test(u);
+ if(ok(v.photo)){const im=$('comePic');im.src=v.photo;im.hidden=false;const m=document.querySelector('.mapart');if(m)m.style.display='none'}
+ const P=(v.pics||[]).filter(ok).slice(0,6);if(P.length){$('gal').replaceChildren(...P.map((u,i)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';const im=document.createElement('img');im.src=u;im.alt='늘푸른교회 사진 '+(i+1);im.loading='lazy';a.append(im);return a}));$('gal').dataset.n=P.length;$('galSec').hidden=false}
 }
 function vids(L){const pick=L.filter(x=>/주일/.test(x.title)).concat(L.filter(x=>!/주일/.test(x.title))).slice(0,3);
  $('vids').replaceChildren(...pick.map(x=>{const a=document.createElement('a');a.className='vid';a.href=x.id?'https://www.youtube.com/watch?v='+x.id:'#sermon';if(x.id){a.target='_blank';a.rel='noopener'}
@@ -249,6 +265,8 @@ fetch('/api/visit').then(r=>r.json()).then(v=>fill(Object.assign({},FALL,v))).ca
 fetch('/api/videos').then(r=>r.json()).then(d=>{if(d&&d.videos&&d.videos.length)vids(d.videos)}).catch(()=>{});
 fetch('/api/weather').then(r=>r.json()).then(j=>{if(j&&j.code!=null)weather(KIND(j.code),j.temp)}).catch(()=>{});
 /* 문의하기 */
+/* 위 「교회 문의」·「새가족 안내 문의」 단추 → 문의 칸으로 내려가며 종류를 골라 둬요 */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-ask]');if(!a)return;const r=[...document.querySelectorAll('#askF input[name=kind]')].find(x=>x.value===a.dataset.ask);if(r)r.checked=true;setTimeout(()=>{const b=$('askB');if(b)b.focus({preventScroll:true})},450)});
 (()=>{const f=$('askF');if(!f)return;const st=Date.now(),N=$('askN'),C=$('askC'),A=$('askA'),G=$('askAg'),M=$('askM'),B=$('askB'),go=$('askGo');
  const need=()=>{const on=!!(N.value.trim()||C.value.trim());G.hidden=!on;return on};N.addEventListener('input',need);C.addEventListener('input',need);
  const say=(t,ok)=>{M.textContent=t;M.className='msg '+(ok?'ok':'no')};

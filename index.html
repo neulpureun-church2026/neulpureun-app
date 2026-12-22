@@ -1605,30 +1605,31 @@ const careFull=()=>{try{return S.user==='u0'||USERS.some(u=>u.id===S.user&&u.id=
 const careMine=()=>{const mid=myMid();return [...new Set(grps().filter(g=>g.cat==='목장'&&g.leader&&g.leader===mid).flatMap(g=>(g.members||[]).concat(g.leader)))]};
 const careMems=()=>{const all=S.members.filter(m=>m.status!=='예시');if(careFull())return all;const ok=careMine();return all.filter(m=>ok.includes(m.id))};
 const CARE_K={hosp:'🏥 입원·회복',trip:'✈️ 출장',travel:'🧳 여행',own:'✏️ 직접 쓰기'};
-const careDay=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-function careMsg(c,d){const n=careDay(c.from,d),last=d===c.to,pl=c.place?esc(c.place):'';
+const careDay=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);/* 끝 날 미정(2026-12-22 여영신 안수집사님 요청): to가 비어 있으면 미정 — 빼거나 끝 날을 정할 때까지 계속 보여요 */const cTo=c=>c.to||'9999-12-31';
+function careMsg(c,d){const n=careDay(c.from,d),last=!!c.to&&d===c.to,pl=c.place?esc(c.place):'';
  if(c.k==='own')return esc(c.msg||'');
  if(c.k==='hosp'){if(last)return '퇴원을 앞두고 계시죠. 끝까지 잘 회복하시길 기도해요.';return ['회복은 잘 되고 계신가요? 오늘 컨디션은 어떠세요?','오늘도 주님이 곁에 계세요. 교회가 함께 기도하고 있어요.','조금씩 나아지고 계시길 기도해요. 무리하지 마시고 푹 쉬세요.'][n%3]}
  if(c.k==='trip'){if(n===0&&!last)return `출장 잘 다녀오세요${pl?' ('+pl+')':''}. 가는 길 평안하세요.`;if(last)return '오늘 돌아오시는 날이에요. 귀국길 평안하세요.';return [`${pl?pl+'에서의':'낯선 곳에서의'} 하루, 오늘도 파이팅!`,'멀리서도 주님이 함께하세요. 식사 잘 챙기세요.','낯선 곳에서 수고 많으세요. 오늘도 힘내세요!'][n%3]}
  if(c.k==='travel'){if(n===0&&!last)return `즐거운 여행 되세요${pl?' ('+pl+')':''}!`;if(last)return '조심히 돌아오세요. 좋은 추억 많이 만드셨죠?';return ['좋은 쉼 누리고 계신가요?','여행지에서도 평안한 하루 되세요.'][n%2]}
  return ''}
-function careCard(){try{const mid=myMid(),d=today();if(!mid)return '';const c=(S.care||[]).filter(x=>x.mid===mid&&x.from<=d&&d<=x.to).sort((a,b)=>a.from<b.from?1:-1)[0];if(!c)return '';const m=careMsg(c,d);if(!m)return '';
+function careCard(){try{const mid=myMid(),d=today();if(!mid)return '';const c=(S.care||[]).filter(x=>x.mid===mid&&x.from<=d&&d<=cTo(x)).sort((a,b)=>a.from<b.from?1:-1)[0];if(!c)return '';const m=careMsg(c,d);if(!m)return '';
  return `<div class="ph-card care"><b>💌 ${esc(me().name.split(' ')[0])}님께</b><p style="margin:6px 0 4px;white-space:pre-wrap">${m}</p><div class="tiny">늘푸른교회가 함께 기도해요</div></div>`}catch(_){return ''}}
-function careAdmin(){const d=today(),full=careFull(),L=(S.care||[]).filter(x=>careDay(x.to,d)<=7&&(full||x.by===S.user)).sort((a,b)=>a.from<b.from?1:-1),nm=id=>(S.members.find(m=>m.id===id)||{}).name||'(없는 성도)';
+function careAdmin(){const d=today(),full=careFull(),L=(S.care||[]).filter(x=>careDay(cTo(x),d)<=7&&(full||x.by===S.user)).sort((a,b)=>a.from<b.from?1:-1),nm=id=>(S.members.find(m=>m.id===id)||{}).name||'(없는 성도)';
  const mems=careMems().sort((a,b)=>a.name.localeCompare(b.name,'ko'));if(!mems.length)return '<div class="ph-card"><b>목장 명단이 없어요</b><p class="tiny">내가 목자로 정해진 목장이 있어야 우리 목장 성도에게 안부를 넣을 수 있어요. 목사님이나 관리자에게 말씀해 주세요.</p></div>';
  return `<div class="ph-card"><b>새 안부 넣기</b><p class="tiny">넣은 기간 동안 그 성도 홈 화면에만 맞춤 안부가 떠요. 다른 성도에게는 안 보여요.${full?'':' 우리 목장 성도만 고를 수 있고, 내가 넣은 안부만 보여요.'}</p><div class="form">
  <select class="ph-in" id="carM"><option value="">성도 고르기</option>${mems.map(m=>`<option value="${m.id}">${esc(m.name)}${m.pos?' '+esc(m.pos):''}</option>`).join('')}</select>
  <select class="ph-in" id="carK">${Object.entries(CARE_K).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
- <label class="tiny">시작<input class="ph-in" type="date" id="carF" value="${d}"></label><label class="tiny">끝 (퇴원·귀국 날)<input class="ph-in" type="date" id="carT" value="${d}"></label>
+ <label class="tiny">시작<input class="ph-in" type="date" id="carF" value="${d}"></label><label class="tiny">끝 (퇴원·귀국 날)<input class="ph-in" type="date" id="carT" value="${d}"></label><label class="tiny" style="display:flex;gap:6px;align-items:center;margin:-2px 0 4px"><input type="checkbox" id="carTX" onchange="document.getElementById('carT').disabled=this.checked"> 끝나는 날 아직 몰라요 (미정)</label>
  <input class="ph-in" id="carP" maxlength="20" placeholder="어디로? (출장·여행만, 예: 베트남)">
  <textarea class="ph-in" id="carMsg" rows="2" maxlength="200" placeholder="직접 쓰기를 고른 경우 보낼 안부 글"></textarea>
  <button class="btn" id="carGo">넣기</button></div>
- <p class="tiny" style="color:#a0522d">본인이 알고 괜찮다고 한 경우에만 넣어 주세요. 병명은 적지 마세요. 끝난 날에서 7일이 지나면 저절로 지워져요.</p></div>
- <div class="sec-h"><b>${full?'넣은 안부':'내가 넣은 안부'} ${L.length}</b></div>${L.map(c=>{const on=c.from<=d&&d<=c.to;return `<div class="ph-card"><div class="row-between"><b>${esc(nm(c.mid))} · ${CARE_K[c.k]||''}</b><span class="pill ${on?'ok':''}">${on?'보이는 중':c.from>d?'예정':'끝남'}</span></div><div class="tiny">${mdTxt(c.from)} ~ ${mdTxt(c.to)}${c.place?' · '+esc(c.place):''}</div><p class="tiny">오늘 보이는 글: ${on?careMsg(c,d):'-'}</p><div style="text-align:right"><button class="lnk danger" data-cardel="${c.id}">빼기</button></div></div>`}).join('')||'<p class="tiny">아직 넣은 안부가 없어요.</p>'}`}
+ <p class="tiny" style="color:#a0522d">본인이 알고 괜찮다고 한 경우에만 넣어 주세요. 병명은 적지 마세요. 끝난 날에서 7일이 지나면 저절로 지워져요. 끝 날이 미정이면 「빼기」하거나 끝 날을 정할 때까지 계속 보여요.</p></div>
+ <div class="sec-h"><b>${full?'넣은 안부':'내가 넣은 안부'} ${L.length}</b></div>${L.map(c=>{const on=c.from<=d&&d<=cTo(c);return `<div class="ph-card"><div class="row-between"><b>${esc(nm(c.mid))} · ${CARE_K[c.k]||''}</b><span class="pill ${on?'ok':''}">${on?'보이는 중':c.from>d?'예정':'끝남'}</span></div><div class="tiny">${mdTxt(c.from)} ~ ${c.to?mdTxt(c.to):'<b>끝 날 미정</b>'}${c.place?' · '+esc(c.place):''}</div>${c.to?'':`<div class="row" style="gap:6px;align-items:center;margin-top:6px"><input class="ph-in" type="date" id="carE_${c.id}" min="${c.from}" style="flex:1;margin:0"><button class="btn sm ghost" data-carend="${c.id}">끝 날 정하기</button></div>`}<p class="tiny">오늘 보이는 글: ${on?careMsg(c,d):'-'}</p><div style="text-align:right"><button class="lnk danger" data-cardel="${c.id}">빼기</button></div></div>`}).join('')||'<p class="tiny">아직 넣은 안부가 없어요.</p>'}`}
 document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);if(!careOK())return;const rd=()=>{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y};
- if(q('#carGo')){const mid=$('carM').value,k=$('carK').value,f=$('carF').value,t=$('carT').value||f,pl=$('carP').value.trim(),msg=$('carMsg').value.trim();
-  if(!mid){alertMsg('성도를 골라 주세요.');return}if(!careMems().some(m=>m.id===mid)){alertMsg('이 성도에게는 안부를 넣을 수 없어요.');return}if(!f||t<f){alertMsg('기간을 확인해 주세요. 끝 날이 시작 날보다 빠를 수 없어요.');return}if(k==='own'&&!msg){alertMsg('보낼 안부 글을 적어 주세요.');return}
-  const d=today();S.care=(S.care||[]).filter(x=>careDay(x.to,d)<=7).concat({id:uid(),mid,k,from:f,to:t,place:pl,msg:k==='own'?msg:'',by:S.user});log('성도 안부 넣음');save();rd();alertMsg('넣었어요. 그 기간 동안 그 성도 홈에 안부가 떠요.');return}
+ if(q('#carGo')){const open=$('carTX')&&$('carTX').checked,mid=$('carM').value,k=$('carK').value,f=$('carF').value,t=open?'':($('carT').value||f),pl=$('carP').value.trim(),msg=$('carMsg').value.trim();
+  if(!mid){alertMsg('성도를 골라 주세요.');return}if(!careMems().some(m=>m.id===mid)){alertMsg('이 성도에게는 안부를 넣을 수 없어요.');return}if(!f||(t&&t<f)){alertMsg('기간을 확인해 주세요. 끝 날이 시작 날보다 빠를 수 없어요.');return}if(k==='own'&&!msg){alertMsg('보낼 안부 글을 적어 주세요.');return}
+  const d=today();S.care=(S.care||[]).filter(x=>careDay(cTo(x),d)<=7).concat({id:uid(),mid,k,from:f,to:t,place:pl,msg:k==='own'?msg:'',by:S.user});log('성도 안부 넣음');save();rd();alertMsg(t?'넣었어요. 그 기간 동안 그 성도 홈에 안부가 떠요.':'넣었어요. 끝 날을 정하거나 빼기 전까지 그 성도 홈에 안부가 떠요.');return}
+ const ce=q('[data-carend]');if(ce){const c0=(S.care||[]).find(c=>c.id===ce.dataset.carend),v=($('carE_'+ce.dataset.carend)||{}).value;if(!c0||!(careFull()||c0.by===S.user))return;if(!v||v<c0.from){alertMsg('끝 날을 골라 주세요. 시작 날보다 빠를 수 없어요.');return}c0.to=v;save();rd();alertMsg('끝 날을 정했어요.');return}
  const x=q('[data-cardel]');if(x){const c0=(S.care||[]).find(c=>c.id===x.dataset.cardel);if(!c0||!(careFull()||c0.by===S.user))return}if(x)confirmBox('안부 빼기','이 안부를 뺄까요?',()=>{S.care=(S.care||[]).filter(c=>c.id!==x.dataset.cardel);save();rd()},'빼기')});
 /* 📅 오늘·내일 챙김 팝업(2026-12-22 집사님 요청): 하루 한 번(기기별 localStorage npc-daypop) 앱을 열면 한 장에 모아 보여요 — 날씨 한 줄, 오늘·내일 교회 일정(연간 일정+내 방 일정), 오늘·내일 생일(음력은 양력으로 바꿔 계산), 내 봉사. 보일 게 없으면 안 떠요. 팝업 공지(#popOv)가 떠 있으면 닫힌 뒤에 떠요 */
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
