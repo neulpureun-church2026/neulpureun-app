@@ -253,3 +253,9 @@
 - `api/ask.js`(POST)가 서버 열쇠로 `web_ask` 표에 넣어요(`sql/ask.sql`을 SQL Editor에서 한 번 실행). 스팸 막기: 숨은 칸 web, 3초 안 거절, IP 섞은 값으로 2분 1번(push_sent), 하루 30개.
 - 넣은 뒤 `/api/push` type `ask` → 목사님(u1)·집사님(u0) 폰에 「📮 홈페이지 문의가 왔어요」(종류만), 누르면 `?go=ask`.
 - 앱: ⚙ 관리 타일 「📮 홈페이지 문의」(`askOK()`=u0·u1, `AK`, `askLoad`, `askView`). 읽기·처리는 함수 `ask_list`·`ask_set`·`ask_del`(서버가 확인한 u0·u1 기기만). 개인정보라 `S`에는 안 넣어요. 1년 지난 것은 `ask_list` 때 저절로 지워요.
+
+## 홈페이지 검색 잘 되게 (2026-12-22, 집사님 요청)
+- `/`(www·맨 도메인)는 이제 `api/home.js`가 보내요: home.html에 앱 「둘러 보기」 글(인사말·처음 오시는 날·새가족 안내)을 미리 넣어서, 자바스크립트를 안 돌리는 검색 로봇도 읽게. 자료를 못 받으면 기본 글로. 10분 캐시. `vercel.json` functions에 `includeFiles: home.html`.
+- 제목·설명에 "안산 상록구 수암동"·예배 시간, canonical, og:image(`og-home.jpg` 1200×630, 봄 그림), 구조화 데이터(Church), `robots.txt`·`sitemap.xml`.
+- 인스타 칸(`#igSec`)은 연결 전에는 숨김(빈 "사진 자리" 안 보이게).
+- 남은 것: 네이버 서치어드바이저·구글 서치콘솔 등록(인증 태그를 받아 home.html head에 넣기), 네이버 지도 스마트플레이스 권한 받기.

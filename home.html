@@ -3,9 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>늘푸른교회</title>
+<title>늘푸른교회 · 안산 상록구 수암동 침례교회</title>
 <meta name="claude:search" content="교회 홈페이지 시안. 맨 위 수채화 언덕과 작은 교회 그림이 달마다 계절과 절기에 맞게 바뀌고, 그날 날씨에 따라 비·눈·햇살이 비쳐요. 예배 시간, 인사말, 최신 설교, 오시는 길, 처음 오시는 날 안내, 인스타 소식이 한 페이지에 이어지는 교회 사이트.">
-<meta name="description" content="기독교한국침례회 늘푸른교회 — 영혼을 구원하고 제자 삼는 교회. 예배 시간, 오시는 길, 설교 말씀, 새가족 안내.">
+<meta name="description" content="안산 상록구 수암동 늘푸른교회(기독교한국침례회) — 영혼을 구원하고 제자 삼는 교회. 주일 낮 예배 오전 10:50, 주일 오후 1:30, 수요 예배 밤 8:00, 새벽 기도 5:00. 오시는 길·설교 말씀·새가족 안내.">
+<link rel="canonical" href="https://www.neulpureunchurch.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.neulpureunchurch.com/">
+<meta property="og:site_name" content="늘푸른교회">
+<meta property="og:image" content="https://www.neulpureunchurch.com/og-home.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="늘푸른교회 — 영혼을 구원하고 제자 삼는 교회">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Church","name":"늘푸른교회","alternateName":"기독교한국침례회 늘푸른교회","slogan":"영혼을 구원하고 제자 삼는 교회","url":"https://www.neulpureunchurch.com/","image":"https://www.neulpureunchurch.com/og-home.jpg","telephone":"+82-31-401-8463","address":{"@type":"PostalAddress","streetAddress":"수암길 19","addressLocality":"안산시 상록구","addressRegion":"경기도","addressCountry":"KR"},"sameAs":["https://www.youtube.com/channel/UCajaGZFHIIVx7akKz_Mf_2g"]}</script>
 <meta property="og:title" content="늘푸른교회">
 <meta property="og:description" content="영혼을 구원하고 제자 삼는 교회 · 경기도 안산시 상록구 수암길 19">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -173,7 +182,7 @@ footer b{color:#fff;font-size:18px}footer .btn{background:transparent;border:1.5
   <p class="msg" id="askM" role="status" aria-live="polite"></p>
  </form></div></section>
 
-<section class="w insta"><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>교회 인스타그램 소식</h2>
+<section class="w insta" id="igSec" hidden><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>교회 인스타그램 소식</h2>
  <div class="ig" id="ig"></div><p class="tiny" id="igNote" style="margin:10px 0 0;font-size:13px;color:var(--mute)">교회 인스타그램을 연결하면 새로 올린 사진이 여기에 저절로 보여요.</p></div></section>
 
 <footer><div class="w"><div><b>늘푸른교회</b> · 기독교한국침례회<br>경기도 안산시 상록구 수암길 19 · 031-401-8463</div><a class="btn" href="https://neulpureun-app.vercel.app/">성도 로그인</a></div></footer>
@@ -227,8 +236,8 @@ function fill(v){$('slogan').innerHTML=T(v,'slogan').split('\n').map(x=>x.replac
  $('moreT').textContent=T(v,'moreTitle')||'새가족 안내';$('moreP').textContent=T(v,'more');
  const tel=T(v,'phone'),n=tel.replace(/[^0-9+]/g,'');document.querySelectorAll('a.tel').forEach(a=>a.href='tel:'+n);$('telBtn').textContent=tel;
  if(v.pm&&v.pm.title){$('pmT').textContent=v.pm.title;$('pmP').textContent=v.pm.text||'';$('pm').hidden=false}
- const ig=v.ig||[];const box=$('ig');if(ig.length){box.replaceChildren(...ig.slice(0,12).map(p=>{const a=document.createElement('a');a.href=p.link||'#';a.target='_blank';a.rel='noopener';const i=document.createElement('img');i.src=p.img;i.alt='교회 소식 사진';i.loading='lazy';a.append(i);return a}));$('igNote').hidden=true}
- else box.innerHTML=Array.from({length:6},()=>'<div class="igph">사진 자리</div>').join('')}
+ const ig=v.ig||[];const box=$('ig');if(ig.length){box.replaceChildren(...ig.slice(0,12).map(p=>{const a=document.createElement('a');a.href=p.link||'#';a.target='_blank';a.rel='noopener';const i=document.createElement('img');i.src=p.img;i.alt='교회 소식 사진';i.loading='lazy';a.append(i);return a}));$('igNote').hidden=true;$('igSec').hidden=false}/* 인스타를 연결하기 전에는 칸을 숨겨요(빈 사진 자리가 보이지 않게) */
+}
 function vids(L){const pick=L.filter(x=>/주일/.test(x.title)).concat(L.filter(x=>!/주일/.test(x.title))).slice(0,3);
  $('vids').replaceChildren(...pick.map(x=>{const a=document.createElement('a');a.className='vid';a.href=x.id?'https://www.youtube.com/watch?v='+x.id:'#sermon';if(x.id){a.target='_blank';a.rel='noopener'}
   const f=document.createElement('div');f.className='th';if(x.id&&!PREVIEW){const i=document.createElement('img');i.alt='';i.loading='lazy';i.src='https://i.ytimg.com/vi/'+x.id+'/mqdefault.jpg';i.onerror=()=>i.remove();f.append(i)}

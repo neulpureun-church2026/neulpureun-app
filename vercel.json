@@ -7,6 +7,9 @@
   "functions": {
     "api/tts.js": {
       "includeFiles": "config.js"
+    },
+    "api/home.js": {
+      "includeFiles": "home.html"
     }
   },
   "routes": [
@@ -18,7 +21,7 @@
           "value": "www.neulpureunchurch.com"
         }
       ],
-      "dest": "/home.html"
+      "dest": "/api/home"
     },
     {
       "src": "^/$",
@@ -28,7 +31,7 @@
           "value": "neulpureunchurch.com"
         }
       ],
-      "dest": "/home.html"
+      "dest": "/api/home"
     },
     {
       "handle": "filesystem"
