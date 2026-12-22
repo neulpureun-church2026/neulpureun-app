@@ -1263,6 +1263,7 @@ function bindApp2(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};c
 }
 
 const PRX=[['🙏','아멘'],['❤','사랑해요'],['👍','좋아요']];
+function pmWeb(x,i){return me().role==='pastor'?`<div style="margin-top:6px"><button class="lnk tiny" data-pmweb="${i}">${x.web?'🌐 홈페이지에 보이는 중 · 내리기':'🌐 홈페이지에도 보이기'}</button></div>`:''}
 function pmx(x,i){const a=A(),R=x.rx||{},guest=me().role==='guest',cm=(x.cm||[]).filter(c=>!c.pv||c.byU===S.user||(c.pv===2&&me().role==='pastor')),open=a.pmC===i;
  const cnt=e=>Object.values(R).filter(v=>v===e).length+(e==='🙏'?(x.amen||0):0);
  return `<div class="row-between" style="margin-top:8px;gap:6px;flex-wrap:wrap"><span style="display:flex;gap:6px">${PRX.map(([e,t])=>`<button class="lnk" data-prx="${i}|${e}" style="padding:4px 10px;border-radius:14px;border:1px solid ${R[S.user]===e?'#2a9d8f':'#dde5e2'};${R[S.user]===e?'background:#e6f4f1':''}">${e} ${t} ${cnt(e)}</button>`).join('')}</span><button class="lnk" data-pcm="${i}">💬 댓글 ${cm.length}</button></div>
@@ -1276,10 +1277,11 @@ function pastorCard(){const a=A(),list=S.pmsg||[],isP=me().role==='pastor',p=lis
  <input class="ph-in" id="pwRef" placeholder="본문 구절 (예: 살전 5:18) — 적으면 말씀이 자동으로 붙습니다" value="${esc(a.pwR||'')}">
  <textarea class="ph-in" id="pwBody" rows="6" placeholder="성도들에게 전할 말씀을 적어 주세요">${esc(a.pwB||'')}</textarea>
  <label class="tiny"><input type="checkbox" id="pwToday" checked> 적은 구절을 오늘의 말씀으로도 보여 주기</label>
+ <label class="tiny"><input type="checkbox" id="pwWeb"> 🌐 교회 홈페이지에도 보이기 (누구나 볼 수 있어요)</label>
  <button class="btn sm" id="pwSave" style="margin-top:8px">성도들에게 올리기</button></div>`;
  return `<div class="sec-h"><b>목사님 말씀</b>${isP?'<button class="lnk" id="pwOpen">✎ 말씀 쓰기</button>':''}</div>
  ${p?`<div class="ph-card pm"><div class="tiny">${esc(p.date.slice(5).replace('-','/'))} · ${esc(p.by)}</div><b class="pm-t">${esc(p.title)}</b>
- ${p.ref?`<div class="pm-v">"${esc(p.verse)}" <span class="tiny">(${esc(p.refLabel)})</span></div>`:''}${pmEd(p,0)}
+ ${p.ref?`<div class="pm-v">"${esc(p.verse)}" <span class="tiny">(${esc(p.refLabel)})</span></div>`:''}${pmEd(p,0)}${pmWeb(p,0)}
  ${pmx(p,0)}${list.length>1?`<div style="margin-top:6px"><button class="lnk" id="pmMore">${a.pmAll?'접기':'지난 말씀 '+(list.length-1)+'개'}</button></div>`:''}</div>
  ${a.pmAll?`<div class="ph-card"><div class="tiny" style="margin-bottom:4px">지난 말씀</div>${list.slice(1,1+(a.pmN||10)).map((x,i)=>a.pmO===i+1?`<div style="padding:8px 0;border-top:1px solid #eef2f0"><div class="row-between"><div class="tiny">${esc(x.date.slice(5).replace('-','/'))} · ${esc(x.by||'')}</div><button class="lnk tiny" data-pmo="-1">접기</button></div><b>${esc(x.title)}</b>${x.ref?`<div class="pm-v">"${esc(x.verse)}" <span class="tiny">(${esc(x.refLabel)})</span></div>`:''}${pmEd(x,i+1)}${pmx(x,i+1)}</div>`:`<button class="lnk" data-pmo="${i+1}" style="display:flex;justify-content:space-between;width:100%;text-align:left;padding:9px 0;border-top:1px solid #eef2f0"><span><span class="tiny">${esc(x.date.slice(5).replace('-','/'))}</span> ${esc(x.title)}</span><span class="tiny">🙏${Object.values(x.rx||{}).filter(v=>v).length+(x.amen||0)} 💬${(x.cm||[]).length}</span></button>`).join('')}${list.length-1>(a.pmN||10)?'<button class="lnk" id="pmMoreN" style="padding:9px 0">더 보기 ›</button>':''}</div>`:''}`
  :`<div class="ph-card"><span class="tiny">${isP?'아직 올린 말씀이 없습니다. ✎ 말씀 쓰기를 눌러 첫 말씀을 올려 보세요.':'아직 올라온 말씀이 없습니다.'}</span></div>`}`}
@@ -1288,9 +1290,9 @@ function bindPastor(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f}
  ['pwTitle','pwRef','pwBody'].forEach((id,i)=>{if($(id))$(id).oninput=e=>{a[['pwT','pwR','pwB'][i]]=e.target.value;save()}});
  on('pwSave',()=>{const t=(a.pwT||'').trim(),b=(a.pwB||'').trim(),rf=(a.pwR||'').trim();if(!t||!b){alertMsg('제목과 내용을 적어 주세요.');return}
   let r=null;if(rf){r=parseRef(rf);if(!r){alertMsg('구절은 "살전 5:18"처럼 적어 주세요.');return}}
-  S.pmsg=S.pmsg||[];S.pmsg.unshift({date:today(),by:me().name,title:t,body:b,ref:r,refLabel:r?ref(r[0],r[1],r[2]):'',verse:r?bible()[r[0]][2][r[1]][r[2]]:'',amen:0});
+  S.pmsg=S.pmsg||[];S.pmsg.unshift({date:today(),by:me().name,web:!!($('pwWeb')&&$('pwWeb').checked),title:t,body:b,ref:r,refLabel:r?ref(r[0],r[1],r[2]):'',verse:r?bible()[r[0]][2][r[1]][r[2]]:'',amen:0});
   if(r&&$('pwToday').checked)S.todayVerse={date:today(),r};a.writing=false;a.pwT=a.pwR=a.pwB='';log('목사님 말씀 등록: '+t);alertMsg('말씀을 올렸습니다. 실제 버전에서는 성도들에게 알림이 갑니다.');re()});
- document.querySelectorAll('[data-pmed]').forEach(b=>b.onclick=()=>{a.pmEd=Number(b.dataset.pmed);re()});document.querySelectorAll('[data-pmedx]').forEach(b=>b.onclick=()=>{a.pmEd=null;re()});document.querySelectorAll('[data-pmeds]').forEach(b=>b.onclick=()=>{const x=S.pmsg[Number(b.dataset.pmeds)],t=($('pmEt')||{}).value,bd=($('pmEb')||{}).value;if(!x||me().role!=='pastor')return;if(!(t||'').trim()||!(bd||'').trim()){alertMsg('제목과 내용을 비우면 안 돼요.');return}x.title=t.trim();x.body=bd.trim();x.edited=Date.now();a.pmEd=null;log('목사님 말씀 수정: '+x.title);re()});
+ document.querySelectorAll('[data-pmed]').forEach(b=>b.onclick=()=>{a.pmEd=Number(b.dataset.pmed);re()});document.querySelectorAll('[data-pmweb]').forEach(b=>b.onclick=()=>{const x=(S.pmsg||[])[Number(b.dataset.pmweb)];if(!x||me().role!=='pastor')return;x.web=!x.web;log('목사님 말씀 홈페이지 '+(x.web?'보이기':'내리기')+': '+x.title);alertMsg(x.web?'홈페이지에 올렸어요. 몇 분 안에 홈페이지 인사말 아래에 보여요.':'홈페이지에서 내렸어요.');re()});document.querySelectorAll('[data-pmedx]').forEach(b=>b.onclick=()=>{a.pmEd=null;re()});document.querySelectorAll('[data-pmeds]').forEach(b=>b.onclick=()=>{const x=S.pmsg[Number(b.dataset.pmeds)],t=($('pmEt')||{}).value,bd=($('pmEb')||{}).value;if(!x||me().role!=='pastor')return;if(!(t||'').trim()||!(bd||'').trim()){alertMsg('제목과 내용을 비우면 안 돼요.');return}x.title=t.trim();x.body=bd.trim();x.edited=Date.now();a.pmEd=null;log('목사님 말씀 수정: '+x.title);re()});
  document.querySelectorAll('[data-prx]').forEach(b=>b.onclick=()=>{if(me().role==='guest')return;const[i,e]=b.dataset.prx.split('|'),x=S.pmsg[Number(i)];if(!x)return;x.rx=x.rx||{};x.rx[S.user]=x.rx[S.user]===e?'':e;re()});
   document.querySelectorAll('[data-pmo]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.pmo);a.pmO=n<0?null:n;a.pmC=null;re()});on('pmMoreN',()=>{a.pmN=(a.pmN||10)+10;re()});
  document.querySelectorAll('[data-pcm]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.pcm);a.pmC=a.pmC===i?null:i;re()});
@@ -2317,12 +2319,12 @@ function bellNew(){const it=bellItems(),seen=bellSeen();if(!seen){bellSave(it.ma
 document.addEventListener('click',e=>{try{if(typeof S==='undefined'||S.view!=='app')return;const a=A();if(!(a.myOpen||a.bellOpen))return;const t=e.target;if(t.closest&&t.closest('.room-sheet,#myRoomBtn,#bellBtn,.modal,#modal'))return;a.myOpen=false;a.bellOpen=false;render()}catch(_){}});
 function bellSheet(){const nw=A().bellList||[];return `<div class="room-sheet" role="menu"><div class="row-between" style="padding:4px 6px 8px"><b>🔔 새 소식</b><span>${nw.length?`<button class="lnk" id="bellAll" style="margin-right:12px">✔ 모두 읽음</button>`:''}<button class="lnk" id="bellClose">닫기</button></span></div>${nw.length?nw.slice(0,20).map(x=>`<button class="room-it bell-it" data-bgo="${x.go}" data-bk="${esc(x.k)}"><span>${x.ic} <b>${x.t}</b><br><span class="tiny">${esc(String(x.d).slice(0,60))}</span></span></button>`).join(''):'<p class="tiny" style="padding:6px">새 소식이 없습니다. 👍</p>'}</div>`}
 const PATCH=[
-['12/22',['방 「성도 초대」에서 여러 명을 체크해 한꺼번에 초대해요 (이름 찾기 · 모두 고르기)','🔔 새 소식에 「✔ 모두 읽음」 · 나의 방·새 소식 창은 다른 곳을 누르면 저절로 닫혀요','오늘 날씨가 홈 맨 위에 나와요 (비·눈이 오면 우산·미끄럼 안내)','앱을 열면 하루 한 번, 오늘·내일 일정·내 봉사·생일을 모아 보여 줘요',['💌 성도 안부: 입원·출장·여행 중인 성도에게 맞춤 안부를 넣어요','care']]],
+['12/22',[['목사님 말씀을 「🌐 홈페이지에도 보이기」로 교회 홈페이지 인사말 아래에 띄워요','pmweb'],'방 「성도 초대」에서 여러 명을 체크해 한꺼번에 초대해요 (이름 찾기 · 모두 고르기)','🔔 새 소식에 「✔ 모두 읽음」 · 나의 방·새 소식 창은 다른 곳을 누르면 저절로 닫혀요','오늘 날씨가 홈 맨 위에 나와요 (비·눈이 오면 우산·미끄럼 안내)','앱을 열면 하루 한 번, 오늘·내일 일정·내 봉사·생일을 모아 보여 줘요',['💌 성도 안부: 입원·출장·여행 중인 성도에게 맞춤 안부를 넣어요','care']]],
 ['12/22',['큐티 본문도 누르면 형광펜 (성경 탭과 같이 보여요)','구절을 꾹 누르면 📝 메모 쓰기 · 📋 복사 (메모는 내 폰에만 저장, 나만 봐요)']],
 ['12/21',['성경 형광펜 5가지 색 (읽기 화면 위쪽 동그라미)','성경·큐티 구절을 꾹 누르면 그 구절이 복사돼요','소통방 글에 링크·PDF·사진 파일 바로 보기','앱 의견에 확인 표시와 답변','찬양 올리기 글칸에서 오타 고칠 때 커서가 튀지 않아요']],
 ['12/20',['다음세대 공간과 챌린지 개선','출석 QR','주보 「＋ 추가」(그림·글 넣기)','소통방 글에 파일(PDF 등) 올리기']]
 ];
-const PVIS={care:()=>careOK(),mrep:()=>mrOK()};
+const PVIS={pmweb:()=>me().role==='pastor'||S.user==='u0',care:()=>careOK(),mrep:()=>mrOK()};
 const pLines=p=>p[1].filter(x=>typeof x==='string'||(PVIS[x[1]]?PVIS[x[1]]():true)).map(x=>typeof x==='string'?x:x[0]);
 function patchTot(){return PATCH.reduce((n,p)=>n+pLines(p).length,0)}
 function patchNew(){let v=null;try{v=localStorage.getItem('npc-patch-seen')}catch(_){}const t=patchTot();const seen=v===null?t-pLines(PATCH[0]).length:Math.min(+v||0,t);return Math.max(0,t-seen)}
