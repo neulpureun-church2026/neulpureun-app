@@ -1,4 +1,37 @@
 {
-  "git": { "deploymentEnabled": { "backups": false } },
-  "functions": { "api/tts.js": { "includeFiles": "config.js" } }
+  "git": {
+    "deploymentEnabled": {
+      "backups": false
+    }
+  },
+  "functions": {
+    "api/tts.js": {
+      "includeFiles": "config.js"
+    }
+  },
+  "routes": [
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.neulpureunchurch.com"
+        }
+      ],
+      "dest": "/home.html"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "host",
+          "value": "neulpureunchurch.com"
+        }
+      ],
+      "dest": "/home.html"
+    },
+    {
+      "handle": "filesystem"
+    }
+  ]
 }
