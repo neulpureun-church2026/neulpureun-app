@@ -16,7 +16,7 @@ function parsePage(html, all) { // 보통은 제목에 날짜가 있는 영상�
   let m; while ((m = re.exec(html)) && out.length < 40) { let t = m[2]; try { t = JSON.parse('"' + t + '"'); } catch (_) {} if ((all || DATE.test(t)) && !out.some(x => x.id === m[1])) out.push({ id: m[1], title: t, published: '' }); }
   return out;
 }
-const get = async u => { const r = await fetch(u, { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1' } }); return r.ok ? r.text() : ''; };
+const get = async (u, ms) => { const ctl = new AbortController(), tm = ms ? setTimeout(() => ctl.abort(), ms) : 0; try { const r = await fetch(u, { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR,ko;q=0.9', Cookie: 'CONSENT=YES+1' }, signal: ctl.signal }); return r.ok ? await r.text() : ''; } finally { if (tm) clearTimeout(tm); } };
 // 성도앱 전용(?mem=1): 확인된 성도 기기(Supabase my_acct)만 일부 공개 영상까지 받아요. 홈페이지는 공개만 (2026-12-22)
 const SB = 'https://qxsuzijipgtbnveyhukb.supabase.co', KEY = 'sb_publishable_4FQUx4h8X9666cQWHYGsmQ_qioXY11x';
 async function member(req) {
@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
   if (req.query && req.query.mem !== undefined) {
     res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
     if (!(await member(req))) return res.status(200).send(JSON.stringify({ videos: [], mem: false }));
-    try { const L = await require('./ytapi.js').ytOwnUploads(); return res.status(200).send(JSON.stringify({ videos: L || [], mem: true, from: L ? 'account' : 'none' })); }
+    try { const L = await require('./ytapi.js').ytOwnUploads(); return res.status(200).send(JSON.stringify({ videos: (L && L.videos) || [], skip: (L && L.skip) || [], mem: true, from: L ? 'account' : 'none' })); }
     catch (e) { return res.status(200).send(JSON.stringify({ videos: [], mem: true, error: String(e && e.message || e).slice(0, 80) })); }
   }
   const out = { videos: [], checked: new Date().toISOString() };
@@ -47,6 +47,20 @@ module.exports = async (req, res) => {
       catch (e) { out.error = String(e && e.message || e); }
     }
     out.videos = [...seen.values()]; if (out.videos.length) out.from = 'page';
+  }
+  // 아직 방송 전인 「방송 예정」 영상은 다시 보기 목록에서 빼요(2026-12-23). 전날 방송을 복사해 만들면 제목 날짜가 어제 것이라 어제 예배가 두 개로 보였어요.
+  // 계정 연결이 되면 정확한 상태·실제 방송 날짜(day)를 쓰고, 안 되면 채널의 /live 화면이 「방송 예정」으로 가리키는 영상 하나만 빼요.
+  if (out.videos.length) {
+    let info = null;
+    try { info = await require('./ytapi.js').ytInfo(out.videos.map(v => v.id)); } catch (e) { out.acctErr = String(e && e.message || e).slice(0, 80); }
+    const skip = [];
+    if (info) {
+      out.videos = out.videos.filter(v => { const i = info[v.id]; if (!i) return true; if (i.st === 'up') { skip.push(v.id); return false; } if (i.priv && i.priv !== 'public') return false; if (i.title) v.title = i.title; if (i.day) v.day = i.day; return true; });
+      out.acct = true;
+    } else {
+      try { const html = await get(`https://www.youtube.com/channel/${CH}/live`, 5000); if (/"isUpcoming":true/.test(html)) { const id = require('./live.js').parse(html).id; if (id && out.videos.some(v => v.id === id)) { skip.push(id); out.videos = out.videos.filter(v => v.id !== id); } } } catch (e) {}
+    }
+    if (skip.length) out.skip = skip;
   }
   // 빈 목록은 저장해 두지 않아요 (다음에 바로 다시 시도)
   res.setHeader('Cache-Control', out.videos.length ? 'public, s-maxage=600, stale-while-revalidate=300' : 'no-store');
