@@ -34,7 +34,7 @@ small{display:block;text-align:center;color:#4d625f;padding:4px 16px 32px}
 <section><h2>오시는 길</h2><p>경기도 안산시 상록구 수암길 19</p><a class="b" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%95%88%EC%82%B0%EC%8B%9C%20%EC%83%81%EB%A1%9D%EA%B5%AC%20%EC%88%98%EC%95%94%EA%B8%B8%2019" target="_blank" rel="noopener">지도에서 보기</a><a class="b" id="tel" hidden></a></section>
 <section><h2>먼저 들어 보기</h2><a class="b" href="https://www.youtube.com/@%EB%8A%98%ED%91%B8%EB%A5%B8%EA%B5%90%ED%9A%8C%EC%9D%B4%EB%AA%85%EC%84%A0" target="_blank" rel="noopener">▶ 교회 유튜브 보기</a></section>
 <section><h2>함께하는 모임</h2><div class="g"><div><b>목장</b>가까운 분들이 나누는 작은 모임</div><div><b>학생회</b>청소년 모임</div><div><b>사역팀</b>찬양과 섬김으로 함께해요</div></div></section>
-<section id="sns" hidden><h2>일상 보기</h2><a class="b" id="insta" target="_blank" rel="noopener">📷 교회 인스타그램 보기</a></section>
+<section id="sns" hidden><h2>교회 더 알아보기</h2><a class="b" id="homeBtn" href="https://www.neulpureunchurch.com/" target="_blank" rel="noopener">🌐 교회 홈페이지 보기</a></section>
 <section id="more" hidden><h2 id="moreT"></h2><p id="moreP"></p></section>
 <section id="album" hidden><h2>우리교회 사진</h2><div id="pics"></div></section>
 <button type="button" class="b main" id="sh">이 화면 전달하기</button>
@@ -45,12 +45,13 @@ small{display:block;text-align:center;color:#4d625f;padding:4px 16px 32px}
 document.getElementById('sh').onclick=async e=>{const u=location.href.split('?')[0];try{if(navigator.share)await navigator.share({title:'늘푸른교회 둘러 보기',url:u});else{await navigator.clipboard.writeText(u);e.target.textContent='주소를 복사했어요'}}catch(_){}};
 
 const $=i=>document.getElementById(i),show=(i,on)=>{$(i).hidden=!on};
+/* 홈페이지(home.html)가 올라가 있으면 「🌐 교회 홈페이지 보기」 버튼이 보여요 (2026-12-22, 인스타 버튼 대신) */
+fetch('/home.html',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)show('sns',true)}).catch(()=>{});
 function apply(v){v=v||{};const t=k=>String(v[k]||'').trim();
  $('hiText').textContent=t('hello');$('hiName').textContent=t('helloName');$('hiPic').src=v.photo||'';show('hiPic',v.photo);show('hi',t('hello')||v.photo);
  const R=[['옷차림','dress'],['주차','parking'],['아이와 함께','kids'],['점심','lunch']].filter(x=>t(x[1]));
  $('firstRows').replaceChildren(...R.map(x=>{const d=document.createElement('div');d.className='r';const a=document.createElement('span'),b=document.createElement('b');a.textContent=x[0];b.textContent=t(x[1]);d.append(a,b);return d}));show('first',R.length);
  const n=t('phone').replace(/[^0-9+]/g,'');$('tel').textContent='📞 '+t('phone');$('tel').href='tel:'+n;show('tel',n);
- const ig=/^https:\/\/www\.instagram\.com\//.test(v.insta||'')?v.insta:'';if(ig)$('insta').href=ig;show('sns',ig);
  $('moreT').textContent=t('moreTitle')||'알려 드려요';$('moreP').textContent=t('more');show('more',t('more'));
  const P=v.pics||[];$('pics').replaceChildren(...P.map(u=>{const i=document.createElement('img');i.src=u;i.alt='우리교회 사진';return i}));show('album',P.length);}
 if(new URLSearchParams(location.search).has('preview')){addEventListener('message',e=>{if(e.origin===location.origin||location.protocol==='file:')apply(e.data)});if(parent!==window)parent.postMessage('visit-ready','*')}
