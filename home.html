@@ -32,13 +32,17 @@ h2{font-size:20px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-v3-192.png">
+<link rel="apple-touch-icon" href="/icon-v3-180.png">
+<meta name="theme-color" content="#0E8F87">
 </head>
 <body>
 
 <style>
 header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header.top .w{display:flex;align-items:center;gap:20px;min-height:64px}
-.logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none}.logo svg{width:34px;height:34px}.logo b{font-size:21px;letter-spacing:-.02em;display:block;line-height:1.1}.logo small{display:block;font-size:11.5px;color:var(--mute);letter-spacing:.06em;line-height:1.2;margin-bottom:1px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none}.logo svg{width:34px;height:34px}.logo b{font-size:21px;letter-spacing:-.02em;display:block;line-height:1.1}.logo small{display:block;font-size:12.5px;color:var(--mute);letter-spacing:.06em;line-height:1.2;margin-bottom:1px}
 nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-decoration:none;color:#34433e}nav.menu a:hover{color:var(--g)}
 .login{margin-left:18px;min-height:40px;font-size:14px;padding:0 14px}
 @media(max-width:860px){nav.menu{display:none}.login{margin-left:auto}}
@@ -126,10 +130,10 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 #helloT{white-space:pre-line;margin:0;color:#2c3d38;word-break:keep-all}
 .sign{text-align:right;margin-top:14px;color:var(--mute);font-size:14px}.sign b{font-size:19px;color:var(--ink);margin-left:6px}
-.pm{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--soft);border-left:4px solid var(--g)}.pm small{color:var(--g);font-weight:700;font-size:13px}.pm b{display:block;margin:2px 0 4px}.pmv{font-size:14.5px;color:var(--gd);margin:0 0 6px;word-break:keep-all}.pm p{margin:0;font-size:15px;color:#33443f;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.pm.open p{display:block;-webkit-line-clamp:unset;overflow:visible}.pmm{display:block;margin:8px 0 0;padding:6px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--gd);cursor:pointer}
-.vh{display:flex;justify-content:space-between;align-items:center}.vh a{font-size:14px;color:var(--mute);text-decoration:none}
+.pm{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--soft);border-left:4px solid var(--g)}.pm small{color:var(--g);font-weight:700;font-size:13px}.pm b{display:block;margin:2px 0 4px}.pmv{font-size:14.5px;color:var(--gd);margin:0 0 6px;word-break:keep-all}.pm p{margin:0;font-size:15px;color:#33443f;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.pm.open p{display:block;-webkit-line-clamp:unset;overflow:visible}.pmm{display:block;margin:3px 0 -5px;padding:11px 14px 11px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--gd);cursor:pointer}
+.vh{display:flex;justify-content:space-between;align-items:center}.vh a{font-size:14px;color:var(--mute);text-decoration:none;padding:12px 0;margin:-12px 0;white-space:nowrap}
 #vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-@media(max-width:600px){#vids{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#vids{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;margin:0 -22px;padding:0 22px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#vids::-webkit-scrollbar{display:none}#vids .vid{flex:0 0 78%;scroll-snap-align:start}}
 .vid{text-decoration:none;display:block}.th{aspect-ratio:16/9;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(160deg,#cfe9df,#9fd1bd)}
 .th::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5Z' fill='%230E8F87'/%3E%3C/svg%3E") center/22px no-repeat}
 .th img{width:100%;height:100%;object-fit:cover;display:block}.vid b{display:block;margin-top:8px;font-size:15px;line-height:1.4;word-break:keep-all}.vid span{font-size:13px;color:var(--mute)}
@@ -143,11 +147,11 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
   <div id="vids"></div></div>
 </section>
 <style>
-#lisSec.one{grid-template-columns:minmax(0,1fr)}
+#lisSec{margin-top:18px}#lisSec.one{grid-template-columns:minmax(0,1fr)}
 .dbl{background:linear-gradient(150deg,#0f766e,#0b5a54);color:#fff;border:0}.dbl h2{color:#fff}.dbl h2 .ic{stroke:#fff}.dbl p{margin:0 0 16px;line-height:1.7;color:#e3f3ef;word-break:keep-all}
 .dbl .dk{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#a7e3d4;margin-bottom:4px}
 .dbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#0b5a54;font-weight:800;font-size:17px;border-radius:14px;padding:14px;text-decoration:none}
-.dbl .dsub{display:block;text-align:center;margin-top:10px;font-size:14px;color:#cfeee6;text-decoration:underline}.dbl small{display:block;margin-top:12px;font-size:12.5px;color:#a9d6cb}
+.dbl .dsub{display:block;text-align:center;margin:0 0 -8px;padding:10px 0;font-size:14px;color:#cfeee6;text-decoration:underline}.dbl small{display:block;margin-top:12px;font-size:12.5px;color:#a9d6cb}
 #dblOv{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column}
 #dblOv .oh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid #dde;flex:none}
 #dblOv .oh button{border:0;background:none;font-size:16px;min-height:40px;padding:0 6px;color:#0f766e;font-weight:800;cursor:pointer}#dblOv .oh b{font-size:16px}#dblOv .oh a{color:#0f766e;font-size:14px;padding:0 6px}
@@ -168,15 +172,7 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 #prPlay{margin-top:12px;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000}#prPlay iframe{width:100%;height:100%;border:0;display:block}
 .prnote{font-size:13px;color:var(--mute);margin:10px 0 0}
 </style>
-<section class="w two" id="lisSec">
- <div class="card dbl" id="dblCard"><span class="dk">DRAMA BIBLE</span><h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg>함께 듣는 성경</h2>
-  <p>배우와 성우들이 실감 나게 읽어 주는 드라마바이블이에요. 출퇴근길에, 잠들기 전에 말씀을 귀로 들어 보세요.</p>
-  <a class="dbtn" id="dblGo" href="https://prs.app/bible" target="_blank" rel="noopener">🎧 지금 바로 듣기</a>
-  <a class="dsub" href="https://www.prsi.org/ko/app" target="_blank" rel="noopener">무료 앱 받기 (공동체성경읽기 PRS)</a>
-  <small>공동체성경읽기(PRS) 제공</small></div>
- <div class="card" id="praSec" hidden><div class="vh"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>예배 때 함께 부를 찬양</h2></div>
-  <div id="praBox"></div><div id="prPlay" hidden></div><p class="prnote">미리 들어 보시고 예배 때 함께 불러요 🎵</p></div>
-</section>
+
 <style>
 .about{margin-top:18px}.about .ab-sub{font-size:19px;font-weight:800;color:var(--gd);margin:-4px 0 10px;word-break:keep-all}.about .intro{font-size:17px;line-height:1.75;word-break:keep-all;margin:0 0 18px;color:#2b3d38}
 .ab-k{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--g);margin:6px 0 8px}
@@ -192,6 +188,20 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 .ab-end{text-align:center;font-weight:800;font-size:18px;color:var(--gd);margin:20px 0 0;word-break:keep-all}
 @media(max-width:760px){.vis{grid-template-columns:minmax(0,1fr)}.vals li{grid-template-columns:1fr;gap:2px}}
 </style>
+<section class="w times"><div class="card" id="times"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>예배 시간 안내</h2>
+ <div class="tg"><div><span>주일 낮 예배</span><b>오전 10:50</b></div><div><span>주일 오후 예배</span><b>오후 1:30</b><em>다음세대</em></div><div><span>수요 예배</span><b>밤 8:00</b></div><div><span>목장 모임</span><b>금요일</b><em>목장별로 정한 시간</em></div><div><span>금요 연합 기도회</span><b>밤 9:00</b><em>매월 첫 번째 금요일</em></div><div><span>새벽 기도</span><b>새벽 5:00</b><em>일·화·수·목·금</em></div></div>
+</div></section>
+<section class="w three">
+ <div class="card" id="come"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>오시는 길</h2>
+  <img id="comePic" class="comepic" alt="늘푸른교회 건물" hidden>
+  <svg class="mapart" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="120" fill="#eef4f1"/><path d="M-10 80 L310 50M60 -10 L110 130M190 -10 L230 130M-10 20 L310 110" stroke="#fff" stroke-width="10"/><path d="M0 100 Q80 90 140 104 T300 96" stroke="#cfe5dc" stroke-width="6" fill="none"/><g transform="translate(150 58)"><path d="M0 22S-14 9-14 0a14 14 0 0 1 28 0c0 9-14 22-14 22Z" fill="#0E8F87"/><circle r="5" fill="#fff"/></g></svg>
+  <p class="addr">경기도 안산시 상록구 수암길 19</p>
+  <div class="row"><a class="btn" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%95%88%EC%82%B0%EC%8B%9C%20%EC%83%81%EB%A1%9D%EA%B5%AC%20%EC%88%98%EC%95%94%EA%B8%B8%2019" target="_blank" rel="noopener">네이버 지도 열기</a><a class="btn l tel" href="tel:0314018463" id="telBtn">031-401-8463</a></div>
+ </div>
+ <div class="card" id="first"><h2><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5M15 15c2.5 0 4.5 1.5 5.5 4.5"/></svg>처음 오시는 날, 이렇게 준비하세요</h2>
+  <div id="firstRows"></div></div>
+ <div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg><span id="moreT">새가족 안내</span></h2><p id="moreP"></p><a class="btn l" href="#ask" data-ask="처음 방문·새가족" style="width:100%">새가족 안내 문의</a></div>
+</section>
 <section class="w about" id="about"><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M8 7h8"/><path d="M5 21h14"/></svg>늘푸른교회가 걸어가는 길</h2>
  <p class="ab-sub">한 영혼을 품고, 말씀과 십자가 위에 서서 함께 자라 가는 교회</p>
  <p class="intro">늘푸른교회는 「기독교한국침례회」에 소속된 정통교단으로, 영혼을 구원하여 예수님을 닮은 제자로 자라나도록 함께 동행하는 교회입니다.</p>
@@ -217,7 +227,7 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 
 <style>
 .times{margin-top:18px}.tg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.tg div{background:var(--soft);border-radius:14px;padding:14px 16px}.tg span{display:block;font-size:14px;color:var(--mute)}.tg b{font-size:21px;color:var(--gd)}.tg em{display:block;font-style:normal;font-size:12.5px;color:var(--mute)}
+.tg div{background:var(--soft);border-radius:14px;padding:14px 16px}.tg span{display:block;font-size:14px;color:var(--mute)}.tg b{font-size:21px;color:var(--gd)}.tg em{display:block;font-style:normal;font-size:13.5px;color:var(--mute)}
 .tg div:first-child{background:var(--g);color:#fff}.tg div:first-child span,.tg div:first-child em{color:#d8f3ee}.tg div:first-child b{color:#fff}
 @media(max-width:860px){.tg{grid-template-columns:repeat(2,minmax(0,1fr))}.tg div:first-child,.tg div:last-child{grid-column:1/-1}}
 </style>
@@ -232,9 +242,7 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
  .gal[data-n] a:not(:first-child){grid-row:auto;grid-column:auto;aspect-ratio:4/3}.gal[data-n="2"] a:last-child,.gal[data-n="4"] a:last-child,.gal[data-n="6"] a:last-child{grid-column:1/-1;aspect-ratio:16/9}}
 </style>
 <section class="w galsec" id="galSec" hidden><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>늘푸른교회의 모습</h2><div class="gal" id="gal"></div></div></section>
-<section class="w times"><div class="card" id="times"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>예배 시간 안내</h2>
- <div class="tg"><div><span>주일 낮 예배</span><b>오전 10:50</b></div><div><span>주일 오후 예배</span><b>오후 1:30</b><em>다음세대</em></div><div><span>수요 예배</span><b>밤 8:00</b></div><div><span>목장 모임</span><b>금요일</b><em>목장별로 정한 시간</em></div><div><span>금요 연합 기도회</span><b>밤 9:00</b><em>매월 첫 번째 금요일</em></div><div><span>새벽 기도</span><b>새벽 5:00</b><em>일·화·수·목·금</em></div></div>
-</div></section>
+
 
 <style>
 .three{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,.9fr);gap:18px;margin-top:18px}
@@ -242,21 +250,11 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 .addr{font-weight:700;font-size:17px;margin:0 0 14px}.row{display:flex;flex-wrap:wrap;gap:8px}
 .mapart{height:120px;border-radius:12px;margin-bottom:14px;background:#eef4f1}
 #firstRows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:600px){#firstRows{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.fr{background:var(--soft);border-radius:14px;padding:14px 10px;text-align:center}.fr .ic{width:28px;height:28px;margin:0 auto 4px;display:block}.fr b{display:block;font-size:15px}.fr span{display:block;font-size:13px;color:var(--mute);word-break:keep-all;line-height:1.45;margin-top:2px}
+@media(max-width:600px){#firstRows{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(min-width:961px){#firstRows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fr{background:var(--soft);border-radius:14px;padding:14px 10px;text-align:center}.fr .ic{width:28px;height:28px;margin:0 auto 4px;display:block}.fr b{display:block;font-size:15px}.fr span{display:block;font-size:14.5px;color:var(--mute);word-break:keep-all;line-height:1.45;margin-top:2px}
 #moreP{margin:0 0 14px;color:#33443f;word-break:keep-all}
 </style>
-<section class="w three">
- <div class="card" id="come"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg>오시는 길</h2>
-  <img id="comePic" class="comepic" alt="늘푸른교회 건물" hidden>
-  <svg class="mapart" viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="120" fill="#eef4f1"/><path d="M-10 80 L310 50M60 -10 L110 130M190 -10 L230 130M-10 20 L310 110" stroke="#fff" stroke-width="10"/><path d="M0 100 Q80 90 140 104 T300 96" stroke="#cfe5dc" stroke-width="6" fill="none"/><g transform="translate(150 58)"><path d="M0 22S-14 9-14 0a14 14 0 0 1 28 0c0 9-14 22-14 22Z" fill="#0E8F87"/><circle r="5" fill="#fff"/></g></svg>
-  <p class="addr">경기도 안산시 상록구 수암길 19</p>
-  <div class="row"><a class="btn" href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EB%8F%84%20%EC%95%88%EC%82%B0%EC%8B%9C%20%EC%83%81%EB%A1%9D%EA%B5%AC%20%EC%88%98%EC%95%94%EA%B8%B8%2019" target="_blank" rel="noopener">네이버 지도 열기</a><a class="btn l tel" href="tel:0314018463" id="telBtn">031-401-8463</a></div>
- </div>
- <div class="card" id="first"><h2><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5M15 15c2.5 0 4.5 1.5 5.5 4.5"/></svg>처음 오시는 날, 이렇게 준비하세요</h2>
-  <div id="firstRows"></div></div>
- <div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg><span id="moreT">새가족 안내</span></h2><p id="moreP"></p><a class="btn l" href="#ask" data-ask="처음 방문·새가족" style="width:100%">새가족 안내 문의</a></div>
-</section>
+
 
 <style>
 .insta{margin-top:18px}.ig{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
@@ -267,7 +265,7 @@ footer{margin-top:44px;background:#0d4d47;color:#cfe7e2}footer .w{display:flex;f
 footer b{color:#fff;font-size:18px}footer .btn{background:transparent;border:1.5px solid #fff}
 </style>
 <style>
-.ask{margin-top:18px}.ask form{display:grid;gap:12px;max-width:720px}
+.ask{margin-top:18px}.ask p a{display:inline-block;padding:10px 3px;margin:-10px -3px}.ask form{display:grid;gap:12px;max-width:720px}
 .ask .kinds{display:flex;flex-wrap:wrap;gap:8px}.ask .kinds label{position:relative;display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:21px;background:#fff;cursor:pointer;font-size:15px}
 .ask .kinds input{position:absolute;opacity:0;pointer-events:none}.ask .kinds label:has(input:checked){background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
 .ask .kinds label:has(input:focus-visible){outline:2px solid var(--gd);outline-offset:2px}
@@ -278,6 +276,15 @@ footer b{color:#fff;font-size:18px}footer .btn{background:transparent;border:1.5
 .ask .msg{min-height:1.4em;font-weight:700;margin:0}.ask .msg.ok{color:var(--gd)}.ask .msg.no{color:#b4452f}
 .ask .note{font-size:14px;color:var(--mute)}
 </style>
+<section class="w two" id="lisSec">
+ <div class="card dbl" id="dblCard"><span class="dk">DRAMA BIBLE</span><h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg>함께 듣는 성경</h2>
+  <p>배우와 성우들이 실감 나게 읽어 주는 드라마바이블이에요. 출퇴근길에, 잠들기 전에 말씀을 귀로 들어 보세요.</p>
+  <a class="dbtn" id="dblGo" href="https://prs.app/bible" target="_blank" rel="noopener">🎧 지금 바로 듣기</a>
+  <a class="dsub" href="https://www.prsi.org/ko/app" target="_blank" rel="noopener">무료 앱 받기 (공동체성경읽기 PRS)</a>
+  <small>공동체성경읽기(PRS) 제공</small></div>
+ <div class="card" id="praSec" hidden><div class="vh"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>예배 때 함께 부를 찬양</h2></div>
+  <div id="praBox"></div><div id="prPlay" hidden></div><p class="prnote">미리 들어 보시고 예배 때 함께 불러요 🎵</p></div>
+</section>
 <section class="w ask" id="ask"><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>교회에 문의하기</h2>
  <p class="note" style="margin:0 0 14px">궁금한 점을 남겨 주시면 목사님이 확인하고 연락드려요. 급한 일은 <a href="tel:0314018463">031-401-8463</a>으로 전화 주세요.</p>
  <form id="askF" novalidate>
@@ -293,7 +300,7 @@ footer b{color:#fff;font-size:18px}footer .btn{background:transparent;border:1.5
 <section class="w insta" id="igSec" hidden><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>교회 인스타그램 소식</h2>
  <div class="ig" id="ig"></div><p class="tiny" id="igNote" style="margin:10px 0 0;font-size:13px;color:var(--mute)">교회 인스타그램을 연결하면 새로 올린 사진이 여기에 저절로 보여요.</p></div></section>
 
-<footer><div class="w"><div><b>늘푸른교회</b> · 기독교한국침례회<br>경기도 안산시 상록구 수암길 19 · 031-401-8463<br><a href="/privacy.html" style="color:inherit;font-size:13px;opacity:.8">개인정보처리방침</a> · <a href="/terms.html" style="color:inherit;font-size:13px;opacity:.8">이용약관</a></div><a class="btn" href="https://neulpureun-app.vercel.app/">성도 로그인</a></div></footer>
+<footer><div class="w"><div><b>늘푸른교회</b> · 기독교한국침례회<br>경기도 안산시 상록구 수암길 19 · 031-401-8463<br><a href="/privacy.html" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">개인정보처리방침</a> · <a href="/terms.html" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">이용약관</a></div><a class="btn" href="https://neulpureun-app.vercel.app/">성도 로그인</a></div></footer>
 
 <style>
 #demo{position:fixed;right:12px;bottom:12px;z-index:50;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 24px)}
@@ -315,13 +322,13 @@ function feast(d){const y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),e=easter
  if(near(d,new Date(y,e.getMonth(),e.getDate()+49)))return 'pentecost';
  if(near(d,nthSun(y,4,1)))return 'children';if(near(d,nthSun(y,4,2)))return 'parents';
  if(near(d,nthSun(y,6,1)))return 'mak';if(near(d,nthSun(y,10,3)))return 'thanks';
- if(m===11&&dd===31)return 'yearend';if(m===11)return 'xmas';return ''}
+ if(m===11&&dd>=26)return 'yearend';if(m===11)return 'xmas';return ''}
 const SEASON=m=>[2,3,4].includes(m)?'spring':[5,6,7].includes(m)?'summer':[8,9,10].includes(m)?'autumn':'winter';
 const PAL={spring:{sky:'#eef7f2',h1:'#cfe8c9',h2:'#a9d6a6',h3:'#7fbf8a',leaf:'#7cc48a',leaf2:'#a8dba0',dot:'#f6b9c9',label:'🌸 봄이에요. 새 힘을 주시는 주님과 함께해요'},
  summer:{sky:'#e8f5f4',h1:'#bfe3cf',h2:'#8ccaa9',h3:'#4fa585',leaf:'#3e9e6e',leaf2:'#6cc08c',dot:'#ffe08a',label:'🌿 푸른 여름이에요. 늘 푸른 믿음으로 함께해요'},
  autumn:{sky:'#f7f2e8',h1:'#efdcb8',h2:'#dfbf8c',h3:'#c9995e',leaf:'#d9822b',leaf2:'#e7b04a',dot:'#c8553d',label:'🍂 풍성한 가을이에요. 감사가 넘치는 계절이에요'},
  winter:{sky:'#e9f3f4',h1:'#f6fafa',h2:'#dcecea',h3:'#bcdad4',leaf:'#4f9a86',leaf2:'#7fbcaa',dot:'#ffffff',label:'❄️ 겨울이에요. 따뜻한 교회에서 만나요'}};
-const FEAST={newyear:'🌅 새해 복 많이 받으세요. 새 소망으로 함께 출발해요',passion:'✝️ 고난주간이에요. 주님의 사랑을 묵상해요',easter:'🌷 부활의 기쁨을 함께 나눠요',pentecost:'🕊️ 성령강림절이에요. 성령님과 함께해요',children:'🧒 어린이주일이에요. 다음세대를 축복해요',parents:'💐 어버이주일이에요. 부모님께 감사를 전해요',mak:'🌾 맥추감사절, 첫 열매를 주신 하나님께 감사해요',thanks:'🍎 추수감사절, 감사로 함께 예배해요',yearend:'🙏 한 해 동안 함께해 주셔서 감사합니다',xmas:'🎄 기쁘다 구주 오셨네! 성탄을 함께 기다려요'};
+const FEAST={newyear:'🌅 새해 복 많이 받으세요. 새 소망으로 함께 출발해요',passion:'✝️ 고난주간이에요. 주님의 사랑을 묵상해요',easter:'🌷 부활의 기쁨을 함께 나눠요',pentecost:'🕊️ 성령강림절이에요. 성령님과 함께해요',children:'🧒 어린이주일이에요. 다음세대를 축복해요',parents:'💐 어버이주일이에요. 부모님께 감사를 전해요',mak:'🌾 맥추감사절, 첫 열매를 주신 하나님께 감사해요',thanks:'🍎 추수감사절, 감사로 함께 예배해요',yearend:'🙏 한 해 동안 함께해 주셔서 감사합니다',xmas:'🎄 성탄 예배 · 12월 25일 오전 10:50'};
 const IMG={spring:'spring',summer:'summer',autumn:'autumn',winter:'winter',xmas:'xmas',yearend:'xmas',easter:'easter',thanks:'thanks',newyear:'newyear',passion:'passion',mak:'mak'};
 const HAVE=['spring','summer','autumn','winter','xmas','easter','thanks','newyear','passion','mak'];/* 추수감사절 그림이 오면 'thanks'를 넣어요 */
 function draw(m,fe){const s=SEASON(m),p=PAL[s];document.querySelector('.hero').style.setProperty('--sky',p.sky);
