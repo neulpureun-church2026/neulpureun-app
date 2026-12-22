@@ -2313,9 +2313,11 @@ function bhsh(t){let h=0;t=String(t||'');for(let i=0;i<t.length;i++)h=(h*31+t.ch
 function bellSeen(){try{const v=localStorage.getItem('npc-bell-'+S.user);return v?JSON.parse(v):null}catch(_){return null}}
 function bellSave(keys){try{localStorage.setItem('npc-bell-'+S.user,JSON.stringify(keys.slice(-800)))}catch(_){}}
 function bellNew(){const it=bellItems(),seen=bellSeen();if(!seen){bellSave(it.map(x=>x.k));return []}const ss=new Set(seen);return it.filter(x=>!ss.has(x.k))}
-function bellSheet(){const nw=A().bellList||[];return `<div class="room-sheet" role="menu"><div class="row-between" style="padding:4px 6px 8px"><b>🔔 새 소식</b><button class="lnk" id="bellClose">닫기</button></div>${nw.length?nw.slice(0,20).map(x=>`<button class="room-it bell-it" data-bgo="${x.go}" data-bk="${esc(x.k)}"><span>${x.ic} <b>${x.t}</b><br><span class="tiny">${esc(String(x.d).slice(0,60))}</span></span></button>`).join(''):'<p class="tiny" style="padding:6px">새 소식이 없습니다. 👍</p>'}</div>`}
+/* 2026-12-22 목사님 의견: 나의 방·새 소식 창이 열린 채 다른 곳(메뉴·화면)을 누르면 저절로 닫혀요 */
+document.addEventListener('click',e=>{try{if(typeof S==='undefined'||S.view!=='app')return;const a=A();if(!(a.myOpen||a.bellOpen))return;const t=e.target;if(t.closest&&t.closest('.room-sheet,#myRoomBtn,#bellBtn,.modal,#modal'))return;a.myOpen=false;a.bellOpen=false;render()}catch(_){}});
+function bellSheet(){const nw=A().bellList||[];return `<div class="room-sheet" role="menu"><div class="row-between" style="padding:4px 6px 8px"><b>🔔 새 소식</b><span>${nw.length?`<button class="lnk" id="bellAll" style="margin-right:12px">✔ 모두 읽음</button>`:''}<button class="lnk" id="bellClose">닫기</button></span></div>${nw.length?nw.slice(0,20).map(x=>`<button class="room-it bell-it" data-bgo="${x.go}" data-bk="${esc(x.k)}"><span>${x.ic} <b>${x.t}</b><br><span class="tiny">${esc(String(x.d).slice(0,60))}</span></span></button>`).join(''):'<p class="tiny" style="padding:6px">새 소식이 없습니다. 👍</p>'}</div>`}
 const PATCH=[
-['12/22',['오늘 날씨가 홈 맨 위에 나와요 (비·눈이 오면 우산·미끄럼 안내)','앱을 열면 하루 한 번, 오늘·내일 일정·내 봉사·생일을 모아 보여 줘요',['💌 성도 안부: 입원·출장·여행 중인 성도에게 맞춤 안부를 넣어요','care']]],
+['12/22',['🔔 새 소식에 「✔ 모두 읽음」 · 나의 방·새 소식 창은 다른 곳을 누르면 저절로 닫혀요','오늘 날씨가 홈 맨 위에 나와요 (비·눈이 오면 우산·미끄럼 안내)','앱을 열면 하루 한 번, 오늘·내일 일정·내 봉사·생일을 모아 보여 줘요',['💌 성도 안부: 입원·출장·여행 중인 성도에게 맞춤 안부를 넣어요','care']]],
 ['12/22',['큐티 본문도 누르면 형광펜 (성경 탭과 같이 보여요)','구절을 꾹 누르면 📝 메모 쓰기 · 📋 복사 (메모는 내 폰에만 저장, 나만 봐요)']],
 ['12/21',['성경 형광펜 5가지 색 (읽기 화면 위쪽 동그라미)','성경·큐티 구절을 꾹 누르면 그 구절이 복사돼요','소통방 글에 링크·PDF·사진 파일 바로 보기','앱 의견에 확인 표시와 답변','찬양 올리기 글칸에서 오타 고칠 때 커서가 튀지 않아요']],
 ['12/20',['다음세대 공간과 챌린지 개선','출석 QR','주보 「＋ 추가」(그림·글 넣기)','소통방 글에 파일(PDF 등) 올리기']]
@@ -2891,7 +2893,7 @@ function appGroup(){const a=A(),canPost=['pastor','staff'].includes(me().role);
  <div class="sec-h"><b>일정 · 참석 응답</b></div>
  ${ev.map(e=>{const r=a.rsvp[e.id];return `<div class="ph-card ev"><div><b>${esc(e.title)}</b><div class="tiny">${e.date.slice(5).replace('-','/')} (${wk(e.date)}) ${rsCnt(e.id)?' · 참석 '+rsCnt(e.id)+'명':''}</div><div style="margin-top:6px">${rsBtn(e.id)}</div></div><div class="dt"><small>${Number(e.date.slice(5,7))}월</small>${Number(e.date.slice(8))}</div></div>`}).join('')}`}
 function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};const re=()=>{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y};const top=()=>{render();if($('phBody'))$('phBody').scrollTop=0;window.scrollTo(0,0)};
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{a.myOpen=false;a.tab=b.dataset.tab;a.reading=false;a.prs=false;a.group=null;a.memOpen=null;a.sub=null;top()});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{a.myOpen=false;a.bellOpen=false;a.tab=b.dataset.tab;a.reading=false;a.prs=false;a.group=null;a.memOpen=null;a.sub=null;top()});
  document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{a.tab=b.dataset.goto;top()});
  on('instOk',()=>{a.install=true;re()});
  on('vShare',async()=>{const[b,c,v]=(S.todayVerse&&S.todayVerse.date===today())?S.todayVerse.r:DAILY[Math.floor(Date.now()/864e5)%DAILY.length];try{await navigator.clipboard.writeText(`${bible()[b][2][c][v]} (${ref(b,c,v)})`);alertMsg('말씀을 복사했습니다. 단톡방에 붙여넣으세요.')}catch(e){alertMsg('복사가 막혔습니다.')}});
@@ -3089,6 +3091,7 @@ function bindApp(){const a=A(),on=(id,f)=>{const el=$(id);if(el)el.onclick=f};co
  on('myRoomBtn',()=>{a.myOpen=!a.myOpen;a.bellOpen=false;re()});
  on('bellBtn',()=>{if(a.bellOpen){a.bellOpen=false;re();return}a.bellList=bellNew();a.bellOpen=true;a.myOpen=false;re()});
  on('bellClose',()=>{a.bellOpen=false;re()});
+ on('bellAll',()=>{/* 2026-12-22 목사님 의견: 새 소식 한 번에 모두 읽음 */try{const sn=bellSeen()||[];const ss=new Set(sn);bellItems().forEach(x=>{if(!ss.has(x.k))sn.push(x.k)});bellSave(sn)}catch(_){}a.bellList=[];a.bellOpen=false;re()});
  document.querySelectorAll('[data-bgo]').forEach(b=>b.onclick=()=>{const g=b.dataset.bgo;try{const sn=bellSeen()||[];if(b.dataset.bk&&!sn.includes(b.dataset.bk)){sn.push(b.dataset.bk);bellSave(sn)}}catch(_){}a.bellOpen=false;a.sub=null;a.serm=null;a.reading=false;if(g.startsWith('g:')){a.tab='group';a.group=g.slice(2);a.gview='feed'}else if(g.startsWith('mrep:')){a.tab='home';a.sub='mrep';MR.focus=g.slice(5)}else if(g==='news'){a.tab='home';a.sub='news'}else if(g==='fb'||g==='chreq'){a.tab='admin';a.adm=g}else{a.tab=g;a.group=null}top()});
  document.querySelectorAll('[data-thm]').forEach(b=>b.onclick=()=>{window._th=b.dataset.thm;try{localStorage.setItem('npc-th',b.dataset.thm)}catch(_){}thApply();re()});
  document.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('npc-fz',b.dataset.fz)}catch(_){}re()});
