@@ -283,3 +283,9 @@
 - 성도앱 `ytLoad` → `ytFetchAll()`이 공개 목록(`/api/videos`)과 성도 목록을 합쳐요. 일부 공개 영상은 「🔒 성도 전용」 표시. 목록은 각 기기 localStorage(npc-ytv)에만 저장(앱 공용 저장소 S에는 안 넣음).
 - 홈페이지(home.html)는 그대로 `/api/videos`(RSS, 공개만).
 - 유튜브 OAuth가 「테스트 중」이면 7일마다 토큰이 끊겨 성도 목록이 비어요(공개 목록은 계속 나옴) → 「프로덕션 게시」 필요(성탄절 예정).
+
+## 성탄절(12/25 금) 오후 연결 순서 — 목사님과 함께 (2026-12-22 집사님 정리)
+- 비밀번호·열쇠 값은 채팅에 쓰지 않아요. 로그인은 목사님이 직접.
+- **1. 유튜브 「프로덕션 게시」(약 15분):** PC 크롬 console.cloud.google.com → 교회 구글 계정(목사님 폰 승인) → 프로젝트 `neulpureun-youtube` → OAuth 동의 화면(새 화면은 「Google 인증 플랫폼」→「브랜딩」)에 홈페이지 `https://www.neulpureunchurch.com`, 개인정보처리방침 `/privacy.html`, 서비스 약관 `/terms.html`, 승인된 도메인 `neulpureunchurch.com` 저장 → 「대상」에서 「앱 게시」(인증 필요 안내가 떠도 교회 계정 하나만 쓰므로 그대로 써도 됨) → developers.google.com/oauthplayground(톱니 「Use your own OAuth credentials」, YouTube Data API v3 `youtube.readonly`)로 새 Refresh token → Vercel `YT_REFRESH_TOKEN` 교체 후 Redeploy → `/api/live?debug=1`에서 `acctErr` 없으면 성공(화면을 Claude에게). **`terms.html`이 저장소에 있는지 먼저 확인하고 없으면 만들어 둬요.**
+- **2. 네이버 스마트플레이스(약 5분+심사 며칠):** 목사님 네이버 아이디로 new.smartplace.naver.com → 늘푸른교회(수암길 19) 「주인 변경」 → 고유번호증 사진(주민번호 뒷자리 가리기) → 승인 뒤 운영자로 집사님 추가. 넣을 내용: 홈페이지 주소, 전화(둘러 보기 칸의 번호), 소개글(「기독교한국침례회 늘푸른교회입니다. 영혼을 구원하여 제자 삼는 교회…」), 예배 시간(주일 낮 10:50·오후 1:30 다음세대·수요 밤 8:00·새벽 5:00 일·화·수·목·금·금요 연합 기도회 매월 첫 번째 금요일 밤 9:00), 홈페이지에 쓴 사진.
+- **3. 네이버 검색 등록(약 10분, 집사님 아이디):** searchadvisor.naver.com 웹마스터 도구에 `https://www.neulpureunchurch.com` 추가 → 소유 확인 「HTML 태그」 `<meta name="naver-site-verification" ...>` 한 줄을 Claude에게 보내면 home.html head에 넣고 올림 → 「소유 확인」 → 사이트맵 `https://www.neulpureunchurch.com/sitemap.xml` 제출.
