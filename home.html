@@ -124,9 +124,16 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 .dbl .dk{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#a7e3d4;margin-bottom:4px}
 .dbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#0b5a54;font-weight:800;font-size:17px;border-radius:14px;padding:14px;text-decoration:none}
 .dbl .dsub{display:block;text-align:center;margin-top:10px;font-size:14px;color:#cfeee6;text-decoration:underline}.dbl small{display:block;margin-top:12px;font-size:12.5px;color:#a9d6cb}
-.dhow{background:#ffffff17;border:1px solid #ffffff30;border-radius:14px;padding:12px 14px;margin:0 0 16px}.dhow>b{display:block;font-size:14.5px;color:#fff;margin-bottom:6px}
-.dhow ol{margin:0;padding:0;list-style:none;counter-reset:d;display:grid;gap:6px}.dhow li{counter-increment:d;position:relative;padding-left:30px;font-size:14.5px;line-height:1.45;color:#e3f3ef;word-break:keep-all}
-.dhow li::before{content:counter(d);position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:#fff;color:#0b5a54;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}.dhow li b{color:#fff}
+#dblOv{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column}
+#dblOv .oh{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid #dde;flex:none}
+#dblOv .oh button{border:0;background:none;font-size:16px;min-height:40px;padding:0 6px;color:#0f766e;font-weight:800;cursor:pointer}#dblOv .oh b{font-size:16px}#dblOv .oh a{color:#0f766e;font-size:14px;padding:0 6px}
+#dblGd{flex:none}.gd{background:linear-gradient(135deg,#eef7f4,#f4f1ff);border-bottom:1px solid #d5e6e0;padding:9px 12px}
+.gd .gt{display:flex;justify-content:space-between;align-items:center;gap:8px}.gd .gt b{font-size:14px;color:#1d3b4a}
+.gd .gt button{border:0;border-radius:999px;background:#0f766e;color:#fff;font-weight:700;font-size:13px;padding:6px 13px;white-space:nowrap;cursor:pointer}
+.gd ol{margin:6px 0 0;padding:0;list-style:none;counter-reset:d;display:grid;gap:4px}.gd li{counter-increment:d;position:relative;padding-left:27px;font-size:14px;line-height:1.45;color:#223;word-break:keep-all}
+.gd li::before{content:counter(d);position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:50%;background:#0f766e;color:#fff;font-weight:800;font-size:11.5px;display:flex;align-items:center;justify-content:center}
+.gdo{width:100%;border:0;background:#eef7f4;color:#0f766e;font-size:13.5px;font-weight:700;padding:8px;border-bottom:1px solid #d5e6e0;cursor:pointer}
+#dblOv iframe{flex:1;width:100%;border:0;min-height:0;background:#fff}
 .prh{font-size:15px;font-weight:800;color:var(--gd);margin:14px 0 6px}.prh:first-of-type{margin-top:4px}
 .prl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .prl li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff}
@@ -140,13 +147,9 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 <section class="w two" id="lisSec">
  <div class="card dbl" id="dblCard"><span class="dk">DRAMA BIBLE</span><h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg>함께 듣는 성경</h2>
   <p>배우와 성우들이 실감 나게 읽어 주는 드라마바이블이에요. 출퇴근길에, 잠들기 전에 말씀을 귀로 들어 보세요.</p>
-  <div class="dhow"><b>처음엔 영어로 나와요 — 이렇게 바꿔요</b><ol>
-   <li>위쪽 <b>🌐 지구 모양</b> → 화면을 <b>한국어</b>로</li>
-   <li><b>NKJV</b> 칸을 눌러 → <b>한국어 · 개역개정</b> 고르기</li>
-   <li>책·장을 고르고 아래 <b>▶ 재생</b></li></ol></div>
-  <a class="dbtn" href="https://prs.app/bible" target="_blank" rel="noopener">🎧 지금 바로 듣기</a>
+  <a class="dbtn" id="dblGo" href="https://prs.app/bible" target="_blank" rel="noopener">🎧 지금 바로 듣기</a>
   <a class="dsub" href="https://www.prsi.org/ko/app" target="_blank" rel="noopener">무료 앱 받기 (공동체성경읽기 PRS)</a>
-  <small>공동체성경읽기(PRS) 제공 · 한 번 바꿔 두면 다음부터는 한국어로 나와요</small></div>
+  <small>공동체성경읽기(PRS) 제공</small></div>
  <div class="card" id="praSec" hidden><div class="vh"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>예배 때 함께 부를 찬양</h2></div>
   <div id="praBox"></div><div id="prPlay" hidden></div><p class="prnote">미리 들어 보시고 예배 때 함께 불러요 🎵</p></div>
 </section>
@@ -339,6 +342,19 @@ function praise(L){const box=$('praBox'),sec=$('praSec'),wrap=$('lisSec');L=(L||
      li.classList.add('on');bt.textContent='■';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+x.id+'?autoplay=1&rel=0';f.title=x.t;f.allow='autoplay; encrypted-media';f.allowFullscreen=true;pl.replaceChildren(f);pl.hidden=false;pl.scrollIntoView({behavior:'smooth',block:'nearest'})};li.append(bt)}
    else{const a=document.createElement('a');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(x.t);a.target='_blank';a.rel='noopener';a.textContent='🔍';a.setAttribute('aria-label',x.t+' 유튜브에서 찾기');li.append(a)}
    ul.append(li)});return [h,ul]}));sec.hidden=false;wrap.classList.remove('one')}
+
+/* 드라마바이블: 「지금 바로 듣기」를 누르면 성도앱처럼 홈페이지 안에서 열고, 위에 한국어로 바꾸는 안내를 붙여요 (2026-12-22) */
+const DBL='https://prs.app/bible';
+function dblGuide(){const h=$('dblGd');if(!h)return;
+ h.innerHTML=window._dblH?'<button class="gdo" id="dblShow">❓ 열 때 할 일 보기</button>':'<div class="gd"><div class="gt"><b>열면 영어로 나와요 — 이렇게 해요</b><button id="dblHide">접기</button></div><ol><li>위쪽 <b>🌐 지구 모양</b> → 화면을 <b>한국어</b>로</li><li><b>NKJV</b> 칸을 눌러 → <b>한국어 · 개역개정</b> 고르기</li><li>책·장 고르고 <b>▶ 재생</b></li></ol></div>';
+ const x=$('dblHide');if(x)x.onclick=()=>{window._dblH=true;dblGuide()};const y=$('dblShow');if(y)y.onclick=()=>{window._dblH=false;dblGuide()}}
+function dblClose(){const o=$('dblOv');if(o){o.remove();document.body.style.overflow=''}}
+function dblOpen(){if($('dblOv'))return;const o=document.createElement('div');o.id='dblOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','함께 듣는 성경');
+ o.innerHTML='<div class="oh"><button id="dblX">‹ 닫기</button><b>🎧 함께 듣는 성경</b><a href="'+DBL+'" target="_blank" rel="noopener">새 창 ›</a></div><div id="dblGd"></div><iframe src="'+DBL+'" title="드라마바이블" allow="autoplay; encrypted-media" referrerpolicy="no-referrer"></iframe>';
+ document.body.appendChild(o);document.body.style.overflow='hidden';window._dblH=false;dblGuide();
+ $('dblX').onclick=()=>{if(history.state&&history.state.dbl)history.back();else dblClose()};try{history.pushState({dbl:1},'')}catch(_){}}
+addEventListener('popstate',()=>dblClose());
+$('dblGo').addEventListener('click',e=>{e.preventDefault();dblOpen()});
 /* ---- 시작 ---- */
 const now=new Date();draw(now.getMonth(),feast(now));fill(FALL);
 vids([{id:'',title:'주일 낮 예배 (26/12/20)'},{id:'',title:'수요 예배 (26/12/16)'},{id:'',title:'주일 낮 예배 (26/12/13)'}]);
