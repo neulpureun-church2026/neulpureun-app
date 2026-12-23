@@ -71,7 +71,7 @@ async function notifyChat(S, P, out, cm, room, id) {
   const who = new Set(); const mids = new Set([...(G.members || []), G.leader].filter(Boolean));
   if (!all) mids.forEach(mid => { const m = mem.find(x => x.id === mid); if (m) acc.filter(a => (a.name || '').split(' ')[0] === m.name).forEach(a => who.add(a.id)); });
   const subs = Object.keys(P).filter(u => u !== cm.uid && P[u] && P[u].on !== 0 && P[u].chat !== 0 && (all || who.has(u))).flatMap(u => P[u].subs || []);
-  const c = cm.card && cm.card.t, txt = String(cm.body || (c === 'st' ? '😊 스티커를 보냈어요' : c === 'map' ? '📍 장소를 보냈어요' : c === 'music' ? '🎵 찬양을 보냈어요' : (cm.files || []).length ? '📎 파일' : (cm.imgs || []).length ? '📷 사진' : '')).slice(0, 40);
+  const c = cm.card && cm.card.t, txt = String(cm.body || (c === 'st' ? '😊 스티커를 보냈어요' : c === 'map' ? '📍 장소를 보냈어요' : c === 'music' ? '🎵 찬양을 보냈어요' : (cm.files || []).length ? '📎 파일' : (cm.imgs || []).length ? (cm.imgs.length === 1 && /^\/?emo\/e\d\d\.webp$/.test(String(cm.imgs[0])) ? '😊 이모티콘을 보냈어요' : '📷 사진') : '')).slice(0, 40);
   if (subs.length && await once(`chat|${id}`)) out.sent.push(await send(subs, { title: `💬 ${G.name}`, body: `${cm.name}: ${txt}`, tag: 'npc-chat-' + G.id, silent: all, url: './index.html#app' }));
   return true;
 }
