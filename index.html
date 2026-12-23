@@ -1235,7 +1235,12 @@ const gToggle=()=>opAdm()||ngMgr()||['approver','auditor','staff'].includes(me()
 const seeAllG=()=>gToggle()?!!(S.app&&S.app.gAll):me().role==='pastor';
 const SERMONS=[['주일 오후예배','오늘 오후 예배','밴드에서 보기','2026-12-06','https://band.us/band/3003960/post/1267868878'],['주일예배','오늘 주일 예배','밴드에서 보기','2026-12-06','https://band.us/band/3003960/post/1267868877'],['주일예배','한 번 더 사랑하라','요일 4:7-12','2026-11-29'],['연합금요기도회','기도의 자리를 지키라','눅 18:1-8','2026-12-04'],['주일예배','감사의 제사','시 50:14-23','2026-11-22'],['수요예배','빛과 소금','마 5:13-16','2026-11-25']];
 const TEN=[[1,19,2],[1,19,3],[1,19,6],[1,19,7],[1,19,11],[1,19,12],[1,19,13],[1,19,14],[1,19,15],[1,19,16]];
-const greet=()=>{const h=new Date().getHours();return h<12?'평안한 아침입니다':h<18?'평안한 오후입니다':'평안한 저녁입니다'};
+const greet=()=>{const h=new Date().getHours(),sl=h<5?'n':h<8?'d':h<11?'m':h<14?'l':h<18?'a':h<22?'e':'n',sd=window._gSd=window._gSd||Math.floor(Math.random()*997);let k='';try{k=WX&&WX.code!=null?wxKind(WX.code):''}catch(_){}
+ const cold=!!(WX&&WX.min!=null&&WX.min<=-5),hot=!!(WX&&WX.max!=null&&WX.max>=31&&k==='sun');
+ const W={rain:['비 오는 날이에요, 평안한 하루 되세요','비가 와요, 마음은 포근한 하루 되세요'],storm:['궂은 날씨예요, 오늘은 안전이 먼저예요'],snow:['눈 오는 날이에요, 평안한 하루 되세요','하얀 눈이 내려요, 따뜻한 하루 되세요'],cold:['날이 많이 추워요, 따뜻한 하루 되세요','추운 날이에요, 몸도 마음도 따뜻하게 지내세요'],hot:['무더운 날이에요, 시원한 하루 되세요']};
+ const T={d:['평안한 새벽이에요','주님과 함께하는 새벽이에요'],m:['평안한 아침이에요','오늘도 은혜 가운데 시작하세요','좋은 아침이에요'],l:['맛있는 점심 드세요','든든히 드시고 힘내세요'],a:['오후도 평안하세요','잠시 쉬어 가는 여유도 누리세요'],e:['오늘 하루 수고 많으셨어요','저녁 시간 평안히 보내세요'],n:['편안한 밤 되세요','오늘도 감사한 하루였어요']};
+ let L=T[sl];if(sl!=='n'&&sl!=='l'){const wk=(k==='rain'||k==='storm'||k==='snow')?k:cold?'cold':hot?'hot':'';if(wk)L=W[wk]}
+ return L[sd%L.length]};
 const wk=d=>'일월화수목금토'[new Date(d+'T00:00:00').getDay()];
 const FLAT=()=>{if(window._flat)return window._flat;const B=bible(),f=[];B.forEach((b,bi)=>b[2].forEach((_,ci)=>f.push([bi,ci])));return window._flat=f};
 const doy=()=>{const d=new Date(),s=new Date(d.getFullYear(),0,1);return Math.floor((d-s)/864e5)};
@@ -1629,12 +1634,7 @@ const wxKind=c=>c==null?'':c<=1?'sun':c<=3?'cloud':c<=48?'fog':(c>=71&&c<=77)||c
 function wxHero(){if(!WX||WX.code==null)return {line:'',fx:''};const k=wxKind(WX.code),h=new Date().getHours(),night=h>=19||h<5,dawn=h>=3&&h<7;
  const ic={sun:night?'🌙':'☀️',cloud:'☁️',fog:'🌫️',rain:'☔',snow:'❄️',storm:'⛈️'}[k];
  let m={sun:night?'맑은 밤이에요. 편안한 쉼 누리세요.':'날씨가 화창해요. 오늘도 기쁜 하루 되세요.',cloud:'구름이 많아요. 마음만은 맑은 하루 되세요.',fog:'안개가 짙어요. 운전 조심하세요.',rain:'비가 와요. 우산 챙기시고 미끄러운 길 조심하세요.',snow:'눈이 와요. 길이 미끄러우니 천천히 다니세요.',storm:'천둥·번개가 쳐요. 오늘은 안전이 먼저예요.'}[k];
- const nowM=h*60+new Date().getMinutes();let sv=null;try{sv=svcs().filter(v=>v.start&&svcToday(v,new Date())&&hm(v.start)>=nowM-30).sort((a,b)=>hm(a.start)-hm(b.start))[0]||null}catch(_){}const svn=sv?sv.name.replace(/예배$/,' 예배').replace(/\s+/g,' ').trim():'';
- if(sv&&(k==='rain'||k==='storm'))m=`${hm(sv.start)<420?'비 오는 새벽이에요. ':'비가 와요. '}${svn} 오시는 길 우산 챙기세요.`;
- else if(sv&&k==='snow')m=`${hm(sv.start)<420?'눈 오는 새벽이에요. ':'눈이 와요. '}${svn} 오시는 길 미끄러워요. 천천히 오세요.`;
- else if(sv&&(k==='sun'||k==='cloud')&&WX.pop>=60)m=`오늘 비 소식이 있어요. ${svn} 오실 때 우산 챙기세요.`;
- else if(sv&&WX.min!=null&&WX.min<=-5)m=`많이 추워요. ${svn} 오실 때 따뜻하게 입으세요.`;
- else if(dawn&&(k==='rain'||k==='snow'))m=k==='snow'?'눈 오는 새벽이에요. 길이 미끄러우니 천천히 다니세요.':'비 오는 새벽이에요. 우산 챙기세요.';
+ if(dawn&&(k==='rain'||k==='snow'))m=k==='snow'?'눈 오는 새벽이에요. 길이 미끄러우니 천천히 다니세요.':'비 오는 새벽이에요. 우산 챙기세요.';
  else if(WX.min!=null&&WX.min<=-5&&k!=='rain')m='많이 추워요. 따뜻하게 입고 나오세요.';
  else if(WX.max!=null&&WX.max>=31&&k==='sun')m='무더운 날이에요. 물 자주 드세요.';
  else if((k==='sun'||k==='cloud')&&WX.pop>=60)m='오늘 비 소식이 있어요. 우산 챙기세요.';
