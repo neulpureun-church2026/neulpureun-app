@@ -21,6 +21,27 @@ module.exports = async (req, res) => {
     try { if (/^[a-z0-9]{8,20}$/.test(String(q.hp))) await fetch(SB + '/rest/v1/push_sent', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ k: 'home:' + day + ':' + q.hp }) }); } catch (e) {}
     return res.status(200).json({ ok: true });
   }
+  // 홈페이지에서 누른 것(2026-12-23): '날짜 · 종류 · 기기 임의 번호'를 하루 한 번만 적어요. 이름은 받지 않고, 정해 둔 종류만 받아요.
+  const CK = ['video', 'pm', 'vid', 'yt', 'times', 'sermon', 'first', 'about', 'come', 'ask', 'newfam', 'asksend', 'tel', 'map', 'login', 'bible', 'prsapp', 'praise', 'insta', 'photo'];
+  if (q.hc !== undefined) {
+    try { if (/^[a-z0-9]{8,20}$/.test(String(q.hc)) && CK.includes(String(q.t))) await fetch(SB + '/rest/v1/push_sent', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ k: 'hck:' + day + ':' + q.t + ':' + q.hc }) }); } catch (e) {}
+    return res.status(200).json({ ok: true });
+  }
+  // ?clicks=1 → 종류별 '누른 사람 수'(오늘 / 최근 7일 / 최근 30일). 숫자만 내려줘요.
+  if (q.clicks !== undefined) {
+    try {
+      const ago = n => new Date(Date.now() + 9 * 3600e3 - n * 864e5).toISOString().slice(0, 10), d7 = ago(6), d30 = ago(29);
+      const out = { day, today: {}, d7: {}, d30: {} }, who = { today: new Set(), d7: new Set(), d30: new Set() }, add = (o, t) => { o[t] = (o[t] || 0) + 1; };
+      for (const ym of [...new Set([day.slice(0, 7), d30.slice(0, 7)])]) for (let pg = 0; pg < 20; pg++) {
+        const r = await fetch(SB + '/rest/v1/push_sent?select=k&k=like.' + encodeURIComponent('hck:' + ym + '-*') + '&order=k&limit=1000&offset=' + pg * 1000, { headers: H });
+        const rows = await r.json(); if (!Array.isArray(rows)) throw 0;
+        rows.forEach(x => { const a = String(x.k).split(':'), d = a[1], t = a[2], id = a[3]; if (!CK.includes(t) || !d || d < d30 || d > day) return; add(out.d30, t); who.d30.add(id); if (d >= d7) { add(out.d7, t); who.d7.add(id); } if (d === day) { add(out.today, t); who.today.add(id); } });
+        if (rows.length < 1000) break;
+      }
+      out.people = { today: who.today.size, d7: who.d7.size, d30: who.d30.size };
+      return res.status(200).json(out);
+    } catch (e) { return res.status(200).json({ error: true }); }
+  }
   // 전파왕 숫자: ?ref=코드 → 그 코드의 이번 달 숫자와 순위만(다른 사람 것은 안 줘요). ?refall=달 → 코드별 숫자(PC 순위표용)
   if (q.ref !== undefined || q.refall !== undefined) {
     try {

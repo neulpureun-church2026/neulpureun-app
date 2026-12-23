@@ -420,7 +420,16 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
    .then(r=>r.json()).then(j=>{if(j&&j.ok){f.reset();need();say('문의를 보냈어요. 목사님이 확인하고 연락드릴게요. 고맙습니다! 🙏',true)}else say(WHY[j&&j.why]||WHY.save)}).catch(()=>say(WHY.save)).finally(()=>{go.disabled=false})});
 })();
 /* 방문 수 세기(진짜 주소에서만): 이름 없이 기기마다 임의 번호, 하루 한 번 */
-if(!PREVIEW){let id='';try{id=localStorage.getItem('npc-hid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-hid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}fetch('/api/visit?hp='+id).catch(()=>{})}
+if(!PREVIEW){let id='';try{id=localStorage.getItem('npc-hid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-hid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}fetch('/api/visit?hp='+id).catch(()=>{});
+ /* 무엇을 눌렀는지 세기(2026-12-23 집사님 요청): 이름 없이 '기기 임의 번호 + 누른 것의 종류'만 보내요. 같은 종류는 한 번 들어와서 한 번만 보내고, 서버도 하루 한 번만 적어요. */
+ const CKS={},ckOf=x=>{const h=x.getAttribute('href')||'',i=x.id||'',c=' '+(typeof x.className==='string'?x.className:'')+' ';
+  if(i==='ivOpen')return 'video';if(i==='pmMore')return 'pm';if(i==='askGo')return 'asksend';if(i==='dblGo')return 'bible';
+  if(c.includes(' vid '))return 'vid';if(c.includes(' dsub '))return 'prsapp';
+  if(x.closest('#praBox'))return 'praise';if(x.closest('#ig'))return 'insta';if(x.closest('#gal'))return 'photo';
+  if(h.startsWith('tel:'))return 'tel';if(h.includes('map.naver'))return 'map';if(h.includes('youtube.com/@'))return 'yt';if(h.includes('neulpureun-app.vercel.app'))return 'login';
+  if(h==='#ask')return /새가족/.test(x.textContent)?'newfam':'ask';
+  return ({'#times':'times','#sermon':'sermon','#first':'first','#about':'about','#come':'come'})[h]||''};
+ document.addEventListener('click',e=>{try{const x=e.target.closest&&e.target.closest('a,button');if(!x)return;const t=ckOf(x);if(!t||CKS[t])return;CKS[t]=1;const u='/api/visit?hc='+id+'&t='+t;if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{keepalive:true}).catch(()=>{})}catch(_){}},true)}
 /* 시안에서만: 달·날씨 바꿔 보기 */
 if(PREVIEW){const dm=$('dM'),FD=[['newyear',0,'신년'],['passion',3,'고난주간'],['easter',3,'부활절'],['children',4,'어린이주일'],['parents',4,'어버이주일'],['pentecost',5,'성령강림절'],['mak',6,'맥추감사절'],['thanks',10,'추수감사절'],['xmas',11,'성탄'],['yearend',11,'송구영신']];
  dm.innerHTML='<optgroup label="계절">'+[...Array(12)].map((_,i)=>`<option value="m${i}">${i+1}월</option>`).join('')+'</optgroup><optgroup label="절기">'+FD.map(f=>`<option value="f${f[0]}">${f[2]}</option>`).join('')+'</optgroup>';dm.value='m'+now.getMonth();
