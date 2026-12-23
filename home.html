@@ -392,7 +392,7 @@ $('dblGo').addEventListener('click',e=>{e.preventDefault();dblOpen()});
 /* 소개 영상(2026-12-22): 「영상 보기」를 누르면 세로 영상이 화면 가득 떠요. 누르기 전에는 영상을 내려받지 않아요. 닫기·뒤로가기·Esc로 닫혀요 */
 function ivClose(){const o=$('ivOv');if(!o)return;const v=o.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(_){}o.remove();document.body.style.overflow=''}
 function ivShow(){if($('ivOv'))return;const o=document.createElement('div');o.id='ivOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','교회 소개 영상');
- o.innerHTML='<button type="button" id="ivX" aria-label="영상 닫기">✕</button><video src="intro.mp4" poster="intro-poster.jpg" controls playsinline autoplay preload="auto"></video>';
+ o.innerHTML='<button type="button" id="ivX" aria-label="영상 닫기">✕</button><video src="intro.mp4?v=2" poster="intro-poster.jpg?v=2" controls playsinline autoplay preload="auto"></video>';
  document.body.appendChild(o);document.body.style.overflow='hidden';
  const back=()=>{if(history.state&&history.state.iv)history.back();else ivClose()};
  $('ivX').onclick=back;o.addEventListener('click',e=>{if(e.target===o)back()});
