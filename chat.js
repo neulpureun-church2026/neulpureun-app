@@ -20,6 +20,7 @@ const CH={g:null,msgs:[],reads:{},ch:null,more:true,q:'',sel:null,reply:null,img
 const $c=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const myU=()=>SS().user, myN=()=>myName();
+const eTxt=e=>{try{return e?' ('+[e.code,e.message,'계정 '+myU()].filter(Boolean).join(' · ')+')':''}catch(_){return ''}};
 const timeS=ts=>{const d=new Date(ts);const h=d.getHours();return (h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+String(d.getMinutes()).padStart(2,'0')};
 const dayS=ts=>{const d=new Date(ts),w='일월화수목금토'[d.getDay()];return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+w+')'};
 const dayK=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
@@ -152,9 +153,9 @@ function drawPanel(){const ov=$c('chOv');const w=ov&&ov.querySelector('.chpw');i
   w.innerHTML='<div class="chpanel"><b>⏰ 예약메시지</b><textarea id="chSchT" rows="2" placeholder="보낼 내용"></textarea><input type="datetime-local" id="chSchD"><div style="font-size:12px;color:#556">정한 시간 뒤 5분 안에 자동으로 보내져요. 내 이름으로 올라가요.</div><button class="p" data-chschgo>예약하기</button><button class="g" data-chmx>닫기</button>'+(mine?'<div style="margin-top:8px"><b style="font-size:14px">내 예약</b>'+mine+'</div>':'')+'</div>'}}
 async function loadSch(){const sb=phSb();if(!sb||!CH.g)return;const r=await sb.from('chat_sched').select('*').eq('room',CH.g.id).eq('uid',myU()).eq('sent',false).order('send_at',{ascending:true});CH.sch=r.data||[]}
 async function upFile(f){const sb=phSt();if(!sb)throw new Error('nosb');if(f.size>10*1024*1024)throw new Error('big');const ext=((f.name.match(/\.([A-Za-z0-9]{1,5})$/)||[])[1]||'bin').toLowerCase();const rnd=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');const path='chat/'+rnd+'.'+ext;const r=await sb.storage.from('photos').upload(path,f,{contentType:f.type||'application/octet-stream'});if(r.error)throw r.error;return {u:sb.storage.from('photos').getPublicUrl(path).data.publicUrl,n:f.name,s:f.size}}
-async function sendCard(card,body){const sb=phSb();if(!sb||CH.busy)return;CH.busy=true;const {data,error}=await sb.from('chat_msg').insert({room:CH.g.id,uid:myU(),name:myN(),body:body||'',card}).select().single();CH.busy=false;if(error){alertMsg('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
+async function sendCard(card,body){const sb=phSb();if(!sb||CH.busy)return;CH.busy=true;const {data,error}=await sb.from('chat_msg').insert({room:CH.g.id,uid:myU(),name:myN(),body:body||'',card}).select().single();CH.busy=false;if(error){alertMsg('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'+eTxt(error));return}
  if(!CH.msgs.some(x=>x.id===data.id))CH.msgs.push(data);CH.menu=false;CH.panel=null;draw('bottom');markRead();pushChat(data.id)}
-async function sendEmo(id){const sb=phSb();if(!sb||CH.busy||!CH.g||!EMOS.some(x=>x[0]===id))return;CH.busy=true;const {data,error}=await sb.from('chat_msg').insert({room:CH.g.id,uid:myU(),name:myN(),body:'',imgs:['emo/e'+id+'.webp']}).select().single();CH.busy=false;if(error){alertMsg('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
+async function sendEmo(id){const sb=phSb();if(!sb||CH.busy||!CH.g||!EMOS.some(x=>x[0]===id))return;CH.busy=true;const {data,error}=await sb.from('chat_msg').insert({room:CH.g.id,uid:myU(),name:myN(),body:'',imgs:['emo/e'+id+'.webp']}).select().single();CH.busy=false;if(error){alertMsg('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'+eTxt(error));return}
  if(!CH.msgs.some(x=>x.id===data.id))CH.msgs.push(data);CH.menu=false;CH.panel=null;draw('bottom');markRead();pushChat(data.id)}
 function pushChat(id){try{fetch('/api/push',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'chat',room:CH.g.id,id})}).catch(()=>{})}catch(_){}}
 function ytId(s){const m=String(s||'').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(s)?s:''}
@@ -162,7 +163,7 @@ async function markRead(){const sb=phSb();if(!sb||!CH.g)return;const now=new Dat
 async function load(older){const sb=phSb();if(!sb){CH.err='연결이 안 돼요. 잠시 뒤 다시 열어 주세요.';draw();return}
  let q=sb.from('chat_msg').select('*').eq('room',CH.g.id).order('ts',{ascending:false}).limit(60);
  if(older&&CH.msgs.length){const o=CH.msgs.reduce((a,b)=>a.ts<b.ts?a:b);q=q.lt('ts',o.ts)}
- const {data,error}=await q;if(error){CH.err='채팅 저장소가 아직 준비되지 않았어요. 관리자에게 알려 주세요.';draw();return}
+ const {data,error}=await q;if(error){CH.err='채팅 저장소가 아직 준비되지 않았어요. 관리자에게 알려 주세요.'+eTxt(error);draw();return}
  CH.err='';if(older&&(!data||data.length<60))CH.more=false;(data||[]).forEach(m=>{if(!CH.msgs.some(x=>x.id===m.id))CH.msgs.push(m)});
  const r=await sb.from('chat_read').select('uid,seen').eq('room',CH.g.id);if(r.data)r.data.forEach(x=>{CH.reads[x.uid]=x.seen});
  draw(older?'stay':'bottom')}
@@ -173,7 +174,7 @@ function sub(){const sb=phSb();if(!sb||!CH.g)return;CH.ch=sb.channel('ch-'+CH.g.
 async function send(){const sb=phSb();const t=$c('chText');const body=(t.value||'').trim();if((!body&&!CH.imgs.length&&!CH.files.length)||CH.busy||!sb)return;CH.busy=true;
  const row={room:CH.g.id,uid:myU(),name:myN(),body,imgs:CH.imgs,files:CH.files,reply:CH.reply?CH.reply.id:null};
  const {data,error}=await sb.from('chat_msg').insert(row).select().single();CH.busy=false;
- if(error){alertMsg('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');return}
+ if(error){alertMsg('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'+eTxt(error));return}
  t.value='';t.style.height='';CH.imgs=[];CH.files=[];CH.menu=false;CH.panel=null;CH.reply=null;if(!CH.msgs.some(x=>x.id===data.id))CH.msgs.push(data);draw('bottom');markRead();
  pushChat(data.id)}
 async function patch(id,f){const sb=phSb();const {data,error}=await sb.from('chat_msg').update(f).eq('id',id).select().single();if(error){alertMsg('처리하지 못했어요.');return}const i=CH.msgs.findIndex(x=>x.id===id);if(i>=0)CH.msgs[i]=data;draw('stay')}
