@@ -40,6 +40,46 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}
 <body>
 
 <style>
+/* 초대장(2026-12-24 집사님 요청): 성도가 보낸 「둘러 보기」 링크로 온 분에게만 홈페이지 맨 앞에 한 장 */
+html.inv,html.inv body{overflow:hidden}
+#inv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;overflow:auto;overscroll-behavior:contain;padding:30px 26px;background:rgba(12,40,34,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:opacity .45s ease}
+#inv.out{opacity:0;pointer-events:none}
+.invc{position:relative;margin:auto;width:100%;max-width:320px;background:#fffdf7;border:1px solid #e9dfc6;outline:1px solid #e9dfc6;outline-offset:-8px;border-radius:8px;padding:38px 26px 26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:invIn .6s cubic-bezier(.2,.8,.2,1) both;transition:transform .45s ease,opacity .45s ease}
+.invc:focus{outline:1px solid #e9dfc6}
+#inv.out .invc{transform:translateY(-14px) scale(.97);opacity:0}
+@keyframes invIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.invc p{margin:0}
+.invc .k{font-size:11px;letter-spacing:.4em;color:#8a7440}
+.invc .t{font-size:26px;font-weight:800;line-height:1.3;margin:14px 0;color:#16302a;letter-spacing:-.02em;word-break:keep-all}
+.invc .bar{display:block;width:36px;height:2px;background:var(--g);margin:0 auto 16px}
+.invc .m{font-size:17px;line-height:1.7;color:#2f4640;margin-bottom:18px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.invc .sg{font-size:14px;color:var(--mute);margin-bottom:20px}
+.invc .btn{width:100%;cursor:pointer;font-family:inherit}
+.invby{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);max-width:calc(100% - 28px);padding:7px 16px;border-radius:99px;background:var(--g);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,60,50,.25);opacity:0;transition:opacity .4s}
+.invby.on{opacity:1}
+</style>
+<script>
+/* 초대장: 주소에 ?r= 가 있을 때만(성도가 보낸 「둘러 보기」 링크 → visit.html 이 넘겨 줌) 홈페이지 위에 초대장 한 장을 먼저 띄워요.
+   그냥 홈페이지에 온 분과 검색 로봇에게는 아무것도 안 생겨요. 「교회 둘러보기」·바깥·Esc 로 닫고, 한 번 닫으면 그 창에서는 다시 안 떠요(sessionStorage).
+   글(초대장 글·아래 이름)과 보낸 분 이름은 아래 큰 스크립트가 채워요. 이 칸은 그 스크립트가 없어도 열고 닫혀요. */
+window.__inv={
+ open:function(force){try{var o=document.getElementById('inv');if(o){if(o.className!=='out')return true;o.remove()}
+  if(!force){try{if(sessionStorage.getItem('npc-inv')==='1')return false}catch(_){}}
+  var d=document.createElement('div'),me=this;d.id='inv';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','invT');
+  d.innerHTML='<div class="invc" tabindex="-1"><p class="invby" id="invBy"></p><p class="k">INVITATION</p><p class="t" id="invT">늘푸른교회에<br>초대합니다</p><i class="bar"></i><p class="m" id="invM">처음이어도 괜찮아요.\n천천히 둘러보고\n편한 날 오세요.</p><p class="sg" id="invS">담임목사 이명선 드림</p><button type="button" class="btn" id="invGo">교회 둘러보기</button></div>';
+  document.body.appendChild(d);document.documentElement.classList.add('inv');
+  var b=document.getElementById('invGo');b.onclick=function(){me.close()};d.addEventListener('click',function(e){if(e.target===d)me.close()});
+  d.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();b.focus()}});
+  d.addEventListener('touchmove',function(e){if(d.scrollHeight<=d.clientHeight)e.preventDefault()},{passive:false});/* 초대장이 떠 있는 동안 뒤 화면이 손가락에 끌려 내려가지 않게(아이폰) */
+  try{d.firstChild.focus({preventScroll:true})}catch(_){}return true}catch(_){return false}},
+ close:function(keep){var d=document.getElementById('inv');document.documentElement.classList.remove('inv');if(!d||d.className==='out')return;d.className='out';
+  if(!keep){try{sessionStorage.setItem('npc-inv','1')}catch(_){}try{scrollTo(0,0)}catch(_){}}setTimeout(function(){d.remove()},500)}
+};
+(function(){try{var q=new URLSearchParams(location.search);if(q.has('r')&&!q.has('preview'))window.__inv.open()}catch(_){}})();
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('inv'))window.__inv.close()});
+</script>
+
+<style>
 header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header.top .w{display:flex;align-items:center;gap:20px;min-height:64px}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none}.logo svg{width:34px;height:34px}.logo b{font-size:21px;letter-spacing:-.02em;display:block;line-height:1.1}.logo small{display:block;font-size:12.5px;color:var(--mute);letter-spacing:.06em;line-height:1.2;margin-bottom:1px}
@@ -312,6 +352,7 @@ footer b{color:#fff;font-size:18px}footer .btn{background:transparent;border:1.5
 {
 const $=i=>document.getElementById(i);
 const PREVIEW=!/neulpureun/.test(location.hostname);
+const EDIT=new URLSearchParams(location.search).has('preview');/* 앱 PC 「둘러 보기 꾸미기」의 미리보기 칸 안에서 열렸을 때 */
 /* ---- 계절·절기 그림 ---- */
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
 const ymdN=d=>d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();
@@ -346,7 +387,7 @@ const T=(v,k)=>String(v[k]||'').trim();
 const FIC={dress:'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-2 3-4 3S8 5 8 3Z"/>',parking:'<path d="M5 17V11l2-5h10l2 5v6M5 17h14M5 17v2M19 17v2M7 13h1M16 13h1"/>',kids:'<circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10 11.5c1 .8 3 .8 4 0M8 20c1-3 2.5-4 4-4s3 1 4 4"/>',lunch:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 6 0 8v10"/>'};
 /* 목사님 말씀: 4줄까지만 보이고, 더 길면 「더 보기」로 펼쳐요 */
 function pmFit(){const b=$('pmMore'),p=$('pmP'),m=$('pm');if(!b||!p||!m)return;b.onclick=()=>{const o=m.classList.toggle('open');pmFit();if(!o)m.scrollIntoView({block:'nearest'})};const o=m.classList.contains('open');b.textContent=o?'접기 ▴':'더 보기 ▾';if(o){b.hidden=false;return}requestAnimationFrame(()=>{b.hidden=p.scrollHeight<=p.clientHeight+2})}
-function fill(v){$('slogan').innerHTML=T(v,'slogan').split('\n').map(x=>x.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')).join('<br>');
+function fill(v){invFill(v);$('slogan').innerHTML=T(v,'slogan').split('\n').map(x=>x.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')).join('<br>');
  $('helloT').textContent=T(v,'hello');
  const R=[['옷차림','dress'],['주차','parking'],['아이와 함께','kids'],['점심','lunch']].filter(x=>T(v,x[1]));
  $('firstRows').replaceChildren(...R.map(x=>{const d=document.createElement('div');d.className='fr';d.innerHTML=`<svg class="ic" viewBox="0 0 24 24">${FIC[x[1]]}</svg>`;const b=document.createElement('b'),s=document.createElement('span');b.textContent=x[0];s.textContent=T(v,x[1]);d.append(b,s);return d}));
@@ -400,10 +441,21 @@ function ivShow(){if($('ivOv'))return;const o=document.createElement('div');o.id
  try{const p=o.querySelector('video').play();if(p&&p.catch)p.catch(()=>{})}catch(_){}}
 addEventListener('popstate',()=>ivClose());addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ivOv')){if(history.state&&history.state.iv)history.back();else ivClose()}});
 $('ivOpen').addEventListener('click',ivShow);
+/* ---- 초대장 글·보낸 분 이름(2026-12-24): 초대장 글 invite(비우면 기본 글), 아래 이름 helloName. 이름은 글자로만 넣어요 ---- */
+const INV_M='처음이어도 괜찮아요.\n천천히 둘러보고\n편한 날 오세요.';
+function invFill(v){if(!$('inv'))return;const m=T(v,'invite').slice(0,200),s=T(v,'helloName').slice(0,30)||'담임목사 이명선';$('invM').textContent=m||INV_M;$('invS').textContent=/드림$/.test(s)?s:s+' 드림'}
+function invBy(n){const el=$('invBy');if(!el)return;n=String(n||'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,20);if(!n){el.classList.remove('on');return}el.textContent='🌿 '+(/님$/.test(n)?n:n+' 님')+'이 초대했어요';el.classList.add('on')}
 /* ---- 시작 ---- */
 const now=new Date();draw(now.getMonth(),feast(now));fill(FALL);
 vids([{id:'',title:'주일 낮 예배 (26/12/20)'},{id:'',title:'수요 예배 (26/12/16)'},{id:'',title:'주일 낮 예배 (26/12/13)'}]);
-praise([]);fetch('/api/visit').then(r=>r.json()).then(v=>{fill(Object.assign({},FALL,v));praise(v.praise)}).catch(()=>{});
+praise([]);
+if(EDIT){/* 미리보기 칸: 저장하기 전 글을 앱이 보내 주는 대로 그려요. __inv 1 = 초대장 보기, 0 = 닫기. 같은 주소에서 온 것만 받아요 */
+ addEventListener('message',e=>{if(e.origin!==location.origin&&location.protocol!=='file:')return;const d=e.data;if(!d||typeof d!=='object')return;
+  if(d.__inv===1){if(!$('inv')||$('inv').className==='out'){window.__inv.open(true);invBy('○○○ 집사님')}}else if(d.__inv===0)window.__inv.close(true);fill(Object.assign({},FALL,d))});
+ if(parent!==window)parent.postMessage('visit-ready','*')}
+else{fetch('/api/visit').then(r=>r.json()).then(v=>{fill(Object.assign({},FALL,v));praise(v.praise)}).catch(()=>{});
+ /* 초대장에 보낸 분 이름: 그 성도가 앱에서 이름을 보이게 둔 때에만 서버가 이름 한 줄을 줘요(없으면 이름 없이 보여요) */
+ if($('inv')){const c=(new URLSearchParams(location.search).get('r')||'').toLowerCase();if(/^[a-z0-9]{5,8}$/.test(c))fetch('/api/visit?inv='+c).then(r=>r.json()).then(j=>invBy(j&&j.by)).catch(()=>{})}}
 fetch('/api/videos').then(r=>r.json()).then(d=>{if(d&&d.videos&&d.videos.length)vids(d.videos)}).catch(()=>{});
 fetch('/api/weather').then(r=>r.json()).then(j=>{if(j&&j.code!=null)weather(KIND(j.code),j.temp)}).catch(()=>{});
 /* 문의하기 */
@@ -420,7 +472,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
    .then(r=>r.json()).then(j=>{if(j&&j.ok){f.reset();need();say('문의를 보냈어요. 목사님이 확인하고 연락드릴게요. 고맙습니다! 🙏',true)}else say(WHY[j&&j.why]||WHY.save)}).catch(()=>say(WHY.save)).finally(()=>{go.disabled=false})});
 })();
 /* 방문 수 세기(진짜 주소에서만): 이름 없이 기기마다 임의 번호, 하루 한 번 */
-if(!PREVIEW){let id='';try{id=localStorage.getItem('npc-hid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-hid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}fetch('/api/visit?hp='+id).catch(()=>{});
+if(!PREVIEW&&!EDIT){let id='';try{id=localStorage.getItem('npc-hid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-hid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}fetch('/api/visit?hp='+id).catch(()=>{});
  /* 무엇을 눌렀는지 세기(2026-12-23 집사님 요청): 이름 없이 '기기 임의 번호 + 누른 것의 종류'만 보내요. 같은 종류는 한 번 들어와서 한 번만 보내고, 서버도 하루 한 번만 적어요. */
  const CKS={},ckOf=x=>{const h=x.getAttribute('href')||'',i=x.id||'',c=' '+(typeof x.className==='string'?x.className:'')+' ';
   if(i==='ivOpen')return 'video';if(i==='pmMore')return 'pm';if(i==='askGo')return 'asksend';if(i==='dblGo')return 'bible';
@@ -431,7 +483,7 @@ if(!PREVIEW){let id='';try{id=localStorage.getItem('npc-hid')||'';if(!id){id=(Ma
   return ({'#times':'times','#sermon':'sermon','#first':'first','#about':'about','#come':'come'})[h]||''};
  document.addEventListener('click',e=>{try{const x=e.target.closest&&e.target.closest('a,button');if(!x)return;const t=ckOf(x);if(!t||CKS[t])return;CKS[t]=1;const u='/api/visit?hc='+id+'&t='+t;if(navigator.sendBeacon)navigator.sendBeacon(u);else fetch(u,{keepalive:true}).catch(()=>{})}catch(_){}},true)}
 /* 시안에서만: 달·날씨 바꿔 보기 */
-if(PREVIEW){const dm=$('dM'),FD=[['newyear',0,'신년'],['passion',3,'고난주간'],['easter',3,'부활절'],['children',4,'어린이주일'],['parents',4,'어버이주일'],['pentecost',5,'성령강림절'],['mak',6,'맥추감사절'],['thanks',10,'추수감사절'],['xmas',11,'성탄'],['yearend',11,'송구영신']];
+if(PREVIEW&&!EDIT){const dm=$('dM'),FD=[['newyear',0,'신년'],['passion',3,'고난주간'],['easter',3,'부활절'],['children',4,'어린이주일'],['parents',4,'어버이주일'],['pentecost',5,'성령강림절'],['mak',6,'맥추감사절'],['thanks',10,'추수감사절'],['xmas',11,'성탄'],['yearend',11,'송구영신']];
  dm.innerHTML='<optgroup label="계절">'+[...Array(12)].map((_,i)=>`<option value="m${i}">${i+1}월</option>`).join('')+'</optgroup><optgroup label="절기">'+FD.map(f=>`<option value="f${f[0]}">${f[2]}</option>`).join('')+'</optgroup>';dm.value='m'+now.getMonth();
  dm.onchange=()=>{const v=dm.value;if(v[0]==='m')draw(+v.slice(1),'');else{const f=FD.find(x=>x[0]===v.slice(1));draw(f[1],f[0])}};
  $('dW').onchange=e=>weather(e.target.value,e.target.value==='snow'?-2:e.target.value==='rain'?6:8);$('demo').hidden=false}

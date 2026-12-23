@@ -1,6 +1,6 @@
-// 우리교회 둘러 보기: 저장된 자료 중 공개용(visit) 칸만 골라서 내려줘요. 다른 자료는 보내지 않아요.
+// 우리교회 둘러 보기·교회 홈페이지: 저장된 자료 중 공개용(visit) 칸만 골라서 내려줘요. 다른 자료는 보내지 않아요.
 const SB = 'https://qxsuzijipgtbnveyhukb.supabase.co', KEY = 'sb_publishable_4FQUx4h8X9666cQWHYGsmQ_qioXY11x';
-const TEXT = ['hello', 'helloName', 'dress', 'parking', 'kids', 'lunch', 'phone', 'moreTitle', 'more'];
+const TEXT = ['hello', 'helloName', 'dress', 'parking', 'kids', 'lunch', 'phone', 'moreTitle', 'more', 'invite'];
 const okUrl = u => typeof u === 'string' && u.startsWith(SB + '/storage/v1/object/public/photos/');
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -41,6 +41,18 @@ module.exports = async (req, res) => {
       out.people = { today: who.today.size, d7: who.d7.size, d30: who.d30.size };
       return res.status(200).json(out);
     } catch (e) { return res.status(200).json({ error: true }); }
+  }
+  // 초대장에 보낸 분 이름(2026-12-24): ?inv=코드 → 그 코드의 성도가 앱에서 이름을 보이게 둔 때에만 '보일 이름' 한 줄만 줘요.
+  // 앱이 S.refName[코드] 에 적어 둔 글자만 읽어요(끄면 빈 글자). 다른 자료는 안 보내고, 코드가 없거나 꺼져 있으면 빈 답이에요.
+  if (q.inv !== undefined) {
+    try {
+      const c = String(q.inv || '');
+      if (!/^[a-z0-9]{5,8}$/.test(c)) return res.status(200).json({});
+      const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=n:data->refName', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+      const j = await r.json(), m = (Array.isArray(j) && j[0] && j[0].n && typeof j[0].n === 'object') ? j[0].n : {};
+      const by = Object.prototype.hasOwnProperty.call(m, c) && typeof m[c] === 'string' ? m[c].replace(/[<>&"'\u0000-\u001f]/g, '').trim().slice(0, 20) : '';
+      return res.status(200).json(by ? { by } : {});
+    } catch (e) { return res.status(200).json({}); }
   }
   // 전파왕 숫자: ?ref=코드 → 그 코드의 이번 달 숫자와 순위만(다른 사람 것은 안 줘요). ?refall=달 → 코드별 숫자(PC 순위표용)
   if (q.ref !== undefined || q.refall !== undefined) {
