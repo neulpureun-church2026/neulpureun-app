@@ -1095,14 +1095,14 @@ function chKey(c,g){const sc=chSc(c);return sc==='group'?g.id:sc==='cat'?'cat:'+
 function chKeyName(c,k){return k==='all'?'전체':k.startsWith('cat:')?k.slice(4)+' 전체':chGName(k)}
 function chKeys(c){const r=[];c.gids.forEach(id=>{const g=grps().find(x=>x.id===id);if(g){const k=chKey(c,g);if(!r.includes(k))r.push(k)}});return r}
 function chPeopleK(c,k){return chPeople(c).filter(([n,g])=>chKey(c,g)===k)}
-function chTopsK(c,k){return c.items.map(i=>{const ps=chPeopleK(c,k).map(([n,g])=>[n,g,chCnt(c,n,i.k)]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]);const mx=ps.length?ps[0][2]:0;return [i.k,i.label,ps.filter(x=>x[2]===mx),mx]})}
+function chTopsK(c,k){return c.items.map(i=>{const ps=chPeopleK(c,k).map(([n,g])=>[n,g,chCnt(c,n,i.k)]).filter(x=>x[2]>0&&!ngEx(x[0])).sort((a,b)=>b[2]-a[2]);const mx=ps.length?ps[0][2]:0;return [i.k,i.label,ps.filter(x=>x[2]===mx),mx]})}
 function chAnnK(an,k){return an?(an.byKey?an.byKey[k]:an):null}
-function chWinner(c,n){return c.items.every(i=>chCnt(c,n,i.k)>=i.goal)}
-function chTops(c){return c.items.map(i=>{const ps=chPeople(c).map(([n,g])=>[n,g,chCnt(c,n,i.k)]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]);const mx=ps.length?ps[0][2]:0;return [i.k,i.label,ps.filter(x=>x[2]===mx),mx]})}
+const ngEx=n=>{try{return NG_MH.includes(NGH(String(n||'').replace(/\s+/g,'')))}catch(_){return false}};function chWinner(c,n){if(ngEx(n))return false;return c.items.every(i=>chCnt(c,n,i.k)>=i.goal)}
+function chTops(c){return c.items.map(i=>{const ps=chPeople(c).map(([n,g])=>[n,g,chCnt(c,n,i.k)]).filter(x=>x[2]>0&&!ngEx(x[0])).sort((a,b)=>b[2]-a[2]);const mx=ps.length?ps[0][2]:0;return [i.k,i.label,ps.filter(x=>x[2]===mx),mx]})}
 const chGName=id=>esc((grps().find(x=>x.id===id)||{name:'(지워진 모임)'}).name);
 
 
-function chRank(c,names,n){const r=names.map(x=>[x,c.items.reduce((t,i)=>t+chCnt(c,x,i.k),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);let last=null,rk=0;return r.slice(0,n||5).map((x,i)=>{if(x[1]!==last){rk=i+1;last=x[1]}return [rk,x[0],x[1]]})}
+function chRank(c,names,n){const r=names.filter(x=>!ngEx(x)).map(x=>[x,c.items.reduce((t,i)=>t+chCnt(c,x,i.k),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);let last=null,rk=0;return r.slice(0,n||5).map((x,i)=>{if(x[1]!==last){rk=i+1;last=x[1]}return [rk,x[0],x[1]]})}
 const MEDAL=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':r+'위';
 function rankHtml(c,names,n,title){const R=chRank(c,names,n);const meN=mName(myMid())||me().name;return R.length?`<div class="tiny" style="margin-top:8px"><b>${title}</b>${R.map(([r,nm,t])=>`<div class="row-between" style="padding:2px 0${nm===meN?';font-weight:800;color:#0E8F87':''}"><span>${MEDAL(r)} ${esc(nm)}${nm===meN?' (나)':''}</span><span>${t}회</span></div>`).join('')}</div>`:''}
 // 🏁 부서별 진행 중 챌린지 한눈에 (소통방 탭의 부서 제목 아래)
@@ -1720,7 +1720,7 @@ function uDay(d){const R=(S.usage||{})[d];if(R){const c=UFEAT.map(()=>0);let n=0
 async function uRefLoad(){try{const el=document.getElementById('refBox');if(!el)return;const j=await (await fetch('/api/visit?refall='+today().slice(0,7))).json();const bx=document.getElementById('refBox');if(!bx)return;if(j.error||!j.cnt){bx.textContent='숫자를 불러오지 못했어요.';return}const who={};Object.keys(S.refCodes||{}).forEach(id=>{const u=allUsers().find(x=>x.id===id);who[S.refCodes[id]]=u?u.name:'(알 수 없음)'});const L=Object.keys(j.cnt).map(c=>[who[c]||'(코드 '+c+')',j.cnt[c]]).sort((a,b)=>b[1]-a[1]);bx.innerHTML=L.length?`<table style="width:100%;border-collapse:collapse"><tr style="text-align:left;color:#667"><th>순위</th><th>이름</th><th>소개한 분</th></tr>${L.map((r,i)=>`<tr style="border-top:1px solid #e3e8e5"><td style="padding:5px 0">${i+1}</td><td>${esc(r[0])}</td><td><b>${r[1]}명</b></td></tr>`).join('')}</table>`:'<p class="demo">아직 기록이 없어요.</p>'}catch(_){}}
 /* 다음세대 오늘의 미션(청년·학생): S.quest[계정id][날짜]=완료한 미션 비트. 하루 3개를 모두 하면 스티커 1개, 한 달에 QUEST_GOAL일이면 목표 달성 */
 const QUEST=[['🙏 목사님 말씀 읽고 댓글 남기기 (아멘도 좋아요)','[data-pcsend]'],['❤ 나눔 글 읽고 공감·댓글 달기 (큐티 쓰기도 돼요)','[data-rx],[data-cmgo],#qtSave,[data-ngqtsave]'],['🎶 오늘의 찬양 한 곡 끝까지 듣기','#qnever']],QUEST_TIERS=[20,25],QUEST_GOAL=25,QUEST_ALL=(1<<QUEST.length)-1;
-const qOK=()=>{try{const n=myBase(),m=(S.members||[]).find(x=>x.name===n);return !!m&&['청년','학생'].includes(m.pos)}catch(_){return false}};
+const qOK=()=>{try{const n=myBase(),m=(S.members||[]).find(x=>x.name===n);return !!m&&(['청년','학생'].includes(m.pos)||NG_MH.includes(NGH(String(m.name||'').replace(/\s+/g,''))))}catch(_){return false}};
 let _qT=null;
 function qMark(i){try{if(!qOK())return;const d=today();S.quest=S.quest||{};const Q=S.quest[S.user]=S.quest[S.user]||{},old=Q[d]|0,nm=old|(1<<i);if(nm===old)return;Q[d]=nm;const eff=nm|(qNoPm(d)?1:0);const ks=Object.keys(Q).sort();while(ks.length>70)delete Q[ks.shift()];clearTimeout(_qT);_qT=setTimeout(save,1500);if(eff===QUEST_ALL)setTimeout(()=>{try{alertMsg('🎉 오늘도 방앗간 다녀왔어요! 스티커 ⭐ 한 개 받았어요.');render()}catch(_){}},400);else setTimeout(()=>{try{render()}catch(_){}},400)}catch(_){}}
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||!qOK())return;QUEST.forEach((q,i)=>{if(i>0&&t.closest(q[1]))qMark(i)})}catch(_){}},true);
