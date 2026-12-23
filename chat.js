@@ -27,6 +27,7 @@ function ensureCss(){if($c('chCss'))return;const s=document.createElement('style
 #chOv .chb{max-width:100%;padding:8px 11px;border-radius:14px;background:#fff;font-size:16px;line-height:1.45;white-space:pre-wrap;word-break:break-word;position:relative}
 #chOv .chr.me .chb{background:#ffe94f}
 #chOv .chb img{display:block;max-width:100%;border-radius:10px;margin:4px 0}
+#chOv .chb a.chlk{color:#0b5fa5;text-decoration:underline;word-break:break-all}
 #chOv .chm{font-size:11px;color:#4a5b6b;white-space:nowrap;text-align:right}#chOv .chm b{color:#e58a00;display:block}
 #chOv .chq{border-left:3px solid #999;padding:2px 8px;margin-bottom:5px;font-size:13px;color:#555;background:rgba(0,0,0,.05);border-radius:4px}
 #chOv .chrx{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}#chOv .chrx span{background:rgba(255,255,255,.9);border:1px solid #ccd;border-radius:12px;padding:1px 7px;font-size:13px}
@@ -49,7 +50,9 @@ function ensureCss(){if($c('chCss'))return;const s=document.createElement('style
 #chOv .chfile{display:block;background:rgba(0,0,0,.05);border-radius:8px;padding:6px 9px;margin:3px 0;color:#0b6fb5;text-decoration:none;word-break:break-all}
 #chOv .chlb{position:fixed;inset:0;background:#000;z-index:10;display:flex;align-items:center;justify-content:center}#chOv .chlb img{max-width:100%;max-height:100%}
 `;document.head.appendChild(s)}
-function mentionHtml(t,g){let h=E(t);memNames(g).sort((a,b)=>b.length-a.length).forEach(n=>{h=h.split('@'+E(n)).join('<span class="chmen">@'+E(n)+'</span>')});return h}
+/* 글 속의 주소(http://, https://)는 누르면 새 창으로 열려요. 주소가 아닌 부분만 글자 바꾸기·@이름 표시를 해요(2026-12-23) */
+function mentionHtml(t,g){const ns=memNames(g).sort((a,b)=>b.length-a.length),men=x=>{let h=E(x);ns.forEach(n=>{h=h.split('@'+E(n)).join('<span class="chmen">@'+E(n)+'</span>')});return h};
+ return String(t).split(/(https?:\/\/[A-Za-z0-9\-._~:\/?#@!$&()*+,;=%]+)/g).map((x,i)=>{if(i%2===0)return men(x);const m=x.match(/[.,!?:;)]+$/),tail=m?m[0]:'',u=tail?x.slice(0,-tail.length):x;return '<a class="chlk" href="'+E(u)+'" target="_blank" rel="noopener">'+E(u)+'</a>'+men(tail)}).join('')}
 const STKS=(()=>{
 const G='#7ccf6a',GD='#3b8f36',L='#b4e69f',INK='#25382a';
 const sp=(x,y,s,c)=>`<path d="M${x} ${y-s}l${s*.28} ${s*.72} ${s*.72} ${s*.28}-${s*.72} ${s*.28}-${s*.28} ${s*.72}-${s*.28}-${s*.72}-${s*.72}-${s*.28} ${s*.72}-${s*.28}z" fill="${c||'#ffcf2e'}"/>`;
@@ -197,7 +200,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(x=t.closest('[data-chpn]')){const m=CH.msgs.find(y=>y.id===x.dataset.chpn);CH.sel=null;if(!m)return;
   const olds=CH.msgs.filter(y=>y.pinned&&y.id!==m.id);if(!m.pinned)olds.forEach(o=>patch(o.id,{pinned:false}));patch(m.id,{pinned:!m.pinned});return}
  if(x=t.closest('[data-chdl]')){const id=x.dataset.chdl;confirmBox('메시지 지우기','이 메시지를 지울까요?',()=>{CH.sel=null;patch(id,{del:true})});return}
- if(x=t.closest('[data-chsel]')){const id=x.dataset.chsel;CH.sel=CH.sel===id?null:id;draw('stay');return}
+ if(x=t.closest('[data-chsel]')){if(t.closest('a'))return;/* 글 속 주소·파일을 누를 때는 메뉴를 열지 않아요 */const id=x.dataset.chsel;CH.sel=CH.sel===id?null:id;draw('stay');return}
 });
 document.addEventListener('change',async e=>{if(!e.target||e.target.id!=='chPic')return;const fs=[...e.target.files].slice(0,10-CH.imgs.length);e.target.value='';if(!fs.length)return;CH.busy=true;
  try{for(const f of fs){CH.imgs.push(await phUpload(f,1280))}}catch(_){alertMsg('사진을 올리지 못했어요.')}CH.busy=false;CH.menu=false;CH.panel=null;draw('stay')});
