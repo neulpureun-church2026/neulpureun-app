@@ -2419,23 +2419,23 @@ V.app=()=>{const a=A();if(!a.gSeen0)a.gSeen0=Date.now();if(window._goAsk&&askOK(
  return pre+appShell(body)};
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null};
 const praiseOK=()=>me().role==='pastor'||opAdm()||(S.praisePerm||[]).includes(myMid())||(()=>{const g=grps().find(x=>x.id==='team3'||/^찬양팀$/.test(x.name));return !!(g&&(isLeader(g)||(g.members||[]).includes(myMid())))})();
-function praiseParse(txt){const L=String(txt).split(/\n/).map(x=>x.trim()).filter(Boolean),out={date:'',items:[]},n=new Date(),songs=[],links=[];let title='';
+function praiseParse(txt){const L=String(txt).split(/\n/).map(x=>x.trim()).filter(Boolean),out={date:'',items:[]},n=new Date(),songs=[],links=[];let title='',lastSong=null;
  const mkD=(y,mo,d)=>{mo=+mo;y=y?+y:(mo<n.getMonth()+1-6?n.getFullYear()+1:n.getFullYear());return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`};
  const clean=s=>s.replace(/https?:\/\/\S+/g,'').replace(/[\[\]<>【】「」]/g,'').replace(/^\s*\d+\s*[.)]\s*/,'').trim();
  L.forEach(l=>{if(!out.date&&!/https?:/.test(l)){let m=l.match(/(?:(\d{4})\s*[년.\-\/]\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일/)||l.match(/\((?:(\d{4})[.\/-])?(\d{1,2})\s*\/\s*(\d{1,2})\)/)||l.match(/^(?:(\d{4})[.\-\/])?(\d{1,2})[.\-\/](\d{1,2})\b/);if(m)out.date=mkD(m[1],m[2],m[3])}
   const url=(l.match(/https?:\/\/\S+/)||[])[0],id=url&&ytId(url),t=clean(l);
-  if(id){links.push({t:t||title||'찬양',id});title='';return}
-  if(/^\s*\d+\s*[.)]/.test(l)&&t){songs.push({t});return}
+  if(id){if(!t&&lastSong&&!lastSong.id){lastSong.id=id;title='';return}links.push({t:t||title||'찬양',id});title='';return}
+  if(/^\s*\d+\s*[.)]/.test(l)&&t){lastSong={t};songs.push(lastSong);return}
   if(/[\[<【]/.test(l)&&t){title=t;return}
   if(t&&!/(월\s*\d+\s*일|콘티|연습|예배|\(\d+\/\d+\))/.test(l))title=t});
  const norm=s=>s.replace(/\(.*?\)|\s|[+&]/g,'');
- songs.forEach(s=>{const k=norm(s.t);let best=null,bl=0;links.forEach(x=>{if(x.used)return;const nx=norm(x.t),sc=nx===k?999:(k.startsWith(nx)||nx.startsWith(k))?Math.min(nx.length,k.length):0;if(sc>bl){bl=sc;best=x}});if(best&&bl>=2){best.used=1;s.id=best.id}});
+ songs.forEach(s=>{if(s.id)return;const k=norm(s.t);let best=null,bl=0;links.forEach(x=>{if(x.used)return;const nx=norm(x.t),sc=nx===k?999:(k.startsWith(nx)||nx.startsWith(k))?Math.min(nx.length,k.length):0;if(sc>bl){bl=sc;best=x}});if(best&&bl>=2){best.used=1;s.id=best.id}});
  if(songs.length){links.filter(x=>!x.used).forEach(x=>{const nx=norm(x.t);const s=songs.find(s=>norm(s.t).includes(nx))||songs[songs.length-1];(s.ref=s.ref||[]).push({t:x.t,id:x.id})});out.items=songs}else out.items=links.map(x=>({t:x.t,id:x.id}));
  out.items.forEach(x=>{delete x.used});return out}
 function praiseSeed(){if(S.prSeed&&!S.prSeed2&&S.praise){S.prSeed2=1;const p=S.praise.find(x=>x.date==='2026-12-13');if(p){const r=p.items.find(x=>/참고 영상/.test(x.t));if(r){p.items=p.items.filter(x=>x!==r);const s=p.items.find(x=>/예수 예수/.test(x.t));if(s)s.ref=[{t:'예수 예수',id:r.id}]}setTimeout(()=>{try{save()}catch(_){}},1500)}}if(S.prSeed||!S.app)return;S.prSeed=1;S.praise=S.praise||[];if(!S.praise.some(x=>x.date==='2026-12-13'))S.praise.push({"date": "2026-12-13", "items": [{"t": "나는 믿네"}, {"t": "슬픈 마음 있는 사람"}, {"t": "예수 열방의 소망"}, {"t": "예수 예수 + 슬픈 마음 있는 사람(후렴)", "id": "I6zEuEteBKI"}, {"t": "예수 예수 (참고 영상)", "id": "C2iSLs3wG64"}], "by": "김병규 집사", "byU": "u0", "at": 1765404000000});setTimeout(()=>{try{save()}catch(_){}},1500)}
-const PR_TRIED=new Set();
+const PR_TRIED=new Set(),PR_RT={};
 function praiseFill(p){const key=p&&p.date+'|'+(p.svc||'');if(!p||PR_TRIED.has(key)||!/^https?:/.test(location.protocol))return;const miss=p.items.filter(x=>!x.id);PR_TRIED.add(key);if(!miss.length)return;
- Promise.all(miss.map(x=>fetch('/api/ytsearch?q='+encodeURIComponent(x.t.replace(/\(.*?\)|참고 영상/g,'').trim())).then(r=>r.json()).then(j=>{if(j&&j.id){x.id=j.id;x.auto=1;x.fia=!!j.fia;x.iz=!!j.iz}}).catch(()=>{}))).then(()=>{if(miss.some(x=>x.id)){save();try{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y}catch(_){}}})}
+ const one=q=>fetch('/api/ytsearch?q='+encodeURIComponent(q)).then(r=>r.json()).catch(()=>null);Promise.all(miss.map(x=>{const full=x.t.replace(/\(.*?\)|참고 영상/g,'').trim(),first=full.split('+')[0].trim();return one(full).then(j=>(j&&j.id)?j:(first&&first!==full?one(first):j)).then(j=>{if(j&&j.id){x.id=j.id;x.auto=1;x.fia=!!j.fia;x.iz=!!j.iz}})})).then(()=>{PR_RT[key]=(PR_RT[key]||0);if(miss.some(x=>!x.id)&&PR_RT[key]<2){PR_RT[key]++;setTimeout(()=>{PR_TRIED.delete(key);try{praiseFill(p)}catch(_){}},15000)}if(miss.some(x=>x.id)){save();try{const y=$('phBody')?$('phBody').scrollTop:0;render();if($('phBody'))$('phBody').scrollTop=y}catch(_){}}})}
 const PR_SVC=['주일 낮예배','오후 다음세대 예배','금요기도회','성탄 예배','송구영신 예배'];
 const prSvcOf=(txt,date)=>/송구\s*영신/.test(txt)||/-12-31$/.test(date||'')?'송구영신 예배':/성탄\s*(절|감사)?\s*예배|성탄절/.test(txt)||/-12-25$/.test(date||'')?'성탄 예배':/금요/.test(txt)?'금요기도회':/다음\s*세대|오후|청년|중고등|아이들|어린이/.test(txt)?'오후 다음세대 예배':(date&&new Date(date+'T00:00:00').getDay()===5?'금요기도회':'주일 낮예배');
 const prSvc=x=>x.svc||'주일 낮예배';
