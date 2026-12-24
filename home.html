@@ -162,8 +162,8 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 #ivX{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.94);font-size:20px;font-weight:800;color:#14322d;cursor:pointer;z-index:2;line-height:1}
 </style>
 <section class="w ivs" id="intro">
- <button type="button" class="ivc" id="ivOpen" aria-label="늘푸른 친구들이 소개하는 우리 교회 — 소개 영상 보기 (48초, 소리가 나와요)">
-  <span class="tx"><small>소개 영상 · 48초</small><b>늘푸른 친구들이 소개하는<br>우리 교회</b><span class="pl"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></i>영상 보기</span></span>
+ <button type="button" class="ivc" id="ivOpen" aria-label="늘푸른 친구들이 소개하는 우리 교회 — 소개 영상 보기 (45초, 소리가 나와요)">
+  <span class="tx"><small>소개 영상 · 45초</small><b>늘푸른 친구들이 소개하는<br>우리 교회</b><span class="pl"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></i>영상 보기</span></span>
   <img src="intro-kids.webp" alt="늘푸른 친구들 — 늘봄이, 믿음이, 기쁨이, 소망이, 사랑이" width="1040" height="500" loading="lazy" decoding="async">
  </button>
 </section>
@@ -442,7 +442,7 @@ $('dblGo').addEventListener('click',e=>{e.preventDefault();dblOpen()});
 /* 소개 영상(2026-12-22): 「영상 보기」를 누르면 세로 영상이 화면 가득 떠요. 누르기 전에는 영상을 내려받지 않아요. 닫기·뒤로가기·Esc로 닫혀요 */
 function ivClose(){const o=$('ivOv');if(!o)return;const v=o.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(_){}o.remove();document.body.style.overflow=''}
 function ivShow(){if($('ivOv'))return;const o=document.createElement('div');o.id='ivOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','교회 소개 영상');
- o.innerHTML='<button type="button" id="ivX" aria-label="영상 닫기">✕</button><video src="intro.mp4?v=2" poster="intro-poster.jpg?v=2" controls playsinline autoplay preload="auto"></video>';
+ o.innerHTML='<button type="button" id="ivX" aria-label="영상 닫기">✕</button><video src="intro.mp4?v=3" poster="intro-poster.jpg?v=3" controls playsinline autoplay preload="auto"></video>';
  document.body.appendChild(o);document.body.style.overflow='hidden';
  const back=()=>{if(history.state&&history.state.iv)history.back();else ivClose()};
  $('ivX').onclick=back;o.addEventListener('click',e=>{if(e.target===o)back()});
