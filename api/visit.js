@@ -2,6 +2,14 @@
 const SB = 'https://qxsuzijipgtbnveyhukb.supabase.co', KEY = 'sb_publishable_4FQUx4h8X9666cQWHYGsmQ_qioXY11x';
 const TEXT = ['hello', 'helloName', 'dress', 'parking', 'kids', 'lunch', 'phone', 'moreTitle', 'more', 'invite'];
 const okUrl = u => typeof u === 'string' && u.startsWith(SB + '/storage/v1/object/public/photos/');
+// 로그인한 운영 관리자·담임목사님 기기인지 확인(2026-12-24): 앱이 보낸 로그인 표(Authorization)로 서버 함수 is_admin·my_acct를 불러요.
+// 이름·순위가 든 자료(?refall, ?clicks)는 이 확인이 통과해야만 내려줘요. 함수가 없거나 오류면 막아요.
+async function isAdm(req) {
+  const a = String((req.headers && req.headers.authorization) || '');
+  if (!/^Bearer eyJ[\w.-]+$/.test(a)) return false;
+  const call = async n => { const r = await fetch(SB + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: KEY, Authorization: a, 'Content-Type': 'application/json' }, body: '{}' }); return r.ok ? r.json() : null; };
+  try { const [ad, ac] = await Promise.all([call('is_admin'), call('my_acct')]); return ad === true || ac === 'u0' || ac === 'u1'; } catch (_) { return false; }
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   // 방문 수: 이름 없이 기기마다 만든 임의 번호만 하루 한 번 push_sent 표에 적어요.
@@ -29,6 +37,7 @@ module.exports = async (req, res) => {
   }
   // ?clicks=1 → 종류별 '누른 사람 수'(오늘 / 최근 7일 / 최근 30일). 숫자만 내려줘요.
   if (q.clicks !== undefined) {
+    if (!(await isAdm(req))) return res.status(403).json({ e: 'forbidden' });
     try {
       const ago = n => new Date(Date.now() + 9 * 3600e3 - n * 864e5).toISOString().slice(0, 10), d7 = ago(6), d30 = ago(29);
       const out = { day, today: {}, d7: {}, d30: {} }, who = { today: new Set(), d7: new Set(), d30: new Set() }, add = (o, t) => { o[t] = (o[t] || 0) + 1; };
@@ -56,6 +65,7 @@ module.exports = async (req, res) => {
   }
   // 전파왕 숫자: ?ref=코드 → 그 코드의 이번 달 숫자와 순위만(다른 사람 것은 안 줘요). ?refall=달 → 코드별 숫자(PC 순위표용)
   if (q.ref !== undefined || q.refall !== undefined) {
+    if (q.refall !== undefined && !(await isAdm(req))) return res.status(403).json({ e: 'forbidden' });
     try {
       const m = /^\d{4}-\d{2}$/.test(String(q.m || q.refall || '')) ? String(q.m || q.refall) : day.slice(0, 7);
       const r = await fetch(SB + '/rest/v1/push_sent?select=k&k=like.' + encodeURIComponent('ref:' + m + ':*') + '&limit=20000', { headers: H });
