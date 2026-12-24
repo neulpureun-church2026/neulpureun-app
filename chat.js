@@ -16,7 +16,7 @@ const EMOS=[['02','환영해요!',0],['07','최고예요!',0],['15','안아 줄�
 const emoOf=u=>{const m=/^\/?emo\/e(\d\d)\.webp$/.exec(String(u||''));return m?EMOS.find(x=>x[0]===m[1])||null:null};
 const emoOnly=m=>!!m&&!m.body&&!(m.files||[]).length&&!m.card&&(m.imgs||[]).length===1&&!!emoOf(m.imgs[0]);
 const sumOf=m=>m.body||(emoOnly(m)?'😊 '+emoOf(m.imgs[0])[1]:'📷 사진');
-const CH={g:null,msgs:[],reads:{},ch:null,more:true,q:'',sel:null,reply:null,imgs:[],files:[],menu:false,panel:null,mres:[],sch:[],pinOpen:false,busy:false,err:''};
+const CH={g:null,msgs:[],reads:{},ch:null,more:true,q:'',sel:null,reply:null,edit:null,imgs:[],files:[],menu:false,panel:null,mres:[],sch:[],pinOpen:false,busy:false,err:''};
 const $c=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const myU=()=>SS().user, myN=()=>myName();
@@ -40,7 +40,7 @@ function ensureCss(){if($c('chCss'))return;const s=document.createElement('style
 #chOv .chr.me .chb{background:#ffe94f}
 #chOv .chb img{display:block;max-width:100%;border-radius:10px;margin:4px 0}
 #chOv .chb a.chlk{color:#0b5fa5;text-decoration:underline;word-break:break-all}
-#chOv .chm{font-size:11px;color:#4a5b6b;white-space:nowrap;text-align:right}#chOv .chm b{color:#e58a00;display:block}
+#chOv .chm{font-size:11px;color:#4a5b6b;white-space:nowrap;text-align:right}#chOv .chm b{color:#e58a00;display:block}#chOv .chm i{display:block;font-style:normal;color:#7a8794}
 #chOv .chq{border-left:3px solid #999;padding:2px 8px;margin-bottom:5px;font-size:13px;color:#555;background:rgba(0,0,0,.05);border-radius:4px}
 #chOv .chrx{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}#chOv .chrx span{background:rgba(255,255,255,.9);border:1px solid #ccd;border-radius:12px;padding:1px 7px;font-size:13px}
 #chOv .cha{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:6px 8px;margin:2px 0 6px;box-shadow:0 2px 8px rgba(0,0,0,.15);align-self:flex-start}
@@ -133,12 +133,13 @@ function draw(keep){const g=CH.g;if(!g)return;const ov=$c('chOv');if(!ov)return;
   const rxh=EMO.map(e=>{const us=mr[e]||[];return us.length?`<span data-chrx="${m.id}|${e}">${e} ${us.length}</span>`:''}).join('');
   const un=unread(m,g);
   const eo=emoOnly(m);const body=(m.imgs||[]).map(u=>{const em=emoOf(u);return em?`<img class="chemo" src="${E(u)}" alt="이모티콘 ${E(em[1])}" width="150" height="150">`:`<img src="${E(u)}" alt="" data-chimg="${E(u)}" loading="lazy">`}).join('')+(m.files||[]).map(f=>`<a class="chfile" href="${E(f.u)}" target="_blank" rel="noopener">📎 ${E(f.n)}</a>`).join('')+cardHtml(m.card)+(m.body?mentionHtml(m.body,g):'');
-  const act=CH.sel===m.id?`<div class="cha" style="${me_?'align-self:flex-end':''}"><button data-chrp="${m.id}">↩ 답장</button>${EMO.map(e=>`<button data-chrx="${m.id}|${e}">${e}</button>`).join('')}<button data-chcp="${m.id}">📋 복사</button>${staff(g)?`<button data-chpn="${m.id}">${m.pinned?'📌 공지 내리기':'📌 공지로'}</button>`:''}${me_||staff(g)?`<button data-chdl="${m.id}">🗑 삭제</button>`:''}</div>`:'';
-  return h+`<div class="chr ${me_?'me':''}"><div style="max-width:78%;display:flex;flex-direction:column;${me_?'align-items:flex-end':''}">${me_?'':`<div class="chn">${E(m.name)}</div>`}<div class="chb${eo?' emo':''}" data-chsel="${m.id}">${rep?`<div class="chq">${E(rep.name)}: ${E(sumOf(rep).slice(0,40))}</div>`:''}${body}${rxh?`<div class="chrx">${rxh}</div>`:''}</div>${act}</div><div class="chm">${un?`<b>${un}</b>`:''}${timeS(m.ts)}</div></div>`}).join('');
+  const act=CH.sel===m.id?`<div class="cha" style="${me_?'align-self:flex-end':''}"><button data-chrp="${m.id}">↩ 답장</button>${EMO.map(e=>`<button data-chrx="${m.id}|${e}">${e}</button>`).join('')}<button data-chcp="${m.id}">📋 복사</button>${me_&&m.body?`<button data-ched="${m.id}">✏️ 수정</button>`:''}${staff(g)?`<button data-chpn="${m.id}">${m.pinned?'📌 공지 내리기':'📌 공지로'}</button>`:''}${me_||staff(g)?`<button data-chdl="${m.id}">🗑 삭제</button>`:''}</div>`:'';
+  return h+`<div class="chr ${me_?'me':''}"><div style="max-width:78%;display:flex;flex-direction:column;${me_?'align-items:flex-end':''}">${me_?'':`<div class="chn">${E(m.name)}</div>`}<div class="chb${eo?' emo':''}" data-chsel="${m.id}">${rep?`<div class="chq">${E(rep.name)}: ${E(sumOf(rep).slice(0,40))}</div>`:''}${body}${rxh?`<div class="chrx">${rxh}</div>`:''}</div>${act}</div><div class="chm">${un?`<b>${un}</b>`:''}${mr._ed?'<i>수정됨</i>':''}${timeS(m.ts)}</div></div>`}).join('');
  const more=CH.more&&!CH.q&&CH.msgs.length>=60?'<button class="chmore" id="chMore">이전 대화 더 보기</button>':'';
  L?(L.innerHTML=more+(rows||`<p style="text-align:center;margin-top:40px;color:#33475b">${CH.err?E(CH.err):'첫 메시지를 남겨 보세요.'}</p>`)):0;
  const pb=ov.querySelector('.chpinw');if(pb)pb.innerHTML=pin?`<div class="chpin" id="chPin">📌 ${E(sumOf(pin).slice(0,CH.pinOpen?500:60))} <small style="color:#999">— ${E(pin.name)}</small></div>`:'';
- const rp=ov.querySelector('.chrepw');if(rp)rp.innerHTML=CH.reply?`<div class="chrep"><span>↩ ${E(CH.reply.name)}: ${E(sumOf(CH.reply).slice(0,40))}</span><button data-chrpx style="border:0;background:none">✕</button></div>`:'';
+ const go=$c('chGo');if(go)go.textContent=CH.edit?'고치기':'보내기';const pl=$c('chPlus');if(pl){pl.disabled=!!CH.edit;pl.style.opacity=CH.edit?'.35':''}/* 고치는 중에는 사진·파일을 더하지 않아요 */
+ const rp=ov.querySelector('.chrepw');if(rp)rp.innerHTML=CH.edit?`<div class="chrep"><span>✏️ 내 글 고치는 중</span><button data-chedx style="border:0;background:none">✕ 취소</button></div>`:CH.reply?`<div class="chrep"><span>↩ ${E(CH.reply.name)}: ${E(sumOf(CH.reply).slice(0,40))}</span><button data-chrpx style="border:0;background:none">✕</button></div>`:'';
  const th=ov.querySelector('.chthw');if(th)th.innerHTML=(CH.imgs.length?`<div class="chth">${CH.imgs.map(u=>`<img src="${E(u)}" alt="">`).join('')}</div>`:'')+CH.files.map((f,i)=>`<div class="chrep"><span>📎 ${E(f.n)}</span><button data-chfx="${i}" style="border:0;background:none">✕</button></div>`).join('');
  drawPanel();
  if(L){if(keep==='bottom'||(keep!=='stay'&&atEnd))L.scrollTop=L.scrollHeight;else L.scrollTop=y}}
@@ -171,14 +172,26 @@ function sub(){const sb=phSb();if(!sb||!CH.g)return;CH.ch=sb.channel('ch-'+CH.g.
  .on('postgres_changes',{event:'*',schema:'public',table:'chat_msg',filter:'room=eq.'+CH.g.id},p=>{const m=p.new;if(!m||!m.id)return;const i=CH.msgs.findIndex(x=>x.id===m.id);if(i>=0)CH.msgs[i]=m;else CH.msgs.push(m);draw();if(m.uid!==myU())markRead()})
  .on('postgres_changes',{event:'*',schema:'public',table:'chat_read',filter:'room=eq.'+CH.g.id},p=>{const r=p.new;if(r&&r.uid){CH.reads[r.uid]=r.seen;draw('stay')}})
  .subscribe()}
-async function send(){const sb=phSb();const t=$c('chText');const body=(t.value||'').trim();if((!body&&!CH.imgs.length&&!CH.files.length)||CH.busy||!sb)return;CH.busy=true;
+async function send(){if(CH.edit)return saveEdit();const sb=phSb();const t=$c('chText');const body=(t.value||'').trim();if((!body&&!CH.imgs.length&&!CH.files.length)||CH.busy||!sb)return;CH.busy=true;
  const row={room:CH.g.id,uid:myU(),name:myN(),body,imgs:CH.imgs,files:CH.files,reply:CH.reply?CH.reply.id:null};
  const {data,error}=await sb.from('chat_msg').insert(row).select().single();CH.busy=false;
  if(error){alertMsg('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'+eTxt(error));return}
  t.value='';t.style.height='';CH.imgs=[];CH.files=[];CH.menu=false;CH.panel=null;CH.reply=null;if(!CH.msgs.some(x=>x.id===data.id))CH.msgs.push(data);draw('bottom');markRead();
  pushChat(data.id)}
+/* 내 글 고치기(2026-12-24 집사님 요청): 메뉴 「✏️ 수정」 → 입력칸에 그 글이 들어오고 「고치기」로 저장해요. 글자(body)만 바꿔요(사진·파일은 그대로).
+   「수정됨」 표시는 표에 칸을 더하지 않고 공감 칸(react) 안에 `_ed: 고친 시각(숫자)`으로 적어요. 공감 그리기는 정해 둔 이모지 칸만 읽고,
+   공감 누르기도 다른 칸은 그대로 두어서, 새 화면을 아직 안 받은 폰에서도 문제없이 글만 바뀌어 보여요.
+   쓰던 글(draft)은 고치기를 끝내거나 취소하면 입력칸에 되돌려요. */
+function endEdit(){const t=$c('chText'),ed=CH.edit;CH.edit=null;if(t){t.value=(ed&&ed.draft)||'';t.style.height='';if(t.value){t.style.height='auto';t.style.height=Math.min(110,t.scrollHeight)+'px'}}draw('stay')}
+async function saveEdit(){const sb=phSb(),t=$c('chText'),ed=CH.edit;if(!ed||CH.busy||!sb||!t)return;const m=CH.msgs.find(x=>x.id===ed.id),body=(t.value||'').trim();
+ if(!m||m.del||m.uid!==myU()){endEdit();alertMsg('고칠 글이 없어요. 이미 지워진 글이에요.');return}
+ if(!body){alertMsg('내용을 적어 주세요.\n글을 없애려면 글을 누르고 「🗑 삭제」를 눌러요.');return}
+ if(body===m.body){endEdit();return}
+ CH.busy=true;const {data,error}=await sb.from('chat_msg').update({body,react:Object.assign({},m.react||{},{_ed:Date.now()})}).eq('id',ed.id).select().single();CH.busy=false;
+ if(error){alertMsg('고치지 못했어요. 잠시 뒤 다시 눌러 주세요.'+eTxt(error));return}
+ const i=CH.msgs.findIndex(x=>x.id===ed.id);if(i>=0)CH.msgs[i]=data;endEdit()}
 async function patch(id,f){const sb=phSb();const {data,error}=await sb.from('chat_msg').update(f).eq('id',id).select().single();if(error){alertMsg('처리하지 못했어요.');return}const i=CH.msgs.findIndex(x=>x.id===id);if(i>=0)CH.msgs[i]=data;draw('stay')}
-function open(g){if(CH.g&&$c('chOv'))return;ensureCss();Object.assign(CH,{g,msgs:[],reads:{},more:true,q:'',sel:null,reply:null,imgs:[],files:[],menu:false,panel:null,mres:[],sch:[],pinOpen:false,busy:false,err:''});
+function open(g){if(CH.g&&$c('chOv'))return;ensureCss();Object.assign(CH,{g,msgs:[],reads:{},more:true,q:'',sel:null,reply:null,edit:null,imgs:[],files:[],menu:false,panel:null,mres:[],sch:[],pinOpen:false,busy:false,err:''});
  const ov=document.createElement('div');ov.id='chOv';ov.innerHTML=`<div class="chh"><button id="chBack" aria-label="뒤로">‹</button><b>${E(g.name)}</b><span style="font-size:12px;color:#667">${g.dm?'1:1':memNames(g).length+'명'}</span><button id="chSrch" aria-label="검색">🔍</button></div><div class="chsw"></div><div class="chpinw"></div><div class="chlist"></div><div class="chf"><div class="chrepw"></div><div class="chthw"></div><div class="chpw"></div><input type="file" id="chPic" accept="image/*" multiple style="display:none"><input type="file" id="chFile" accept=".pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" multiple style="display:none"><div class="row"><button id="chPlus" aria-label="더하기" style="border:0;background:#eef1f4;border-radius:50%;width:40px;height:40px;font-size:24px;flex:0 0 auto">＋</button><textarea id="chText" rows="1" placeholder="메시지 입력 (@이름 으로 부를 수 있어요)"></textarea><button class="chgo" id="chGo">보내기</button></div></div>`;
  document.body.appendChild(ov);history.pushState({ch:1},'');load();sub();markRead()}
 function close(){const ov=$c('chOv');if(ov)ov.remove();if(CH.ch){try{phSb().removeChannel(CH.ch)}catch(_){}CH.ch=null}CH.g=null}
@@ -210,7 +223,10 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(x=t.closest('[data-chsdel]')){phSb().from('chat_sched').delete().eq('id',x.dataset.chsdel).then(async()=>{await loadSch();const w=$c('chOv').querySelector('.chpw');w.dataset.k='x';drawPanel()});return}
  if(x=t.closest('[data-chimg]')){const lb=document.createElement('div');lb.className='chlb';lb.innerHTML='<img src="'+E(x.dataset.chimg)+'" alt="">';lb.onclick=()=>lb.remove();$c('chOv').appendChild(lb);return}
  if(x=t.closest('[data-chrx]')){const [id,em]=x.dataset.chrx.split('|');const m=CH.msgs.find(y=>y.id===id);if(!m)return;const r=JSON.parse(JSON.stringify(m.react||{}));r[em]=r[em]||[];const k=r[em].indexOf(myU());if(k>=0)r[em].splice(k,1);else r[em].push(myU());if(!r[em].length)delete r[em];CH.sel=null;patch(id,{react:r});return}
- if(x=t.closest('[data-chrp]')){const m=CH.msgs.find(y=>y.id===x.dataset.chrp);CH.reply=m?{id:m.id,name:m.name,body:m.body,imgs:m.imgs,files:m.files,card:m.card}:null;CH.sel=null;draw('stay');$c('chText').focus();return}
+ if(x=t.closest('[data-ched]')){const m=CH.msgs.find(y=>y.id===x.dataset.ched),tx=$c('chText');CH.sel=null;if(!m||m.del||m.uid!==myU()||!m.body||!tx){draw('stay');return}
+  CH.edit={id:m.id,draft:CH.edit?CH.edit.draft:tx.value};CH.reply=null;CH.menu=false;CH.panel=null;tx.value=m.body;tx.style.height='auto';tx.style.height=Math.min(110,tx.scrollHeight)+'px';draw('stay');tx.focus();return}
+ if(t.closest('[data-chedx]')){endEdit();return}
+ if(x=t.closest('[data-chrp]')){if(CH.edit)endEdit();const m=CH.msgs.find(y=>y.id===x.dataset.chrp);CH.reply=m?{id:m.id,name:m.name,body:m.body,imgs:m.imgs,files:m.files,card:m.card}:null;CH.sel=null;draw('stay');$c('chText').focus();return}
  if(t.closest('[data-chrpx]')){CH.reply=null;draw('stay');return}
  if(x=t.closest('[data-chcp]')){const m=CH.msgs.find(y=>y.id===x.dataset.chcp);try{navigator.clipboard.writeText(m.body||'');alertMsg('복사했어요.')}catch(_){}CH.sel=null;draw('stay');return}
  if(x=t.closest('[data-chpn]')){const m=CH.msgs.find(y=>y.id===x.dataset.chpn);CH.sel=null;if(!m)return;

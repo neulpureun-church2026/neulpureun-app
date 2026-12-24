@@ -84,13 +84,16 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);bac
 header.top .w{display:flex;align-items:center;gap:20px;min-height:64px}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;flex:none}.logo svg{width:34px;height:34px}.logo b{font-size:21px;letter-spacing:-.02em;display:block;line-height:1.1}.logo small{display:block;font-size:12.5px;color:var(--mute);letter-spacing:.06em;line-height:1.2;margin-bottom:1px}
 nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-decoration:none;color:#34433e}nav.menu a:hover{color:var(--g)}
-.login{margin-left:18px;min-height:40px;font-size:14px;padding:0 14px}
-@media(max-width:860px){nav.menu{display:none}.login{margin-left:auto}}
+.hsv{margin-left:18px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:5px 12px 5px 10px;border-radius:12px;background:linear-gradient(135deg,#e9f6f3,#f7fbfa);border:1px solid #d3e9e3;text-decoration:none;flex:none}
+.hsv:hover,.hsv:focus-visible{border-color:var(--g)}.hsv .ic{width:22px;height:22px}
+.hsv small{display:block;font-size:11.5px;font-weight:700;color:#2e4a43;line-height:1.25}.hsv b{display:block;font-size:16px;color:var(--g);line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
+@media(max-width:860px){nav.menu{display:none}.hsv{margin-left:auto}}
 </style>
 <header class="top"><div class="w">
  <a class="logo" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36V20" stroke="#0E8F87" stroke-width="3" stroke-linecap="round"/><path d="M20 22C12 22 6 16 6 8c8 0 14 5 14 14Z" fill="#0E8F87"/><path d="M20 20c0-9 6-15 15-15 0 9-6 15-15 15Z" fill="#3fb59d"/></svg><span><small>기독교한국침례회</small><b>늘푸른교회</b></span></a>
  <nav class="menu"><a href="#times">예배 안내</a><a href="#sermon">설교 말씀</a><a href="#igSec" id="navIg" hidden>교회 소식</a><a href="#first">처음 오시는 분</a><a href="#about">교회 소개</a><a href="#come">오시는 길</a><a href="#ask">문의하기</a></nav>
- <a class="btn login" href="https://neulpureun-app.vercel.app/"><svg class="ic" style="stroke:#fff;width:18px;height:18px" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>성도 로그인</a>
+ <!-- 맨 위 오른쪽: 전에는 「성도 로그인」 단추였어요. 처음 온 분께 더 쓸모 있게 주일 예배 시간으로 바꿨어요(2026-12-24 집사님 요청). 성도앱 링크는 맨 아래 작은 글자로만 남겨요 -->
+ <a class="hsv" href="#times" aria-label="주일 예배 오전 10:50 · 예배 시간 안내 보기"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4v8M20 8h8M10 22 24 12l14 10v20H10Z"/><path d="M20 42V32h8v10"/></svg><span><small>주일 예배</small><b>오전 10:50</b></span></a>
 </div></header>
 
 <style>
@@ -345,7 +348,7 @@ footer b{color:#fff;font-size:18px}footer .btn{background:transparent;border:1.5
  </form></div></section>
 
 
-<footer><div class="w"><div><b>늘푸른교회</b> · 기독교한국침례회<br>경기도 안산시 상록구 수암길 19 · 031-401-8463<br><a href="/privacy.html" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">개인정보처리방침</a> · <a href="/terms.html" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">이용약관</a></div><a class="btn" href="https://neulpureun-app.vercel.app/">성도 로그인</a></div></footer>
+<footer><div class="w"><div><b>늘푸른교회</b> · 기독교한국침례회<br>경기도 안산시 상록구 수암길 19 · 031-401-8463<br><a href="/privacy.html" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">개인정보처리방침</a> · <a href="/terms.html" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">이용약관</a> · <a href="https://neulpureun-app.vercel.app/" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">성도앱 열기</a></div></div></footer>
 
 <style>
 #demo{position:fixed;right:12px;bottom:12px;z-index:50;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 24px)}
