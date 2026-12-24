@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="늘푸른교회 — 영혼을 구원하여 제자 삼는 교회">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Church","name":"늘푸른교회","alternateName":"기독교한국침례회 늘푸른교회","slogan":"영혼을 구원하여 제자 삼는 교회","url":"https://www.neulpureunchurch.com/","image":"https://www.neulpureunchurch.com/og-home-2.jpg","telephone":"+82-31-401-8463","address":{"@type":"PostalAddress","streetAddress":"수암길 19","addressLocality":"안산시 상록구","addressRegion":"경기도","addressCountry":"KR"},"sameAs":["https://www.youtube.com/channel/UCajaGZFHIIVx7akKz_Mf_2g"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Church","name":"늘푸른교회","alternateName":"기독교한국침례회 늘푸른교회","slogan":"영혼을 구원하여 제자 삼는 교회","url":"https://www.neulpureunchurch.com/","image":"https://www.neulpureunchurch.com/og-home-2.jpg","telephone":"+82-31-401-8463","address":{"@type":"PostalAddress","streetAddress":"수암길 19","addressLocality":"안산시 상록구","addressRegion":"경기도","addressCountry":"KR"},"sameAs":["https://www.youtube.com/channel/UCajaGZFHIIVx7akKz_Mf_2g","https://www.instagram.com/forevergreen.617/"]}</script>
 <meta property="og:title" content="늘푸른교회">
 <meta property="og:description" content="영혼을 구원하여 제자 삼는 교회 · 경기도 안산시 상록구 수암길 19">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -89,7 +89,7 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 </style>
 <header class="top"><div class="w">
  <a class="logo" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36V20" stroke="#0E8F87" stroke-width="3" stroke-linecap="round"/><path d="M20 22C12 22 6 16 6 8c8 0 14 5 14 14Z" fill="#0E8F87"/><path d="M20 20c0-9 6-15 15-15 0 9-6 15-15 15Z" fill="#3fb59d"/></svg><span><small>기독교한국침례회</small><b>늘푸른교회</b></span></a>
- <nav class="menu"><a href="#times">예배 안내</a><a href="#sermon">설교 말씀</a><a href="#first">처음 오시는 분</a><a href="#about">교회 소개</a><a href="#come">오시는 길</a><a href="#ask">문의하기</a></nav>
+ <nav class="menu"><a href="#times">예배 안내</a><a href="#sermon">설교 말씀</a><a href="#igSec" id="navIg" hidden>교회 소식</a><a href="#first">처음 오시는 분</a><a href="#about">교회 소개</a><a href="#come">오시는 길</a><a href="#ask">문의하기</a></nav>
  <a class="btn login" href="https://neulpureun-app.vercel.app/"><svg class="ic" style="stroke:#fff;width:18px;height:18px" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>성도 로그인</a>
 </div></header>
 
@@ -186,6 +186,8 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
  <div class="card" id="sermon"><div class="vh"><h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg>최신 설교 말씀</h2><a href="https://www.youtube.com/@%EB%8A%98%ED%91%B8%EB%A5%B8%EA%B5%90%ED%9A%8C%EC%9D%B4%EB%AA%85%EC%84%A0" target="_blank" rel="noopener">유튜브에서 더 보기 ›</a></div>
   <div id="vids"></div></div>
 </section>
+<section class="w insta" id="igSec" hidden><div class="card igc"><div class="igt"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>교회 인스타그램 소식</h2><p>예배와 모임 소식을 인스타그램에 올려요. 사진을 누르면 크게 볼 수 있어요.</p><a class="btn l" id="igMore" href="https://www.instagram.com/" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>인스타그램에서 더 보기</a></div>
+ <div class="igb"><div class="ig" id="ig"></div><div id="igEmb" hidden></div></div><p class="tiny" id="igNote" style="margin:10px 0 0;font-size:13px;color:var(--mute)">교회 인스타그램을 연결하면 새로 올린 사진이 여기에 저절로 보여요.</p></div></section>
 <style>
 #lisSec{margin-top:18px}#lisSec.one{grid-template-columns:minmax(0,1fr)}
 .dbl{background:linear-gradient(150deg,#0f766e,#0b5a54);color:#fff;border:0}.dbl h2{color:#fff}.dbl h2 .ic{stroke:#fff}.dbl p{margin:0 0 16px;line-height:1.7;color:#e3f3ef;word-break:keep-all}
@@ -298,6 +300,11 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
 
 <style>
 .insta{margin-top:18px}.ig{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+/* 교회 인스타 연결(2026-12-24): PC는 왼쪽 글·오른쪽 인스타 틀, 폰은 제목 → 틀(카드 양옆 끝까지) → 단추 순서 */
+.igc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:10px 28px;align-items:center}
+.igt h2{margin-bottom:10px}.igt p{margin:0 0 16px;color:#33443f;word-break:keep-all}.igt .btn .ic{stroke:var(--g);width:20px;height:20px}
+.igb{min-width:0}.igf{display:block;width:100%;border:1px solid var(--line);border-radius:14px;background:#fff}#igNote{grid-column:1/-1}
+@media(max-width:860px){.igc{grid-template-columns:minmax(0,1fr);gap:0}.igt{display:contents}.igt p{margin-bottom:14px}.igb{order:2;margin:0 -22px}.igf{border-left:0;border-right:0;border-radius:0}.igt .btn{order:3;margin-top:14px}#igNote{order:4}}
 .ig a,.ig div{flex:0 0 calc((100% - 50px)/6);min-width:130px;aspect-ratio:1;border-radius:12px;overflow:hidden;scroll-snap-align:start;background:var(--soft)}
 .ig img{width:100%;height:100%;object-fit:cover;display:block}
 .igph{display:grid!important;place-items:center;color:#8aa39b;font-size:13px;text-align:center;padding:8px}
@@ -337,8 +344,6 @@ footer b{color:#fff;font-size:18px}footer .btn{background:transparent;border:1.5
   <p class="msg" id="askM" role="status" aria-live="polite"></p>
  </form></div></section>
 
-<section class="w insta" id="igSec" hidden><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>교회 인스타그램 소식</h2>
- <div class="ig" id="ig"></div><p class="tiny" id="igNote" style="margin:10px 0 0;font-size:13px;color:var(--mute)">교회 인스타그램을 연결하면 새로 올린 사진이 여기에 저절로 보여요.</p></div></section>
 
 <footer><div class="w"><div><b>늘푸른교회</b> · 기독교한국침례회<br>경기도 안산시 상록구 수암길 19 · 031-401-8463<br><a href="/privacy.html" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">개인정보처리방침</a> · <a href="/terms.html" style="color:inherit;font-size:14px;opacity:.85;display:inline-block;padding:10px 2px;margin:-6px -2px">이용약관</a></div><a class="btn" href="https://neulpureun-app.vercel.app/">성도 로그인</a></div></footer>
 
@@ -395,6 +400,7 @@ function fill(v){invFill(v);$('slogan').innerHTML=T(v,'slogan').split('\n').map(
  const tel=T(v,'phone'),n=tel.replace(/[^0-9+]/g,'');document.querySelectorAll('a.tel').forEach(a=>a.href='tel:'+n);$('telBtn').textContent=tel;
  if(v.pm&&v.pm.title){$('pmT').textContent=v.pm.title;$('pmP').textContent=v.pm.text||'';if(v.pm.date){const d=v.pm.date.split('-');$('pmL').textContent=`${+d[1]}월 ${+d[2]}일 목사님 말씀`}if(v.pm.verse){$('pmV').textContent=`"${v.pm.verse}" (${v.pm.ref||''})`;$('pmV').hidden=false}$('pm').hidden=false;pmFit()}
  const ig=v.ig||[];const box=$('ig');if(ig.length){box.replaceChildren(...ig.slice(0,12).map(p=>{const a=document.createElement('a');a.href=p.link||'#';a.target='_blank';a.rel='noopener';const i=document.createElement('img');i.src=p.img;i.alt='교회 소식 사진';i.loading='lazy';a.append(i);return a}));$('igNote').hidden=true;$('igSec').hidden=false}/* 인스타를 연결하기 전에는 칸을 숨겨요(빈 사진 자리가 보이지 않게) */
+ igShow(v.insta);
  /* 실제 사진(앱 PC 「둘러 보기」에서 올림): 대표 사진 → 오시는 길의 그림 지도 자리, 앨범(최대 6장) → 「늘푸른교회의 모습」. 사진이 없으면 칸을 숨겨요 */
  const ok=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^photos\//.test(u));
  /* 앱에서 사진을 아직 안 올렸으면 교회가 보내 준 기본 사진(photos/)을 써요 (2026-12-22) */
@@ -441,6 +447,20 @@ function ivShow(){if($('ivOv'))return;const o=document.createElement('div');o.id
  try{const p=o.querySelector('video').play();if(p&&p.catch)p.catch(()=>{})}catch(_){}}
 addEventListener('popstate',()=>ivClose());addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ivOv')){if(history.state&&history.state.iv)history.back();else ivClose()}});
 $('ivOpen').addEventListener('click',ivShow);
+/* ---- 교회 인스타 연결(2026-12-24 집사님 요청): 앱 PC 「둘러 보기」의 「교회 인스타」 칸에 아이디가 있으면(/api/visit 의 insta),
+   인스타가 직접 내주는 '프로필 보기 틀'(…/아이디/embed/ : 프로필과 최근 글 6개)을 「교회 인스타그램 소식」 칸에 넣어요.
+   사진을 우리 쪽에 복사하지 않고 인스타 화면을 그대로 보여 주는 것이라, 인스타에 새 글을 올리면 저절로 바뀌어요.
+   칸이 화면 가까이 왔을 때에만 불러와요(첫 화면이 느려지지 않게). 칸을 비우면 다시 숨겨요. ---- */
+const igId=x=>{const s=String(x||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').split(/[/?#]/)[0];return /^[A-Za-z0-9._]{1,30}$/.test(s)?s:''};
+let IGON='',IGT=0;
+function igShow(x){const id=igId(x),sec=$('igSec'),box=$('igEmb'),more=$('igMore'),nav=$('navIg');if(!sec||!box||!more||id===IGON)return;IGON=id;clearTimeout(IGT);box.replaceChildren();
+ if(!id){box.hidden=true;more.hidden=true;if(nav)nav.hidden=true;$('igNote').hidden=false;if(!$('ig').children.length)sec.hidden=true;return}
+ const u='https://www.instagram.com/'+id+'/';more.href=u;more.hidden=false;if(nav)nav.hidden=false;$('igNote').hidden=true;box.hidden=false;sec.hidden=false;
+ const put=()=>{if(IGON!==id)return;const f=document.createElement('iframe');f.className='igf';f.title='늘푸른교회 인스타그램 최근 소식';f.setAttribute('scrolling','no');f.style.height=Math.round(Math.min(540,box.clientWidth||540)*2/3+215)+'px';f.src=u+'embed/';box.replaceChildren(f)};
+ const go=()=>{if(IGON!==id)return;if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();put()}},{rootMargin:'600px 0px'});io.observe(sec)}else put()};
+ if(EDIT)IGT=setTimeout(go,900);else go()}/* 미리보기 칸에서는 아이디를 다 칠 때까지 잠깐 기다려요 */
+/* 인스타 틀이 제 높이를 알려 주면(MEASURE) 그 높이에 맞춰요. 인스타 주소에서, 그 틀이 보낸 것만 받아요 */
+addEventListener('message',e=>{if(e.origin!=='https://www.instagram.com')return;try{const f=$('igEmb')&&$('igEmb').querySelector('iframe');if(!f||e.source!==f.contentWindow)return;const d=typeof e.data==='string'?JSON.parse(e.data):e.data;if(d&&d.type==='MEASURE'&&d.details&&d.details.height>120)f.style.height=Math.min(1600,Math.ceil(d.details.height)+2)+'px'}catch(_){}});
 /* ---- 초대장 글·보낸 분 이름(2026-12-24): 초대장 글 invite(비우면 기본 글), 아래 이름 helloName. 이름은 글자로만 넣어요 ---- */
 const INV_M='처음이어도 괜찮아요.\n천천히 둘러보고\n편한 날 오세요.';
 function invFill(v){if(!$('inv'))return;const m=T(v,'invite').slice(0,200),s=T(v,'helloName').slice(0,30)||'담임목사 이명선';$('invM').textContent=m||INV_M;$('invS').textContent=/드림$/.test(s)?s:s+' 드림'}
@@ -475,7 +495,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 if(!PREVIEW&&!EDIT){let id='';try{id=localStorage.getItem('npc-hid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-hid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}fetch('/api/visit?hp='+id).catch(()=>{});
  /* 무엇을 눌렀는지 세기(2026-12-23 집사님 요청): 이름 없이 '기기 임의 번호 + 누른 것의 종류'만 보내요. 같은 종류는 한 번 들어와서 한 번만 보내고, 서버도 하루 한 번만 적어요. */
  const CKS={},ckOf=x=>{const h=x.getAttribute('href')||'',i=x.id||'',c=' '+(typeof x.className==='string'?x.className:'')+' ';
-  if(i==='ivOpen')return 'video';if(i==='pmMore')return 'pm';if(i==='askGo')return 'asksend';if(i==='dblGo')return 'bible';
+  if(i==='ivOpen')return 'video';if(i==='igMore'||i==='navIg')return 'insta';if(i==='pmMore')return 'pm';if(i==='askGo')return 'asksend';if(i==='dblGo')return 'bible';
   if(c.includes(' vid '))return 'vid';if(c.includes(' dsub '))return 'prsapp';
   if(x.closest('#praBox'))return 'praise';if(x.closest('#ig'))return 'insta';if(x.closest('#gal'))return 'photo';
   if(h.startsWith('tel:'))return 'tel';if(h.includes('map.naver'))return 'map';if(h.includes('youtube.com/@'))return 'yt';if(h.includes('neulpureun-app.vercel.app'))return 'login';
