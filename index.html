@@ -3418,21 +3418,26 @@ try{render();window.__started=true;try{sessionStorage.removeItem('npcR')}catch(_
 </script>
 <script src="chat.js"></script>
 <script>
-/* 위 제목 줄과 아래 탭 줄: 손가락으로 화면을 올리거나 내리는 동안에는 숨겨서 본문을 넓게 보여 주고, 멈추면 0.12초 뒤에 다시 보여 줘요(2026-12-26 집사님 요청). 탭을 누르거나 화면이 저절로 바뀔 때는 숨기지 않아요 */
-(function(){try{var de=document.documentElement,t=null,touching=false,moved=false,sy=0,until=0,last=new WeakMap();
+/* 위 제목 줄과 아래 탭 줄: 화면을 위로 올려(내용이 아래로 지나가게) 읽는 동안은 숨겨서 본문을 넓게 보여 주고, 반대로 아래로 내리는 쪽(맨 위로 가는 방향)으로 조금만 움직이면 바로 다시 보여 줘요. 멈춰 있으면 그대로 있어요(2026-12-26 집사님 요청, 예일어린이집 홈페이지처럼). 탭을 누르거나 화면이 저절로 바뀔 때는 숨기지 않아요 */
+(function(){try{var de=document.documentElement,touching=false,moved=false,sy=0,until=0,last=new WeakMap(),acc=0,calm=0;
 function inTabs(e){return !!(e.target&&e.target.closest&&e.target.closest('.ph-tabs'))}
-var calm=0;function show(){if(de.classList.contains('tbh')){de.classList.remove('tbh');calm=Date.now()+500}}
+function show(){if(de.classList.contains('tbh')){de.classList.remove('tbh');calm=Date.now()+450}acc=0}
+function hide(){if(!de.classList.contains('tbh')){de.classList.add('tbh');calm=Date.now()+450}acc=0}
 addEventListener('touchstart',function(e){if(inTabs(e)||!e.touches[0])return;touching=true;moved=false;sy=e.touches[0].clientY},{passive:true,capture:true});
 addEventListener('touchmove',function(e){if(!touching||!e.touches[0])return;if(Math.abs(e.touches[0].clientY-sy)>8)moved=true},{passive:true,capture:true});
 function end(){if(touching&&moved)until=Date.now()+1800;touching=false}
 addEventListener('touchend',end,{passive:true,capture:true});addEventListener('touchcancel',end,{passive:true,capture:true});
 addEventListener('wheel',function(e){if(!inTabs(e))until=Date.now()+500},{passive:true,capture:true});
+addEventListener('click',function(e){if(inTabs(e))show()},true);
 document.addEventListener('scroll',function(e){var el=e.target;if(!el||!el.classList||!el.classList.contains('ph-body'))return;
-var y=el.scrollTop,p=last.get(el);last.set(el,y);if(p==null||Math.abs(y-p)<3)return;
+var y=el.scrollTop,p=last.get(el);last.set(el,y);if(p==null)return;
+if(y<=0){show();return}
 if(!(touching&&moved)&&Date.now()>until)return;
-if(y<=0){clearTimeout(t);show();return}
-if(!de.classList.contains('tbh')&&Date.now()<calm)return;
-if(document.querySelector('.myroom[aria-expanded="true"]'))return;de.classList.add('tbh');clearTimeout(t);t=setTimeout(show,150)},true);
+var d=y-p;if(!d)return;
+if(Date.now()<calm){acc=0;return}
+if((d>0)!==(acc>0))acc=0;acc+=d;
+if(acc>=14){if(document.querySelector('.myroom[aria-expanded="true"]'))return;hide()}
+else if(acc<=-10)show()},true);
 document.addEventListener('visibilitychange',show);
 }catch(_){}})();
 </script>
