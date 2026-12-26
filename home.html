@@ -96,6 +96,19 @@ nav.menu{display:flex;gap:26px;margin-left:auto;font-size:15px}nav.menu a{text-d
  <a class="hsv" href="#times" aria-label="주일 예배 오전 10:50 · 예배 시간 안내 보기"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4v8M20 8h8M10 22 24 12l14 10v20H10Z"/><path d="M20 42V32h8v10"/></svg><span><small>주일 예배</small><b>오전 10:50</b></span></a>
 </div></header>
 
+<!-- 지금 방송 중 배너(2026-12-26 집사님 요청): 유튜브에 공개로 방송 중일 때만 보여요. 일부 공개 방송은 안 보여요(/api/live?pub=1) -->
+<style>
+.lvon{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;cursor:pointer;text-align:left;font:inherit;color:#fff;padding:12px 18px;background:linear-gradient(100deg,#1b2a4a,#2b4170 70%,#3a5694);min-height:52px}
+.lvon .t{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;letter-spacing:.12em;background:rgba(255,255,255,.2);border-radius:99px;padding:5px 11px}
+.lvon .t i{width:8px;height:8px;border-radius:50%;background:#ffc24a;animation:lvp 1.2s ease-in-out infinite}
+.lvon b{flex:1;min-width:0;font-size:15.5px;line-height:1.35;word-break:keep-all}
+.lvon .go{flex:0 0 auto;font-weight:800;font-size:14px;background:#ffc24a;color:#1b2a4a;border-radius:99px;padding:8px 14px}
+@keyframes lvp{50%{opacity:.25;transform:scale(.7)}}
+#ivOv iframe.lvf{display:block;width:min(960px,calc(100vw - 24px));aspect-ratio:16/9;border:0;border-radius:14px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+@media(prefers-reduced-motion:reduce){.lvon .t i{animation:none}}
+</style>
+<button type="button" class="lvon" id="lvOn" hidden aria-label="지금 예배 방송 보기"><span class="t"><i></i>LIVE</span><b id="lvTt">지금 예배 방송 중이에요</b><span class="go">보기 ▶</span></button>
+
 <style>
 .hero{position:relative;overflow:hidden;min-height:460px;background:var(--sky,#eaf4f1)}
 .hero .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right bottom;transition:opacity .6s}
@@ -478,6 +491,13 @@ else{fetch('/api/visit').then(r=>r.json()).then(v=>{fill(Object.assign({},FALL,v
  if($('inv')){const c=(new URLSearchParams(location.search).get('r')||'').toLowerCase();if(/^[a-z0-9]{5,8}$/.test(c))fetch('/api/visit?inv='+c).then(r=>r.json()).then(j=>invBy(j&&j.by)).catch(()=>{})}}
 fetch('/api/videos').then(r=>r.json()).then(d=>{if(d&&d.videos&&d.videos.length)vids(d.videos)}).catch(()=>{});
 fetch('/api/weather').then(r=>r.json()).then(j=>{if(j&&j.code!=null)weather(KIND(j.code),j.temp)}).catch(()=>{});
+/* 지금 방송 중 배너: 공개 방송만(pub=1). 1분마다 다시 확인, 보는 중에는 건드리지 않아요 */
+let LV=null;function lvShow(id){if($('ivOv'))return;const o=document.createElement('div');o.id='ivOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','예배 방송');
+ o.innerHTML='<button type="button" id="ivX" aria-label="방송 닫기">✕</button><iframe class="lvf" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="예배 방송"></iframe>';
+ document.body.appendChild(o);document.body.style.overflow='hidden';const back=()=>{if(history.state&&history.state.iv)history.back();else ivClose()};
+ $('ivX').onclick=back;o.addEventListener('click',e=>{if(e.target===o)back()});try{history.pushState({iv:1},'')}catch(_){}}
+function lvChk(){if(PREVIEW)return;fetch('/api/live?pub=1').then(r=>r.json()).then(j=>{const b=$('lvOn');if(!b)return;if(j&&j.live&&/^[\w-]{11}$/.test(j.id||'')){LV=j.id;const t=String(j.title||'').replace(/\s+/g,' ').trim().slice(0,60);$('lvTt').textContent=t?'지금 방송 중 · '+t:'지금 예배 방송 중이에요';b.hidden=false}else{LV=null;b.hidden=true}}).catch(()=>{})}
+$('lvOn').addEventListener('click',()=>{if(LV)lvShow(LV)});lvChk();setInterval(lvChk,60000);
 /* 문의하기 */
 /* 위 「교회 문의」·「새가족 안내 문의」 단추 → 문의 칸으로 내려가며 종류를 골라 둬요 */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-ask]');if(!a)return;const r=[...document.querySelectorAll('#askF input[name=kind]')].find(x=>x.value===a.dataset.ask);if(r)r.checked=true;setTimeout(()=>{const b=$('askB');if(b)b.focus({preventScroll:true})},450)});

@@ -13,7 +13,8 @@ function parse(html) {
 module.exports = async (req, res) => {
   let out = { live: false, id: null, title: '', checked: new Date().toISOString() };
   try {
-    const own = await require('./ytapi.js').ytOwnLive();
+    const pub = !!(req.query && req.query.pub); /* 홈페이지용: 공개 방송만(교회 계정으로 찾는 일부 공개 방송은 건너뜀) */
+    const own = pub ? null : await require('./ytapi.js').ytOwnLive();
     if (own && own.live) { Object.assign(out, own, { via: 'account' }); res.setHeader('Cache-Control', 'public, s-maxage=30'); res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.status(200).send(JSON.stringify(out)); }
     if (own && own.err) out.acctErr = own.err;
     const r = await fetch(`https://www.youtube.com/channel/${CH}/live`, {
