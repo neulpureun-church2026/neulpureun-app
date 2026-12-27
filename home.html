@@ -393,13 +393,13 @@ const PAL={spring:{sky:'#eef7f2',h1:'#cfe8c9',h2:'#a9d6a6',h3:'#7fbf8a',leaf:'#7
  summer:{sky:'#e8f5f4',h1:'#bfe3cf',h2:'#8ccaa9',h3:'#4fa585',leaf:'#3e9e6e',leaf2:'#6cc08c',dot:'#ffe08a',label:'🌿 푸른 여름이에요. 늘 푸른 믿음으로 함께해요'},
  autumn:{sky:'#f7f2e8',h1:'#efdcb8',h2:'#dfbf8c',h3:'#c9995e',leaf:'#d9822b',leaf2:'#e7b04a',dot:'#c8553d',label:'🍂 풍성한 가을이에요. 감사가 넘치는 계절이에요'},
  winter:{sky:'#e9f3f4',h1:'#f6fafa',h2:'#dcecea',h3:'#bcdad4',leaf:'#4f9a86',leaf2:'#7fbcaa',dot:'#ffffff',label:'❄️ 겨울이에요. 따뜻한 교회에서 만나요'}};
-const FEAST={newyear:'🌅 새해 복 많이 받으세요. 새 소망으로 함께 출발해요',passion:'✝️ 고난주간이에요. 주님의 사랑을 묵상해요',easter:'🌷 부활의 기쁨을 함께 나눠요',pentecost:'🕊️ 성령강림절이에요. 성령님과 함께해요',children:'🧒 어린이주일이에요. 다음세대를 축복해요',parents:'💐 어버이주일이에요. 부모님께 감사를 전해요',mak:'🌾 맥추감사절, 첫 열매를 주신 하나님께 감사해요',thanks:'🍎 추수감사절, 감사로 함께 예배해요',yearend:'🙏 한 해 동안 함께해 주셔서 감사합니다',xmas:'🎄 성탄 예배 · 12월 25일 오전 10:50'};
+const FEAST={newyear:'🌅 새해 복 많이 받으세요 · 신년 첫 예배 1월 3일(주일) 오전 10:50',passion:'✝️ 고난주간이에요. 주님의 사랑을 묵상해요',easter:'🌷 부활의 기쁨을 함께 나눠요',pentecost:'🕊️ 성령강림절이에요. 성령님과 함께해요',children:'🧒 어린이주일이에요. 다음세대를 축복해요',parents:'💐 어버이주일이에요. 부모님께 감사를 전해요',mak:'🌾 맥추감사절, 첫 열매를 주신 하나님께 감사해요',thanks:'🍎 추수감사절, 감사로 함께 예배해요',yearend:'🕯 송구영신 예배 · 12월 31일 밤 9:00',xmas:'🎄 성탄 예배 · 12월 25일 오전 10:50'};
 const IMG={spring:'spring',summer:'summer',autumn:'autumn',winter:'winter',xmas:'xmas',yearend:'xmas',easter:'easter',thanks:'thanks',newyear:'newyear',passion:'passion',mak:'mak'};
 const HAVE=['spring','summer','autumn','winter','xmas','easter','thanks','newyear','passion','mak'];/* 추수감사절 그림이 오면 'thanks'를 넣어요 */
 function draw(m,fe){const s=SEASON(m),p=PAL[s];document.querySelector('.hero').style.setProperty('--sky',p.sky);
  const k=fe&&IMG[fe]&&HAVE.includes(IMG[fe])?IMG[fe]:IMG[s];
  const im=$('art'),src='hero/'+k+'.jpg';if(!im.src.endsWith(src)){im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.src=src}
- $('season').textContent=fe?FEAST[fe]:p.label}
+ $('season').textContent=fe?(fe==='newyear'&&new Date().getDate()>3?'🌅 새해 복 많이 받으세요. 새 소망으로 함께 출발해요':FEAST[fe]):p.label}
 /* ---- 날씨 ---- */
 const KIND=c=>c==null?'':c<=1?'sun':c<=3?'cloud':c<=48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'rain':'rain';
 function weather(k,t){const fx=$('fx');fx.className='fx'+(k==='rain'||k==='snow'?' '+k:k==='sun'?' sun':'');fx.innerHTML=k==='rain'||k==='snow'?'<i></i>'.repeat(20):'';
