@@ -159,6 +159,12 @@ fetch("/api/visit?paper=1&probe=1").then(function(r){return r.json()}).then(func
 .fx i:nth-child(n+11){margin-left:5%;animation-duration:1.4s}.fx.snow i:nth-child(n+11){animation-duration:11s;width:5px;height:5px}
 @keyframes rn{to{transform:translate(-16px,620px)}}@keyframes sn{50%{transform:translate(18px,300px)}100%{transform:translate(-8px,620px)}}@keyframes sg{to{opacity:.6}}
 @media(max-width:600px){.hero{min-height:540px}.hero .txt{padding:30px 18px 260px}.hero .art{top:auto;height:320px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}.quick{margin-top:-28px}.hero h1{font-size:34px}}
+/* 성탄 사진: 불빛이 천천히 반짝여요(구역마다 속도가 달라요) */
+.hero .glw{display:none;mix-blend-mode:screen;pointer-events:none;opacity:0}
+.hero.xt .glw{display:block;animation:tw 4.8s ease-in-out infinite}.hero.xt .glw.g2{animation-duration:6s;animation-delay:-2s}.hero.xt .glw.g3{animation-duration:4.2s;animation-delay:-3.1s}
+@keyframes tw{0%,100%{opacity:.08}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero.xt .glw{animation:none;opacity:.5}}
+.hero.xt .art{object-position:38% 100%}
 @media(min-width:601px){.hero.xt .art{object-position:right top}}
 /* 글씨가 그림 안에 들어 있는 절기 그림(fz): 겹치는 글을 숨기고 그림 전체를 보여요 */
 .hero.fz{min-height:min(56.25vw,700px)}.hero.fz::before{display:none}.hero.fz .art{object-position:center top}
@@ -167,6 +173,7 @@ fetch("/api/visit?paper=1&probe=1").then(function(r){return r.json()}).then(func
 </style>
 <section class="hero" id="top">
  <img class="art" id="art" alt="" decoding="async">
+ <img class="art glw g1" alt="" aria-hidden="true" decoding="async"><img class="art glw g2" alt="" aria-hidden="true" decoding="async"><img class="art glw g3" alt="" aria-hidden="true" decoding="async">
  <div class="fx" id="fx"></div>
  <div class="w txt">
   <p class="eyebrow">NEULPUREUN CHURCH</p>
@@ -463,7 +470,7 @@ const IMG={spring:'spring',summer:'summer',autumn:'autumn',winter:'winter',xmas:
 const HAVE=['spring','summer','autumn','winter','xmas','easter','thanks','newyear','passion','mak'];/* 추수감사절 그림이 오면 'thanks'를 넣어요 */
 function draw(m,fe){const s=SEASON(m),p=PAL[s];document.querySelector('.hero').style.setProperty('--sky',p.sky);
  const k=fe&&IMG[fe]&&HAVE.includes(IMG[fe])?IMG[fe]:IMG[s];
- document.querySelector('.hero').classList.toggle('xt',k==='xmas');document.querySelector('.hero').classList.toggle('fz',['thanks','passion','easter','newyear','mak'].includes(k));const im=$('art'),src='hero/'+k+'.jpg';if(!im.src.endsWith(src)){im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.src=src}
+ document.querySelector('.hero').classList.toggle('xt',k==='xmas');if(k==='xmas')document.querySelectorAll('.glw').forEach((g,i)=>{const u='hero/xmas-g'+(i+1)+'.webp';if(!g.src.endsWith(u))g.src=u});document.querySelector('.hero').classList.toggle('fz',['thanks','passion','easter','newyear','mak'].includes(k));const im=$('art'),src='hero/'+k+'.jpg';if(!im.src.endsWith(src)){im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.src=src}
  $('season').textContent=fe?(fe==='newyear'&&new Date().getDate()>3?'🌅 새해 복 많이 받으세요. 새 소망으로 함께 출발해요':FEAST[fe]):p.label}
 /* ---- 날씨 ---- */
 const KIND=c=>c==null?'':c<=1?'sun':c<=3?'cloud':c<=48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'rain':'rain';
