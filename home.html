@@ -158,7 +158,7 @@ fetch("/api/visit?paper=1&probe=1").then(function(r){return r.json()}).then(func
 .fx i:nth-child(10n+1){left:3%}.fx i:nth-child(10n+2){left:13%;animation-delay:-.6s}.fx i:nth-child(10n+3){left:23%;animation-delay:-1.9s}.fx i:nth-child(10n+4){left:33%;animation-delay:-.3s}.fx i:nth-child(10n+5){left:43%;animation-delay:-2.7s}.fx i:nth-child(10n+6){left:53%;animation-delay:-1.2s}.fx i:nth-child(10n+7){left:63%;animation-delay:-3.6s}.fx i:nth-child(10n+8){left:73%;animation-delay:-.9s}.fx i:nth-child(10n+9){left:83%;animation-delay:-4.4s}.fx i:nth-child(10n){left:93%;animation-delay:-2.1s}
 .fx i:nth-child(n+11){margin-left:5%;animation-duration:1.4s}.fx.snow i:nth-child(n+11){animation-duration:11s;width:5px;height:5px}
 @keyframes rn{to{transform:translate(-16px,620px)}}@keyframes sn{50%{transform:translate(18px,300px)}100%{transform:translate(-8px,620px)}}@keyframes sg{to{opacity:.6}}
-@media(max-width:600px){.hero{min-height:540px}.hero .txt{padding:30px 18px 260px}.hero .art{top:auto;height:320px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}.quick{margin-top:12px}.hero h1{font-size:34px}}
+@media(max-width:600px){.hero{min-height:540px}.hero .txt{padding:30px 18px 260px}.hero .art{top:auto;height:320px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}.quick{margin-top:0}.hero h1{font-size:34px}}
 /* 성탄 사진: 불빛이 천천히 반짝여요(구역마다 속도가 달라요) */
 .hero .glw{display:none;mix-blend-mode:screen;pointer-events:none;opacity:0}
 .hero.xt .glw{display:block;animation:tw 4.8s ease-in-out infinite}.hero.xt .glw.g2{animation-duration:6s;animation-delay:-2s}.hero.xt .glw.g3{animation-duration:4.2s;animation-delay:-3.1s}
@@ -169,7 +169,7 @@ fetch("/api/visit?paper=1&probe=1").then(function(r){return r.json()}).then(func
 /* 글씨가 그림 안에 들어 있는 절기 그림(fz): 겹치는 글을 숨기고 그림 전체를 보여요 */
 .hero.fz{min-height:min(56.25vw,700px)}.hero.fz::before{display:none}.hero.fz .art{object-position:center top}
 .hero.fz .txt{position:absolute;left:0;right:0;bottom:78px;padding:0 18px}.hero.fz .txt .eyebrow,.hero.fz .txt h1,.hero.fz .txt .sub{display:none}
-@media(max-width:600px){.hero.fz{min-height:0;display:flex;flex-direction:column}.hero.fz .art{position:relative;inset:auto;top:auto;height:auto;aspect-ratio:16/9;-webkit-mask-image:none;mask-image:none;order:2}.hero.fz .txt{position:relative;bottom:auto;order:1;padding:16px 18px 12px}.hero.fz~.quick{margin-top:12px}}
+@media(max-width:600px){.hero.fz{min-height:0;display:flex;flex-direction:column}.hero.fz .art{position:relative;inset:auto;top:auto;height:auto;aspect-ratio:16/9;-webkit-mask-image:none;mask-image:none;order:2}.hero.fz .txt{position:relative;bottom:auto;order:1;padding:16px 18px 12px}.hero.fz~.quick{margin-top:0}}
 </style>
 <section class="hero" id="top">
  <img class="art" id="art" alt="" decoding="async">
@@ -210,15 +210,15 @@ window.__tab=show;
 });</script>
 
 <style>
-.quick{position:relative;z-index:3;margin-top:14px}
 .qg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.qb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:18px;text-decoration:none;font-weight:700;font-size:15px;min-height:72px;box-shadow:0 4px 14px rgba(20,60,50,.06)}
-.qb .ic{width:22px;height:22px}.qb:hover{border-color:var(--g)}
+.qb{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:700;font-size:14.5px;min-height:44px;box-shadow:none}
+.qb .ic{width:20px;height:20px}.qb:hover{border-color:var(--g)}
 body[data-tab="about"] [data-g]:not([data-g="about"]),body[data-tab="sermon"] [data-g]:not([data-g="sermon"]),body[data-tab="life"] [data-g]:not([data-g="life"]),body[data-tab="ask"] [data-g]:not([data-g="ask"]){display:none!important}
 .quick.stk .qb.on{background:var(--g,#1f8a70);color:#fff}.quick.stk .qb.on .ic{stroke:#fff}.qb.on{background:#e9f6f3;border-color:var(--g)}
-.quick{position:sticky;top:64px;z-index:19}.quick.stk{background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 3px 10px rgba(20,60,50,.08);margin-top:0;padding-top:8px;padding-bottom:8px}
-.quick.stk .qb{min-height:44px;flex-direction:row;font-size:14.5px;border-radius:12px;box-shadow:none}.quick.stk .qb .ic{display:none}.qb.on{background:#e9f6f3;border-color:var(--g)}
-@media(max-width:860px){.qg{gap:8px}.qb{min-height:62px;font-size:14.5px;border-radius:14px;gap:4px;padding:0 2px}.qb .ic{width:20px;height:20px}}
+/* 크기는 늘 같게 해서(스크롤해도 줄었다 늘었다 하지 않게) 떨리지 않아요 */
+.quick{position:sticky;top:64px;z-index:19;margin-top:0;padding-top:8px;padding-bottom:8px;overflow-anchor:none;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}.quick.stk{border-bottom:1px solid var(--line)}
+
+@media(max-width:860px){.qg{gap:8px}.qb{padding:0 2px}.qb .ic{display:none}}
 </style>
 
 <style>
