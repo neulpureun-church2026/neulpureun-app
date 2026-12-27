@@ -27,15 +27,20 @@ module.exports = async (req, res) => {
   // 앱 없는 기기용 주보 보기(2026-12-28 집사님): QR로 들어온 분에게 주보 한 장을 내려요. 성도 생일(bday)은 빼고, 악보 그림(score·other)은 그 주보 날짜 당일(한국 시간)에만 보내요.
   if (q.paper !== undefined) {
     try {
-      const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=pp:data->papers', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+      const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=pp:data->papers,bp:data->bulPics', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
       const j = await r.json(), L = (Array.isArray(j[0] && j[0].pp) ? j[0].pp : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || '')) && x.D && typeof x.D === 'object');
-      if (!L.length) return res.status(200).json({ none: true });
+      const BL = (Array.isArray(j[0] && j[0].bp) ? j[0].bp : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || '')) && Array.isArray(x.urls));
+      if (!L.length && !BL.length) return res.status(200).json({ none: true });
       const want = /^\d{4}-\d{2}-\d{2}$/.test(String(q.d || '')) ? String(q.d) : '';
-      let p = want ? L.find(x => x.d === want) : null;
-      if (!p) p = L.filter(x => x.d >= day).sort((a, b) => a.d < b.d ? -1 : 1)[0] || L.slice().sort((a, b) => a.d < b.d ? 1 : -1)[0];
+      // 앱 없는 기기는 그 주보 날짜 당일(한국 시간)에만 봐요(집사님 2026-12-28). 다른 날은 주보 내용을 안 보내고 다음 날짜만 알려 줘요.
+      const p = L.find(x => x.d === day && (!want || want === day));
+      // 사진으로 올린 한 장짜리 주보·순서지(bulPics)도 당일에만 보여요(집사님 2026-12-28).
+      const bp = BL.find(x => x.d === day && (!want || want === day));
+      const pics = bp ? bp.urls.filter(u => typeof u === 'string' && /^https:\/\//.test(u)).slice(0, 6) : [];
+      if (!p && !pics.length) { const nx = [...L, ...BL].map(x => x.d).filter(d => d > day).sort()[0]; return res.status(200).json({ off: true, next: nx || '' }); }
+      if (!p) return res.status(200).json({ d: day, pics, t: bp.t });
       const D = { ...p.D }; delete D.bday;
-      if (p.d !== day) { D.score = ''; D.other = ''; }
-      return res.status(200).json({ d: p.d, D, color: p.color, t: p.t });
+      return res.status(200).json({ d: p.d, D, color: p.color, t: p.t, pics });
     } catch (e) { return res.status(200).json({ error: true }); }
   }
   // 홈페이지(home.html) 방문: 기기마다 만든 임의 번호만 하루 한 번 'home:날짜:번호'로 적어요. 이름은 받지 않아요.
