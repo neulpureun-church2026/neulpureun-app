@@ -33,11 +33,16 @@ module.exports = async (req, res) => {
       if (!L.length && !BL.length) return res.status(200).json({ none: true });
       const want = /^\d{4}-\d{2}-\d{2}$/.test(String(q.d || '')) ? String(q.d) : '';
       // 앱 없는 기기는 그 주보 날짜 당일(한국 시간)에만 봐요(집사님 2026-12-28). 다른 날은 주보 내용을 안 보내고 다음 날짜만 알려 줘요.
-      const p = L.find(x => x.d === day && (!want || want === day));
+      // 열어 두는 시간(한국 시간, 집사님 2026-12-28): 주일·성탄은 오전 10시~오후 2시, 송구영신(12/31)은 저녁 8시~자정. 시간이 지나면 같은 날이어도 닫아요.
+      const kn = new Date(Date.now() + 9 * 3600e3), hm = kn.getUTCHours() * 60 + kn.getUTCMinutes();
+      const WIN = day.slice(5) === '12-31' ? [1200, 1440, '저녁 8시~자정'] : [600, 840, '오전 10시~오후 2시'];
+      const inWin = hm >= WIN[0] && hm < WIN[1];
+      if (q.probe !== undefined) return res.status(200).json({ open: inWin && (L.some(x => x.d === day) || BL.some(x => x.d === day)), w: WIN[2] });
+      const p = inWin ? L.find(x => x.d === day && (!want || want === day)) : null;
       // 사진으로 올린 한 장짜리 주보·순서지(bulPics)도 당일에만 보여요(집사님 2026-12-28).
-      const bp = BL.find(x => x.d === day && (!want || want === day));
+      const bp = inWin ? BL.find(x => x.d === day && (!want || want === day)) : null;
       const pics = bp ? bp.urls.filter(u => typeof u === 'string' && /^https:\/\//.test(u)).slice(0, 6) : [];
-      if (!p && !pics.length) { const nx = [...L, ...BL].map(x => x.d).filter(d => d > day).sort()[0]; return res.status(200).json({ off: true, next: nx || '' }); }
+      if (!p && !pics.length) { const nx = [...L, ...BL].map(x => x.d).filter(d => d > day).sort()[0]; return res.status(200).json({ off: true, next: nx || '', w: WIN[2] }); }
       if (!p) return res.status(200).json({ d: day, pics, t: bp.t });
       const D = { ...p.D }; delete D.bday;
       return res.status(200).json({ d: p.d, D, color: p.color, t: p.t, pics });
@@ -103,7 +108,7 @@ module.exports = async (req, res) => {
     } catch (e) { return res.status(200).json({ error: true }); }
   }
   try {
-    const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=v:data->visit,pm:data->pmsg,pr:data->praise,sp:data->spVids', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+    const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=v:data->visit,pm:data->pmsg,pr:data->praise,sp:data->spVids,hs:data->hpSerm', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
     const j = await r.json(), v = (j[0] && j[0].v) || {}, out = {};
     // 목사님 말씀: 목사님이 「🌐 홈페이지에도 보이기」를 켠 말씀 중 가장 최근 것 하나만(2026-12-22)
     try { const pm = (Array.isArray(j[0] && j[0].pm) ? j[0].pm : []).find(x => x && x.web === true && x.title); if (pm) out.pm = { title: String(pm.title).slice(0, 80), text: String(pm.body || '').slice(0, 4000), verse: String(pm.verse || '').slice(0, 300), ref: String(pm.refLabel || '').slice(0, 40), date: String(pm.date || '').slice(0, 10) }; } catch (e) {}
@@ -118,6 +123,10 @@ module.exports = async (req, res) => {
     try {
       const SPN = { sun: '주일오전예배', sunpm: '주일 오후 다음세대 예배', wed: '수요저녁예배', fri: '금요기도회', dawn: '새벽기도회', xmas: '성탄 예배', eve: '송구영신 예배' };
       out.sp = (Array.isArray(j[0] && j[0].sp) ? j[0].sp : []).filter(x => x && x.web === true && /^[\w-]{11}$/.test(String(x.id || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 30).map(x => ({ id: x.id, d: x.d, svc: SPN[x.svc] || '' }));
+    } catch (e) {}
+    // 홈페이지 전용 주일 설교: 집사님·목사님이 붙여 넣은 일부 공개 영상만, 최신 30개(번호·날짜·제목만) (2026-12-28)
+    try {
+      out.hs = (Array.isArray(j[0] && j[0].hs) ? j[0].hs : []).filter(x => x && /^[\w-]{11}$/.test(String(x.id || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 30).map(x => ({ id: x.id, d: x.d, t: String(x.t || '').replace(/[<>]/g, '').trim().slice(0, 60) }));
     } catch (e) {}
     TEXT.forEach(k => { if (typeof v[k] === 'string') out[k] = v[k].slice(0, 1500); });
     // 인스타: @아이디 또는 instagram.com 주소만 받아서 아이디만 뽑아 안전한 주소로 다시 만들어요

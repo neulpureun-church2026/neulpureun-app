@@ -118,6 +118,27 @@ html{scroll-padding-top:120px}
 #ivOv iframe.lvf{display:block;width:min(960px,calc(100vw - 24px));aspect-ratio:16/9;border:0;border-radius:14px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:reduce){.lvon .t i{animation:none}}
 </style>
+<style>
+.jbb{display:none;width:100%;box-sizing:border-box;border:0;cursor:pointer;text-align:left;font:inherit;color:#fff;padding:13px 18px;background:linear-gradient(100deg,#6b4fa0,#8a6bc4);align-items:center;gap:12px;min-height:54px}
+.jbb.on{display:flex}.jbb b{flex:1;min-width:0;font-size:16px;line-height:1.35;word-break:keep-all}.jbb small{display:block;font-weight:400;font-size:12.5px;opacity:.9;margin-top:2px}.jbb .go{flex:0 0 auto;font-weight:800;font-size:14px;background:#fff;color:#6b4fa0;border-radius:99px;padding:8px 14px}
+.jbn{display:none;padding:10px 18px;background:#f3eefb;color:#4b3a78;font-size:14px;line-height:1.5}.jbn.on{display:block}.jbn button{float:right;border:0;background:none;font-size:18px;color:#4b3a78;min-width:36px;min-height:36px;cursor:pointer}
+#jbOv{position:fixed;inset:0;z-index:300;background:#fff;display:flex;flex-direction:column}
+#jbOv .oh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;min-height:52px;border-bottom:1px solid #e3ece6;font-weight:800}
+#jbOv .oh button{border:0;background:#eef6f3;color:#2e4a43;font:inherit;font-weight:800;border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+#jbOv iframe{flex:1;width:100%;border:0}
+</style>
+<button type="button" class="jbb" id="jbBar" aria-label="오늘 주보 보기"><b>📖 오늘 주보 보기<small>예배 시간에만 열려요</small></b><span class="go">열기 ▶</span></button>
+<div class="jbn" id="jbNote"><button type="button" id="jbNx" aria-label="닫기">✕</button><span id="jbNt"></span></div>
+<script>
+/* 앱 없는 분: 교회 입구 QR → 홈페이지. 예배 시간(주일 오전 10시~오후 2시)에만 「오늘 주보 보기」가 열려요(서버가 시간을 확인해요, 2026-12-28 집사님) */
+document.addEventListener("DOMContentLoaded",function(){var $=function(i){return document.getElementById(i)},qr=new URLSearchParams(location.search).get("jb")==="1",n=new Date(Date.now()+9*36e5),hm=n.getUTCHours()*60+n.getUTCMinutes();
+function close(){var o=$("jbOv");if(o){o.remove();document.body.style.overflow=""}}
+function open(){if($("jbOv"))return;var o=document.createElement("div");o.id="jbOv";o.setAttribute("role","dialog");o.setAttribute("aria-label","오늘 주보");o.innerHTML='<div class="oh"><button type="button" id="jbX">‹ 닫기</button><b>📖 오늘 주보</b><span></span></div><iframe src="/jubo.html?view=latest" title="오늘 주보"></iframe>';document.body.appendChild(o);document.body.style.overflow="hidden";$("jbX").onclick=function(){if(history.state&&history.state.jb)history.back();else close()};try{history.pushState({jb:1},"")}catch(e){}}
+addEventListener("popstate",close);
+$("jbNx").onclick=function(){$("jbNote").classList.remove("on")};$("jbBar").onclick=open;
+if(!qr&&!(hm>=570&&hm<=870)&&!(hm>=1170))return;
+fetch("/api/visit?paper=1&probe=1").then(function(r){return r.json()}).then(function(j){if(j&&j.open){$("jbBar").classList.add("on");if(qr)open()}else if(qr){$("jbNt").textContent="주보는 예배 시간("+((j&&j.w)||"오전 10시~오후 2시")+")에만 볼 수 있어요. 아래에서 교회를 둘러보세요 🌿";$("jbNote").classList.add("on")}}).catch(function(){})});
+</script>
 <button type="button" class="lvon" id="lvOn" hidden aria-label="지금 예배 방송 보기"><span class="t"><i></i>LIVE</span><b id="lvTt">지금 예배 방송 중이에요</b><span class="go">보기 ▶</span></button>
 
 <style>
@@ -250,6 +271,7 @@ body[data-tab="about"] [data-g]:not([data-g="about"]),body[data-tab="sermon"] [d
 <div class="w gh" id="g-sermon"><h2>설교</h2><p>예배와 말씀</p></div>
 <section class="w ">
  <div class="card" id="sermon"><div class="vh"><h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></svg>최신 설교 말씀</h2><a href="https://www.youtube.com/@%EB%8A%98%ED%91%B8%EB%A5%B8%EA%B5%90%ED%9A%8C%EC%9D%B4%EB%AA%85%EC%84%A0" target="_blank" rel="noopener">유튜브에서 더 보기 ›</a></div>
+  <div id="hsBox" hidden><h3 class="sph">🎬 주일 설교</h3><div id="hsL"></div><button type="button" id="hsMore" class="spm" hidden>더 보기 ▾</button><div id="hsPlay" hidden></div></div>
   <div id="vids"></div>
   <div id="spBox" hidden><h3 class="sph">🎵 예배 특송</h3><div id="spL"></div><button type="button" id="spMore" class="spm" hidden>더 보기 ▾</button><div id="spPlay" hidden></div></div></div>
 </section>
@@ -282,7 +304,7 @@ body[data-tab="about"] [data-g]:not([data-g="about"]),body[data-tab="sermon"] [d
 .sign{text-align:right;margin-top:14px;color:var(--mute);font-size:14px}.sign b{font-size:19px;color:var(--ink);margin-left:6px}
 .pm{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--soft);border-left:4px solid var(--g)}.pm small{color:var(--g);font-weight:700;font-size:13px}.pm b{display:block;margin:2px 0 4px}.pmv{font-size:14.5px;color:var(--gd);margin:0 0 6px;word-break:keep-all}.pm p{margin:0;font-size:15px;color:#33443f;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.pm.open p{display:block;-webkit-line-clamp:unset;overflow:visible}.pmm{display:block;margin:3px 0 -5px;padding:11px 14px 11px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--gd);cursor:pointer}
 .vh{display:flex;justify-content:space-between;align-items:center}.vh a{font-size:14px;color:var(--mute);text-decoration:none;padding:12px 0;margin:-12px 0;white-space:nowrap}
-#spBox{margin-top:18px;padding-top:14px;border-top:1px solid #e3ece6}.sph{margin:0 0 8px;font-size:16px}button.spi[hidden]{display:none}.spm{display:block;width:100%;min-height:44px;margin:2px 0 8px;border:1px solid #d5e5dc;border-radius:12px;background:#fff;font:inherit;font-size:14.5px;color:#2f7a4f;cursor:pointer}button.spi{display:flex;align-items:center;gap:12px;width:100%;padding:8px;margin:0 0 8px;border:0;border-radius:12px;background:#f4f8f5;font:inherit;text-align:left;cursor:pointer;color:inherit}button.spi.on{background:#e3f3ea}.spt{width:96px;height:54px;flex:none;border-radius:9px;overflow:hidden;position:relative;background:linear-gradient(135deg,#e3f3ea,#fdf1d8);display:flex;align-items:center;justify-content:center;font-size:24px}.spt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.spx{flex:1;min-width:0;line-height:1.45}.spx b{display:block;font-size:15px}.spx small{display:block;font-size:13px;color:var(--mute)}.spp{flex:none;font-size:16px;color:#2f7a4f;padding-right:4px}#spPlay iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+#hsBox{margin:0 0 16px;padding-bottom:6px;border-bottom:1px solid #e3ece6}#hsPlay iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:8px;background:#000}#hsBox .spi{width:100%}#spBox{margin-top:18px;padding-top:14px;border-top:1px solid #e3ece6}.sph{margin:0 0 8px;font-size:16px}button.spi[hidden]{display:none}.spm{display:block;width:100%;min-height:44px;margin:2px 0 8px;border:1px solid #d5e5dc;border-radius:12px;background:#fff;font:inherit;font-size:14.5px;color:#2f7a4f;cursor:pointer}button.spi{display:flex;align-items:center;gap:12px;width:100%;padding:8px;margin:0 0 8px;border:0;border-radius:12px;background:#f4f8f5;font:inherit;text-align:left;cursor:pointer;color:inherit}button.spi.on{background:#e3f3ea}.spt{width:96px;height:54px;flex:none;border-radius:9px;overflow:hidden;position:relative;background:linear-gradient(135deg,#e3f3ea,#fdf1d8);display:flex;align-items:center;justify-content:center;font-size:24px}.spt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.spx{flex:1;min-width:0;line-height:1.45}.spx b{display:block;font-size:15px}.spx small{display:block;font-size:13px;color:var(--mute)}.spp{flex:none;font-size:16px;color:#2f7a4f;padding-right:4px}#spPlay iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
 #vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media(max-width:600px){#vids{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;margin:0 -22px;padding:0 22px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#vids::-webkit-scrollbar{display:none}#vids .vid{flex:0 0 78%;scroll-snap-align:start}}
 .vid{text-decoration:none;display:block}.th{aspect-ratio:16/9;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(160deg,#cfe9df,#9fd1bd)}
@@ -470,13 +492,16 @@ function vids(L){const pick=L.filter(x=>/주일/.test(x.title)).concat(L.filter(
   const m=(x.title.match(/\((\d\d)\/(\d\d)\/(\d\d)\)/)||[]);const t=document.createElement('b');t.textContent=x.title.replace(/^늘푸른교회\s*/,'').replace(/\s*\([^)]*\)\s*$/,'');const s=document.createElement('span');s.textContent=m[0]?`20${m[1]}.${m[2]}.${m[3]}`:(x.published||'').slice(0,10).replace(/-/g,'.');a.append(f,t,s);return a}))}
 
 /* 예배 특송: 앱에서 「홈페이지에도 보이기」를 켠 것만 (2026-12-28) */
-function sp(L){const box=$('spBox');L=(L||[]).filter(x=>x&&/^[\w-]{11}$/.test(x.id||''));if(!L.length){box.hidden=true;return}
+function vlist(c,L){const box=$(c.box);L=(L||[]).filter(x=>x&&/^[\w-]{11}$/.test(x.id||''));if(!L.length){box.hidden=true;return}
  let N=3;const rows=L.map(x=>{const d=x.d.split('-'),b=document.createElement('button');b.type='button';b.className='spi';
-  const th=document.createElement('span');th.className='spt';th.textContent='🎵';if(!PREVIEW){const i=document.createElement('img');i.alt='';i.loading='lazy';i.src='https://i.ytimg.com/vi/'+x.id+'/mqdefault.jpg';i.onerror=()=>i.remove();th.append(i)}
-  const tx=document.createElement('span');tx.className='spx';const h=document.createElement('b');h.textContent='예배 특송';const sm=document.createElement('small');sm.textContent=`${+d[1]}월 ${+d[2]}일 · ${x.svc||'예배'}`;tx.append(h,sm);
+  const th=document.createElement('span');th.className='spt';th.textContent=c.ic;if(!PREVIEW){const i=document.createElement('img');i.alt='';i.loading='lazy';i.src='https://i.ytimg.com/vi/'+x.id+'/mqdefault.jpg';i.onerror=()=>i.remove();th.append(i)}
+  const tx=document.createElement('span');tx.className='spx';const h=document.createElement('b');h.textContent=c.ttl(x);const sm=document.createElement('small');sm.textContent=c.sub(x,d);tx.append(h,sm);
   const pl=document.createElement('span');pl.className='spp';pl.textContent='▶';b.append(th,tx,pl);
-  b.onclick=()=>{const P=$('spPlay'),on=b.classList.contains('on');document.querySelectorAll('.spi.on').forEach(e=>{e.classList.remove('on');e.lastChild.textContent='▶'});if(on){P.replaceChildren();P.hidden=true;return}
-   b.classList.add('on');pl.textContent='■';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+x.id+'?autoplay=1&rel=0';f.title='특송';f.allow='autoplay; encrypted-media';f.allowFullscreen=true;P.replaceChildren(f);P.hidden=false;P.scrollIntoView({behavior:'smooth',block:'nearest'})};return b});$('spL').replaceChildren(...rows);const mb=$('spMore'),fit=()=>{rows.forEach((r,i)=>{r.hidden=i>=N});mb.hidden=N>=rows.length;mb.textContent='더 보기 ▾ ('+(rows.length-N)+')'};mb.onclick=()=>{N+=6;fit()};fit();box.hidden=false}
+  b.onclick=()=>{const P=$(c.play),on=b.classList.contains('on');$(c.box).querySelectorAll('.spi.on').forEach(e=>{e.classList.remove('on');e.lastChild.textContent='▶'});if(on){P.replaceChildren();P.hidden=true;return}
+   b.classList.add('on');pl.textContent='■';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+x.id+'?autoplay=1&rel=0';f.title=c.ttl(x);f.allow='autoplay; encrypted-media';f.allowFullscreen=true;P.replaceChildren(f);P.hidden=false;P.scrollIntoView({behavior:'smooth',block:'nearest'})};return b});$(c.list).replaceChildren(...rows);const mb=$(c.more),fit=()=>{rows.forEach((r,i)=>{r.hidden=i>=N});mb.hidden=N>=rows.length;mb.textContent='더 보기 ▾ ('+(rows.length-N)+')'};mb.onclick=()=>{N+=6;fit()};fit();box.hidden=false}
+
+function sp(L){vlist({box:'spBox',list:'spL',more:'spMore',play:'spPlay',ic:'🎵',ttl:()=>'예배 특송',sub:(x,d)=>`${+d[1]}월 ${+d[2]}일 · ${x.svc||'예배'}`},L)}
+function hs(L){vlist({box:'hsBox',list:'hsL',more:'hsMore',play:'hsPlay',ic:'🎬',ttl:x=>x.t||'주일 설교',sub:(x,d)=>`${+d[1]}월 ${+d[2]}일`},L)}
 
 /* 예배 찬양: 성도앱 「🎵 찬양 듣기」에 찬양팀이 올린 다가올 찬양을 그대로 보여 줘요 (2026-12-22) */
 function praise(L){const box=$('praBox'),sec=$('praSec'),wrap=$('lisSec');L=(L||[]).filter(x=>x&&x.items&&x.items.length);if(!L.length){sec.hidden=true;wrap.classList.add('one');return}
@@ -538,7 +563,7 @@ if(EDIT){/* 미리보기 칸: 저장하기 전 글을 앱이 보내 주는 대�
  addEventListener('message',e=>{if(e.origin!==location.origin&&location.protocol!=='file:')return;const d=e.data;if(!d||typeof d!=='object')return;
   if(d.__inv===1){if(!$('inv')||$('inv').className==='out'){window.__inv.open(true);invBy('○○○ 집사님')}}else if(d.__inv===0)window.__inv.close(true);fill(Object.assign({},FALL,d))});
  if(parent!==window)parent.postMessage('visit-ready','*')}
-else{fetch('/api/visit').then(r=>r.json()).then(v=>{fill(Object.assign({},FALL,v));praise(v.praise);sp(v.sp)}).catch(()=>{});
+else{fetch('/api/visit').then(r=>r.json()).then(v=>{fill(Object.assign({},FALL,v));praise(v.praise);sp(v.sp);hs(v.hs)}).catch(()=>{});
  /* 초대장에 보낸 분 이름: 그 성도가 앱에서 이름을 보이게 둔 때에만 서버가 이름 한 줄을 줘요(없으면 이름 없이 보여요) */
  if($('inv')){const c=(new URLSearchParams(location.search).get('r')||'').toLowerCase();if(/^[a-z0-9]{5,8}$/.test(c))fetch('/api/visit?inv='+c).then(r=>r.json()).then(j=>invBy(j&&j.by)).catch(()=>{})}}
 fetch('/api/videos').then(r=>r.json()).then(d=>{if(d&&d.videos&&d.videos.length)vids(d.videos)}).catch(()=>{});
