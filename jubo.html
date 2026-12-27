@@ -129,6 +129,8 @@ body.color .duty{border-top:2px solid var(--sub)}
  .sheet{transform:none!important;box-shadow:none;height:209.5mm;break-after:page}
  .wrap:last-child .sheet{break-after:auto}
  .empty{display:none}
+ body.only1 .wrap:last-child,body.only2 .wrap:first-child{display:none}
+ body.only1 .sheet,body.only2 .sheet{break-after:auto!important}
  body.flip .wrap:last-child .sheet{flex-direction:row-reverse}
  body.flip .wrap:last-child .fit{transform:rotate(180deg)}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -219,6 +221,7 @@ ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내
 <div class="pick"><label><input type="radio" name="cm" data-color="0" ${cmode==='0'?'checked':''}> ⚫ 흑백 (기존)</label><label><input type="radio" name="cm" data-color="1" ${cmode==='1'?'checked':''}> 🎨 컬러 (계절)</label><label><input type="radio" name="cm" data-color="2" ${cmode==='2'?'checked':''}> ✝ 컬러 (절기)</label></div><div id="feastinfo" class="tip" style="display:none"></div>
 <button class="main" id="pubapp">📲 저장해서 성도앱에 올리기</button>
 <button class="main" id="print">🖨 인쇄하기 (A4 양면)</button>
+<div style="display:flex;gap:6px;margin:6px 0"><button class="main" id="print1" style="flex:1;background:#5b7f95">🖨 앞면만 (한 면씩)</button><button class="main" id="print2" style="flex:1;background:#5b7f95">🖨 뒷면만 (한 면씩)</button></div><div class="tip" style="margin:0 0 8px">프린터가 양면이 안 되면: 앞면만 인쇄 → 나온 종이를 다시 넣고 뒷면만 인쇄해요. 뒷면이 거꾸로 나오면 아래 「뒷면이 거꾸로」를 체크해요.</div>
 <button id="next">➡ 다음 주 주보 시작</button>
 <button id="tmpsave">💾 임시 저장</button><button id="tmpload">↩ 임시 저장 불러오기</button>
 <button id="srv">☁ 서버에 올린 주보 가져오기</button>
@@ -342,6 +345,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset.xfs){const x=xList().find(v=>v.id===t.dataset.xfs);if(x){x.fs=Math.max(5,Math.min(60,(Number(x.fs)||10)+Number(t.dataset.d)));save();draw()}return}
   if(t.dataset.xedit){const x=xList().find(v=>v.id===t.dataset.xedit);if(x){const v=prompt('글을 고쳐 주세요.',x.text||'');if(v!=null){x.text=v.trim();save();draw()}}return}}
  if(t.id==='print')window.print();
+ if(t.id==='print1'||t.id==='print2'){const c='only'+t.id.slice(5);document.body.classList.add(c);const done=()=>{document.body.classList.remove(c);window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),50)}
  if(t.id==='pubapp')publish();
  if(t.id==='refill'){autoFill(true);save();syncInputs();draw()}
  if(t.id==='next')nextWeek();
