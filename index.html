@@ -1653,7 +1653,9 @@ let AUTO_LIVE=null;
 /* 🌤 오늘 날씨(2026-12-22 집사님 요청): 홈 맨 위 카드에 날씨 아이콘·기온 + 챙겨 주는 한마디 + 비·눈·햇살 움직임. /api/weather(30분 캐시) */
 let WX=(()=>{try{const x=JSON.parse(localStorage.getItem('npc-wx')||'null');return x&&Date.now()-x.at<3*3600e3?x:null}catch(_){return null}})();
 (function wxLoad(){if(!/^https?:/.test(location.protocol))return;const go=()=>{if(document.hidden)return;if(WX&&Date.now()-WX.at<30*60e3)return;fetch('/api/weather').then(r=>r.json()).then(j=>{if(!j||j.code==null)return;const ch=!WX||WX.code!==j.code||WX.temp!==j.temp;WX=Object.assign(j,{at:Date.now()});try{localStorage.setItem('npc-wx',JSON.stringify(WX))}catch(_){}if(ch&&document.querySelector('.hero')){try{const pb=document.getElementById('phBody'),y=pb?pb.scrollTop:0;render();const pb2=document.getElementById('phBody');if(pb2)pb2.scrollTop=y}catch(_){}}}).catch(()=>{})};setTimeout(go,300);setInterval(go,10*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})})();
-const wxKind=c=>c==null?'':c<=1?'sun':c<=3?'cloud':c<=48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':'rain';
+const wxKind0=c=>c==null?'':c<=1?'sun':c<=3?'cloud':c<=48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':'rain';
+/* 기온이 영하 가까이인데 모델이 「비」로 내려줄 때가 있어요(2026-12-28 집사님: 눈이 오는데 비라고 나옴). 눈이 내리는 값(sn)이 있거나 기온이 1° 이하이면 눈으로 봐요. */
+const wxKind=(c,x)=>{const k=wxKind0(c);if(!x){try{x=WX}catch(_){x=null}}if(k==='rain'&&x&&((x.sn>0&&x.sn*10>=(x.rn||0))||(Number.isFinite(x.temp)&&x.temp<=1)))return 'snow';return k};
 function wxHero(){if(!WX||WX.code==null)return {line:'',fx:''};const k=wxKind(WX.code),h=new Date().getHours(),night=h>=19||h<5,dawn=h>=3&&h<7;
  const ic={sun:night?'🌙':'☀️',cloud:'☁️',fog:'🌫️',rain:'☔',snow:'❄️',storm:'⛈️'}[k];
  let m={sun:night?'맑은 밤이에요. 편안한 쉼 누리세요.':'날씨가 화창해요. 오늘도 기쁜 하루 되세요.',cloud:'구름이 많아요. 마음만은 맑은 하루 되세요.',fog:'안개가 짙어요. 운전 조심하세요.',rain:'비가 와요. 우산 챙기시고 미끄러운 길 조심하세요.',snow:'눈이 와요. 길이 미끄러우니 천천히 다니세요.',storm:'천둥·번개가 쳐요. 오늘은 안전이 먼저예요.'}[k];
