@@ -24,6 +24,20 @@ module.exports = async (req, res) => {
     } catch (e) {}
     return res.status(200).json({ ok: true });
   }
+  // 앱 없는 기기용 주보 보기(2026-12-28 집사님): QR로 들어온 분에게 주보 한 장을 내려요. 성도 생일(bday)은 빼고, 악보 그림(score·other)은 그 주보 날짜 당일(한국 시간)에만 보내요.
+  if (q.paper !== undefined) {
+    try {
+      const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=pp:data->papers', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+      const j = await r.json(), L = (Array.isArray(j[0] && j[0].pp) ? j[0].pp : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || '')) && x.D && typeof x.D === 'object');
+      if (!L.length) return res.status(200).json({ none: true });
+      const want = /^\d{4}-\d{2}-\d{2}$/.test(String(q.d || '')) ? String(q.d) : '';
+      let p = want ? L.find(x => x.d === want) : null;
+      if (!p) p = L.filter(x => x.d >= day).sort((a, b) => a.d < b.d ? -1 : 1)[0] || L.slice().sort((a, b) => a.d < b.d ? 1 : -1)[0];
+      const D = { ...p.D }; delete D.bday;
+      if (p.d !== day) { D.score = ''; D.other = ''; }
+      return res.status(200).json({ d: p.d, D, color: p.color, t: p.t });
+    } catch (e) { return res.status(200).json({ error: true }); }
+  }
   // 홈페이지(home.html) 방문: 기기마다 만든 임의 번호만 하루 한 번 'home:날짜:번호'로 적어요. 이름은 받지 않아요.
   if (q.hp !== undefined) {
     try { if (/^[a-z0-9]{8,20}$/.test(String(q.hp))) await fetch(SB + '/rest/v1/push_sent', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates' }, body: JSON.stringify({ k: 'home:' + day + ':' + q.hp }) }); } catch (e) {}

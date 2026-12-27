@@ -15,6 +15,10 @@ label{display:block;margin:8px 0 0;font-weight:700}
 label small{font-weight:400;color:#666}
 input,textarea{width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:5px;margin-top:3px}
 textarea{resize:vertical}
+.dg{margin-top:4px}.dg .dr{border:1px solid #bbb;border-radius:8px;padding:6px 8px 8px;margin-top:6px;background:#fafafa}
+.dg .dh{display:flex;gap:6px;align-items:flex-end}.dg .dh>div{width:58px}.dg .dh .sp{flex:1}.dg .dh button{padding:5px 8px;font-size:12px}
+.dg .d2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.dg span.l{display:block;font-size:11px;font-weight:400;color:#666}
+.dg input{margin-top:1px;padding:5px}.dg .sv{background:#0d9488;color:#fff;border:0;border-radius:8px;font-weight:700}.dg .add{margin-top:6px;width:100%;padding:7px}
 details{margin-top:12px;border-top:1px solid #ddd;padding-top:8px}
 summary{font-weight:700;cursor:pointer;font-size:14px}
 button{font:inherit;padding:9px 12px;border:1px solid #0E8F87;background:#fff;color:#0E8F87;border-radius:6px;cursor:pointer;margin:4px 4px 0 0}
@@ -150,7 +154,7 @@ body.color .duty{border-top:2px solid var(--sub)}
  if(S&&S.pcLock===true&&!pastor&&!(s&&s.exp>Date.now()&&(!Array.isArray(S.pcNames)||S.pcNames.includes(s.n)))){document.documentElement.style.display='none';location.replace('./index.html#bulletin')}})();
 const KEY='npc-jubo-v1';
 /* jubo.html?view=날짜 : 성도앱에 올린 주보를 보기만 해요 (이 기기의 작성 중인 주보는 건드리지 않아요) */
-const VIEW=new URLSearchParams(location.search).get('view');
+let VIEW=new URLSearchParams(location.search).get('view');
 /* 주일이 아닌 특별한 날(성탄절·송구영신)은 「주보」가 아니라 그날 예배 순서지 (index.html의 svcOf와 같아요. 2026-12-25 집사님) */
 const svcOf=d=>{const k=String(d||'').slice(5,10);return k==='12-25'?'성탄 예배':k==='12-31'?'송구영신 예배':''};
 const docNm=d=>svcOf(d)?svcOf(d)+' 순서지':'주보';
@@ -183,16 +187,18 @@ function fromApp(date){
  const day=new Date(date+'T12:00:00'),next=new Date(day);next.setDate(next.getDate()+7);
  const sp=r=>{const k=Object.keys(r).find(k=>k.includes('특송'));return k?String(r[k]||'').trim():''};
  const old={};lines(D.duty).map(cells).forEach(c=>{if(c[3])old[Number(c[0])+'-'+Number(c[1])]=c[3]});
- const cur=plan[date]||{};
+ const cur=plan[date]||{};const dutyA={};
  const duty=[day,next].filter(d=>plan[ymd(d)]).map(d=>{const r=plan[ymd(d)],m=d.getMonth()+1,n=d.getDate();
-  return [m,n,nm(r['대표기도']),sp(r)||old[m+'-'+n]||'',nm(r['헌금위원']),nm(r['중식 봉사'])].join(' | ')}).join('\n');
+  const key=ymd(d),a=[String(m),String(n),nm(r['대표기도']),sp(r)||old[m+'-'+n]||'',nm(r['헌금위원']),nm(r['중식 봉사'])];dutyA[key]=a.slice();
+  const ov=(D.dutyOv||{})[key]||{};Object.keys(ov).forEach(j=>{a[+j]=ov[j]});
+  return a.join(' | ')}).join('\n');
  const week=[...Array(7)].map((_,i)=>{const d=new Date(day);d.setDate(d.getDate()+i);return d});
  const bd=[];
  if(S.showBd!==false){const who=members.filter(m=>/^\d\d-\d\d$/.test(m.birth||'')&&m.status!=='예시');
-  week.forEach(d=>who.filter(m=>isBirthday(d,m)).forEach(m=>bd.push(`${title(String(m.name).replace(/\s/g,''))}(${d.getMonth()+1}/${d.getDate()}${m.lunar?`, 음 ${Number(m.birth.slice(0,2))}/${Number(m.birth.slice(3))}`:''})`)))}
+  week.forEach(d=>who.filter(m=>isBirthday(d,m)).forEach(m=>bd.push(`${title(String(m.name).replace(/\s/g,''))}(${d.getMonth()+1}/${d.getDate()})`)))}
  const pub=[S.bulletin&&S.bulletin.published,...(S.bArchive||[])].find(x=>x&&x.date===date&&!x.demo)||{};
  const pr=nm(cur['대표기도']);
- return {found:!!plan[date],prayer:pr?pr.split(' ').map(title).join(', '):'',special:sp(cur)||old[(day.getMonth()+1)+'-'+day.getDate()]||'',clean:String(cur['교회청소']||'').replace(/\s*\/\s*/g,', '),duty,bday:bd.join(', '),sermon:pub.sermon||'',text:pub.text||''};
+ return {found:!!plan[date],prayer:pr?pr.split(' ').map(title).join(', '):'',special:sp(cur)||old[(day.getMonth()+1)+'-'+day.getDate()]||'',clean:String(cur['교회청소']||'').replace(/\s*\/\s*/g,', '),duty,dutyA,bday:bd.join(', '),sermon:pub.sermon||'',text:pub.text||''};
 }
 /* 섬기는 이들이 비어 있으면, 앱에 올라간 가장 최근 주보의 것을 가져와요(이름은 코드에 없고 앱 자료에서만 읽어요) */
 function fillFixed(){if(D.servants)return;try{const S=JSON.parse(localStorage.getItem(APP_KEY));const p=((S&&S.papers)||[]).find(x=>x&&x.D&&x.D.servants);if(p)D.servants=p.D.servants}catch(_){}}
@@ -203,19 +209,36 @@ function autoFill(force){
  if(!A){autoMsg='앱의 PC 주보 화면에서 들어오면 봉사·생일이 자동으로 채워져요.';return}
  const last=D.auto||{},moved=!!D.autoDate&&D.autoDate!==D.date;
  AUTO.forEach(k=>{const v=A[k],wasAuto=D[k]===(last[k]||'');
+  if(k==='duty'){if(v)D.duty=v;else if(moved||wasAuto)D.duty=v;return}
   if(force){if(v||k==='bday')D[k]=v}
   else if(moved){if(v||wasAuto||k==='bday')D[k]=v}
   else if(wasAuto&&(v||last[k]))D[k]=v});
- D.auto=Object.fromEntries(AUTO.map(k=>[k,A[k]]));D.autoDate=D.date;
+ D.auto=Object.fromEntries(AUTO.map(k=>[k,A[k]]));D.dutyA=A.dutyA;D.autoDate=D.date;
  autoMsg=A.found?'✅ 봉사표와 생일에서 가져왔어요.':'봉사표에 이 날짜가 아직 없어요. 일년 일정을 올리면 자동으로 채워져요.';
 }
-function syncInputs(){document.querySelectorAll('[data-k]').forEach(el=>{if(el!==document.activeElement)el.value=D[el.dataset.k]??''});const a=$('automsg');if(a)a.textContent=autoMsg}
+function syncInputs(){document.querySelectorAll('[data-k]').forEach(el=>{if(el!==document.activeElement)el.value=D[el.dataset.k]??''});const g=$('dutyGrid');if(g&&!g.contains(document.activeElement))g.innerHTML=dutyRows();const a=$('automsg');if(a)a.textContent=autoMsg}
 function save(){if(VIEW)return;const m=$('saved')||{};try{localStorage.setItem(KEY,JSON.stringify(D));m.textContent='자동 저장됨'}catch(_){m.textContent='⚠ 자동 저장이 안 돼요. "파일로 저장"을 눌러 주세요.'}}
 const F=(k,t,rows,hint)=>`<label>${t}${hint?` <small>${hint}</small>`:''}${rows?`<textarea rows="${rows}" data-k="${k}">${esc(D[k])}</textarea>`:`<input data-k="${k}" ${k==='date'?'type="date"':''} value="${esc(D[k])}">`}</label>`;
 const IMG=(k,t)=>`<label>${t}<input type="file" accept="image/*" data-img="${k}"></label>${D[k]?`<button data-del="${k}">그림 빼기</button>`:''}`;
 /* 프린터마다 다른 뒷면 방향. 이 컴퓨터에 따로 기억해요. */
 const flip=()=>{try{return localStorage.getItem('npc-jubo-flip')==='1'}catch(_){return false}};
 document.body.classList.toggle('flip',flip());
+/* 주일 섬김이 칸 나누기(2026-12-28 집사님): 「월 | 일 | 기도 | 특송 | 안내/헌금 | 점심」 한 줄을 줄마다 칸 여섯 개로 나눠 써요. 저장되는 모양(D.duty)은 그대로라 인쇄·앱 보기는 전과 같아요. */
+const DG_H=['월','일','기도','특송','안내/헌금','점심'];
+function dutyRows(){const R=lines(D.duty).map(cells);const rows=R.length?R:[];return rows.map((c,i)=>{const v=j=>esc(c[j]||'');const inp=(j,ph)=>`<input data-dr="${i}" data-dc="${j}" value="${v(j)}"${ph?` placeholder="${ph}"`:''}>`;
+ return `<div class="dr"><div class="dh"><div><span class="l">월</span>${inp(0)}</div><div><span class="l">일</span>${inp(1)}</div><div class="sp"></div><button type="button" data-ddel="${i}">✕ 이 줄 지우기</button></div>
+<div class="d2"><div><span class="l">기도</span>${inp(2)}</div><div><span class="l">특송</span>${inp(3)}</div><div><span class="l">안내/헌금</span>${inp(4)}</div><div><span class="l">점심</span>${inp(5)}</div></div></div>`}).join('')+`<button type="button" class="add" data-dadd="1">＋ 주일 줄 추가</button><button type="button" class="add sv" data-dsave="1">💾 섬김이 고친 것 저장</button><small style="color:#666">고치고 저장을 눌러야 기억해요. 저장 안 하면 날짜를 바꿀 때 봉사표 값으로 돌아가요.</small>`}
+function dutyGrid(){return `<label>주일 섬김이 <small>자동 · 날짜마다 한 줄씩</small></label><div class="dg" id="dutyGrid">${dutyRows()}</div>`}
+function dutyRecord(){const rows=[...document.querySelectorAll('#dutyGrid .dr')].map(r=>{const c=['','','','','',''];r.querySelectorAll('[data-dc]').forEach(el=>{c[+el.dataset.dc]=el.value.replace(/\|/g,'/').replace(/\n/g,' ').trim()});return c});
+ const base=new Date(D.date+'T12:00:00'),A=D.dutyA||{},ov=D.dutyOv||(D.dutyOv={});
+ rows.forEach(c=>{const m=+c[0],n=+c[1];if(!m||!n)return;const y=base.getFullYear()+(m<base.getMonth()+1?1:0),k=y+'-'+String(m).padStart(2,'0')+'-'+String(n).padStart(2,'0');
+  if(!A[k])return;const o={};c.forEach((v,j)=>{if(j>1&&v!==(A[k][j]||''))o[j]=v});if(Object.keys(o).length)ov[k]=o;else delete ov[k]});}
+function dutyFromDom(){const rows=[...document.querySelectorAll('#dutyGrid .dr')].map(r=>{const c=['','','','','',''];r.querySelectorAll('[data-dc]').forEach(el=>{c[+el.dataset.dc]=el.value.replace(/\|/g,'/').replace(/\n/g,' ').trim()});return c});D.duty=rows.filter(c=>c.some(x=>x)).map(c=>c.join(' | ')).join('\n')}
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.dc!==undefined){dutyFromDom();save();draw()}});
+document.addEventListener('click',e=>{const t=e.target;if(!t.dataset)return;const g=$('dutyGrid');if(!g)return;
+ if(t.dataset.dsave){dutyFromDom();dutyRecord();save();draw();t.textContent='✅ 저장했어요';setTimeout(()=>{t.textContent='💾 섬김이 고친 것 저장'},1500)}
+ else if(t.dataset.dadd){dutyFromDom();D.duty=(D.duty?D.duty+'\n':'')+' |  |  |  |  | ';g.innerHTML=dutyRows();save();draw();const f=g.querySelectorAll('.dr');const l=f[f.length-1];if(l)l.querySelector('input').focus()}
+ else if(t.dataset.ddel!==undefined){dutyFromDom();const L=lines(D.duty);L.splice(+t.dataset.ddel,1);D.duty=L.join('\n');g.innerHTML=dutyRows();save();draw()}});
 function form(){$('form').innerHTML=`<a href="./index.html#bulletin">‹ 앱으로 돌아가기</a><h1>🌿 주보 만들기</h1>
 ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내용」 파일을 불러오세요.<input type="file" id="imp" accept=".json"></div>'}
 <div class="pick"><label><input type="radio" name="cm" data-color="0" ${cmode==='0'?'checked':''}> ⚫ 흑백 (기존)</label><label><input type="radio" name="cm" data-color="1" ${cmode==='1'?'checked':''}> 🎨 컬러 (계절)</label><label><input type="radio" name="cm" data-color="2" ${cmode==='2'?'checked':''}> ✝ 컬러 (절기)</label></div><div id="feastinfo" class="tip" style="display:none"></div>
@@ -230,7 +253,7 @@ ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내
 <div class="tip"><b>인쇄는 이렇게</b><br>1. 위의 <b>인쇄하기</b>를 누릅니다.<br>2. <b>설정 더보기</b>에서 <b>양면 인쇄</b>를 켭니다. (한 번 켜면 보통 다음에도 그대로예요)<br>3. <b>인쇄</b>를 누르고, 나온 종이를 반으로 접습니다.<label class="fliplab"><input type="checkbox" id="flip" ${flip()?'checked':''}> 뒷면이 거꾸로 나왔어요 (체크하고 다시 인쇄)</label></div>
 <div id="warn"></div><div id="saved" style="color:#0E8F87;margin-top:4px"></div>
 <details open><summary>① 이번 주 예배</summary>${F('date','예배 날짜')}<div class="tip" id="svctip" style="display:none"></div><div class="tip"><span id="automsg">${autoMsg}</span><br><button id="refill">↻ 일정에서 다시 채우기</button></div>${F('no','호수')}${F('songs','찬양 곡 (한 줄에 한 곡)',5)}${F('prayer','대표기도')}${F('special','특송')}${F('text','성경 본문')}${F('page','성경 쪽수')}${F('sermon','설교 제목')}${F('resp','결단과 헌신 찬양')}</details>
-<details open><summary>② 교회 소식</summary>${F('news','소식',12,'● 로 시작하면 제목')}${F('family','늘푸른 가족',3)}${F('bday','이번 주 생일',2,'자동')}${F('duty','주일 섬김이',3,'자동 · 월 | 일 | 기도 | 특송 | 안내/헌금 | 점심')}${F('clean','교회청소')}</details>
+<details open><summary>② 교회 소식</summary>${F('news','소식',12,'● 로 시작하면 제목')}${F('family','늘푸른 가족',3)}${F('bday','이번 주 생일',2,'자동')}${dutyGrid()}${F('clean','교회청소')}</details>
 <details open><summary>③ 4페이지에 올릴 것</summary><div class="pick"><label><input type="radio" name="pm" data-mode="score" ${D.pmode!=='other'?'checked':''}> 🎵 악보</label><label><input type="radio" name="pm" data-mode="other" ${D.pmode==='other'?'checked':''}> 📄 다른 내용</label></div>
 ${D.pmode==='other'?F('stitle','제목')+F('stext','글',8,'● 로 시작하면 소제목')+IMG('other','사진·포스터 (선택)'):IMG('score','악보 사진이나 그림 파일 (복사한 그림은 Ctrl+V로 붙여 넣어도 돼요)')}</details>
 <details><summary>④ 가끔 바꾸는 내용</summary>${F('time','예배 시간')}${F('lead','인도')}${F('open','묵상기도 옆')}${F('team','찬양 담당')}${F('preacher','설교자')}${F('bless','축복기도')}${F('verse','표지 성구',3)}${F('motto','표어')}${F('offer','봉헌 안내',3)}${F('welcome','환영 글',8)}${F('join','새가족 등록 안내',4)}${F('meet','예배 및 모임',10,'제목 | 시간')}${F('servants','섬기는 이들',6,'구분 | 이름')}${F('addr','주소·전화')}${IMG('cover','표지 그림 (선택)')}${IMG('love','새가족 옆 그림 (선택)')}</details>
@@ -381,8 +404,8 @@ function publish(){if(!confirm(D.date+' '+docNm(D.date)+'를 성도앱에 올릴
  location.href='./index.html#bulletin'}
 /* 보기 화면: 4쪽을 차례대로 (표지 → 소식 → 4페이지 → 교회소개) 화면 너비에 맞춰 보여 줘요 */
 function viewScale(){const box=$('pages');if(!box)return;const w=box.clientWidth;box.querySelectorAll('.pg').forEach(p=>{const h=p.firstChild,k=Math.min(1.4,w/h.offsetWidth);h.style.transform=`scale(${k})`;p.style.width=h.offsetWidth*k+'px';p.style.height=h.offsetHeight*k+'px'})}
-function viewMode(){let S,p;try{S=JSON.parse(localStorage.getItem(APP_KEY))}catch(_){}
- p=((S&&S.papers)||[]).find(x=>x.d===VIEW);
+function viewMode(P){let S,p;try{S=JSON.parse(localStorage.getItem(APP_KEY))}catch(_){}
+ p=P||((S&&S.papers)||[]).find(x=>x.d===VIEW);
  document.title='늘푸른교회 '+docNm(VIEW);
  const css=document.createElement('style');css.textContent=`
 #form{display:none}#view{margin:0;padding:0}
@@ -417,7 +440,8 @@ body{background:linear-gradient(160deg,#ffe3ec 0%,#e3efff 50%,#e2f6e6 100%) fixe
 .zoom.on{display:block}.zoom img{display:block;min-width:100%;width:160%;max-width:none;height:auto;margin:0 auto;background:#fff}
 .zoom .x{position:fixed;right:12px;top:12px;z-index:51;padding:10px 16px;border:0;border-radius:20px;background:#fff;color:#6b4fa0;font:inherit;font-weight:800}
 .addr{text-align:center;font-size:13px;color:#8a7fa3;margin-top:4px}.cover .verse{border:0;padding:0}.card .duty{border:0;margin:0;padding:0;display:grid}.pv .addr{padding:0}`;document.head.appendChild(css);
- const top='<a class="back" href="./index.html#app">‹ 앱으로</a>';
+ let top='<a class="back" href="./index.html#app">‹ 앱으로</a>';
+ try{const at=new URLSearchParams(location.search).get('att');if(P&&/^\w{1,60}$/.test(at||''))top='<a class="back" href="./index.html?att='+at+'">📷 성도앱으로 출석하기</a>'}catch(_){}
  if(!p){$('view').innerHTML='<div class="pv">'+top+'<div class="card"><p>아직 올라온 주보가 없어요. 앱을 한 번 열었다가 다시 눌러 주세요.</p></div></div>';return}
  D={...DEF,...p.D};
  const dot=s=>String(s||'').replace(/^\s*♪\s*/,'');
@@ -451,7 +475,14 @@ body{background:linear-gradient(160deg,#ffe3ec 0%,#e3efff 50%,#e2f6e6 100%) fixe
  let x0=null;document.addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
  document.addEventListener('touchend',e=>{if(x0==null||$('zoom').classList.contains('on'))return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<70)return;const cur=Number((document.querySelector('.pg.on')||{dataset:{i:0}}).dataset.i);go(Math.max(0,Math.min(3,cur+(dx<0?1:-1))))});
  go(1)}
-if(VIEW)viewMode();else{document.body.classList.add('edit');autoFill();save();form();draw()}
+/* 보기 진입(2026-12-28 집사님): view=latest 는 입구 QR용(가장 가까운 주보). 이 기기에 성도앱 기록(주보)이 있으면 예전처럼 그걸 보여 주고, 없으면(앱 없는 기기) 서버에서 받아요. 서버는 악보를 그날에만 보내요. */
+function viewEnter(){let L=[];try{L=((JSON.parse(localStorage.getItem(APP_KEY))||{}).papers||[]).filter(x=>x&&x.d&&x.D)}catch(_){}
+ const td=new Date(Date.now()+9*36e5).toISOString().slice(0,10),lat=VIEW==='latest';
+ if(lat&&L.length){const up=L.filter(x=>x.d>=td).sort((a,b)=>a.d<b.d?-1:1)[0];VIEW=(up||L.slice().sort((a,b)=>a.d<b.d?1:-1)[0]).d}
+ if(L.some(x=>x.d===VIEW))return viewMode();
+ const done=P=>{if(P&&P.d)VIEW=P.d;viewMode(P&&P.D?{d:P.d,D:P.D,color:P.color,t:P.t}:undefined)};
+ try{fetch('/api/visit?paper=1'+(lat?'':'&d='+encodeURIComponent(VIEW)),{cache:'no-store'}).then(r=>r.json()).then(done,()=>done()).catch(()=>done())}catch(_){done()}}
+if(VIEW)viewEnter();else{document.body.classList.add('edit');autoFill();save();form();draw()}
 if(!VIEW&&document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}
 </script>
 </body>

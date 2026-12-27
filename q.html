@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>늘푸른교회</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#ffe3ec,#e3efff 50%,#e2f6e6);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#6b4fa0;font-weight:700}</style></head>
+<body><div>🌿 늘푸른교회 · 잠깐만요…</div>
+<script>
+/* 교회 입구 QR 한 장(2026-12-28 집사님): 성도앱 기록이 있는 폰은 출석(앱), 없는 폰은 최신 주보 보기. 악보는 서버가 그 날에만 내려 줘요. */
+(function(){var a=new URLSearchParams(location.search).get('att')||'';a=/^\w{1,60}$/.test(a)?a:'';
+var app=false;try{var S=JSON.parse(localStorage.getItem('npc-test1'));app=!!(S&&S.user&&S.user!=='u7'&&S.user!=='u8')}catch(e){}
+location.replace(app&&a?'./index.html?att='+a:'./jubo.html?view=latest'+(a?'&att='+a:''))})();
+</script>
+<noscript><a href="./jubo.html?view=latest">주보 보기</a></noscript></body></html>

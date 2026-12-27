@@ -1924,7 +1924,7 @@ function dawnStickers(n){const a=A(),base=a.calM||today().slice(0,7),y=Number(ba
  if(t.closest('#calPrev')||t.closest('#calNext')){const a=A(),base=a.calM||today().slice(0,7);const d=new Date(Number(base.slice(0,4)),Number(base.slice(5))-1+(t.closest('#calNext')?1:-1),1);a.calM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');a.calD=null;keep();return}})})();
 /* 출석 방식(2026-12-20): 'btn'=「참석하셨습니까?」 버튼, 'both'=둘 다, 'qr'=입구 QR. 정하지 않으면 2027-01-01부터 QR만 */
 const attMode=()=>S.attMode||(today()>='2027-01-01'?'qr':'btn');
-const attQrUrl=()=>(location.protocol.startsWith('http')?location.origin:'https://neulpureun-app.vercel.app')+'/?att='+(S.attCode||'');
+const attQrUrl=()=>(location.protocol.startsWith('http')?location.origin:'https://neulpureun-app.vercel.app')+'/q.html?att='+(S.attCode||'');
 function attQrDone(text){const m=/[?&]att=(\w+)/.exec(text||'');if(!m){alertMsg('출석 QR이 아니에요. 교회 입구의 출석 QR을 찍어 주세요.');return true}
  if(me().role==='guest')return false;
  if(attMode()==='btn'){alertMsg('QR 출석은 아직 켜지지 않았어요. 홈의 「교회에서 참석」을 눌러 주세요.');return true}
