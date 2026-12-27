@@ -114,10 +114,10 @@ module.exports = async (req, res) => {
       P.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : ORD.indexOf(sv(a)) - ORD.indexOf(sv(b)));
       out.praise = P.slice(0, 3).map(x => ({ date: x.date, svc: sv(x).slice(0, 20), items: x.items.slice(0, 12).map(it => ({ t: String((it && it.t) || '').replace(/\(참고 영상\)/g, '').trim().slice(0, 80), id: /^[\w-]{11}$/.test(String((it && it.id) || '')) ? it.id : '' })).filter(it => it.t) })).filter(x => x.items.length);
     } catch (e) {}
-    // 특송: 올릴 때 「🌐 홈페이지에도 보이기」를 켠 것만, 최신 3개(유튜브 번호·날짜·예배만, 부른 분 이름은 안 보냄) (2026-12-28)
+    // 특송: 올릴 때 「🌐 홈페이지에도 보이기」를 켠 것만, 최신 30개(유튜브 번호·날짜·예배만, 부른 분 이름은 안 보냄) (2026-12-28)
     try {
       const SPN = { sun: '주일오전예배', sunpm: '주일 오후 다음세대 예배', wed: '수요저녁예배', fri: '금요기도회', dawn: '새벽기도회', xmas: '성탄 예배', eve: '송구영신 예배' };
-      out.sp = (Array.isArray(j[0] && j[0].sp) ? j[0].sp : []).filter(x => x && x.web === true && /^[\w-]{11}$/.test(String(x.id || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 3).map(x => ({ id: x.id, d: x.d, svc: SPN[x.svc] || '' }));
+      out.sp = (Array.isArray(j[0] && j[0].sp) ? j[0].sp : []).filter(x => x && x.web === true && /^[\w-]{11}$/.test(String(x.id || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 30).map(x => ({ id: x.id, d: x.d, svc: SPN[x.svc] || '' }));
     } catch (e) {}
     TEXT.forEach(k => { if (typeof v[k] === 'string') out[k] = v[k].slice(0, 1500); });
     // 인스타: @아이디 또는 instagram.com 주소만 받아서 아이디만 뽑아 안전한 주소로 다시 만들어요
