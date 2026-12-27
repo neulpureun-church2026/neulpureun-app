@@ -159,6 +159,7 @@ fetch("/api/visit?paper=1&probe=1").then(function(r){return r.json()}).then(func
 .fx i:nth-child(n+11){margin-left:5%;animation-duration:1.4s}.fx.snow i:nth-child(n+11){animation-duration:11s;width:5px;height:5px}
 @keyframes rn{to{transform:translate(-16px,620px)}}@keyframes sn{50%{transform:translate(18px,300px)}100%{transform:translate(-8px,620px)}}@keyframes sg{to{opacity:.6}}
 @media(max-width:600px){.hero{min-height:540px}.hero .txt{padding:30px 18px 260px}.hero .art{top:auto;height:320px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}.quick{margin-top:-28px}.hero h1{font-size:34px}}
+@media(min-width:601px){.hero.xt .art{object-position:right top}}
 /* 글씨가 그림 안에 들어 있는 절기 그림(fz): 겹치는 글을 숨기고 그림 전체를 보여요 */
 .hero.fz{min-height:min(56.25vw,700px)}.hero.fz::before{display:none}.hero.fz .art{object-position:center top}
 .hero.fz .txt{position:absolute;left:0;right:0;bottom:78px;padding:0 18px}.hero.fz .txt .eyebrow,.hero.fz .txt h1,.hero.fz .txt .sub{display:none}
@@ -462,7 +463,7 @@ const IMG={spring:'spring',summer:'summer',autumn:'autumn',winter:'winter',xmas:
 const HAVE=['spring','summer','autumn','winter','xmas','easter','thanks','newyear','passion','mak'];/* 추수감사절 그림이 오면 'thanks'를 넣어요 */
 function draw(m,fe){const s=SEASON(m),p=PAL[s];document.querySelector('.hero').style.setProperty('--sky',p.sky);
  const k=fe&&IMG[fe]&&HAVE.includes(IMG[fe])?IMG[fe]:IMG[s];
- document.querySelector('.hero').classList.toggle('fz',['thanks','passion','easter','newyear','mak'].includes(k));const im=$('art'),src='hero/'+k+'.jpg';if(!im.src.endsWith(src)){im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.src=src}
+ document.querySelector('.hero').classList.toggle('xt',k==='xmas');document.querySelector('.hero').classList.toggle('fz',['thanks','passion','easter','newyear','mak'].includes(k));const im=$('art'),src='hero/'+k+'.jpg';if(!im.src.endsWith(src)){im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.src=src}
  $('season').textContent=fe?(fe==='newyear'&&new Date().getDate()>3?'🌅 새해 복 많이 받으세요. 새 소망으로 함께 출발해요':FEAST[fe]):p.label}
 /* ---- 날씨 ---- */
 const KIND=c=>c==null?'':c<=1?'sun':c<=3?'cloud':c<=48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'rain':'rain';
