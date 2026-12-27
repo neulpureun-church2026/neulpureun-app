@@ -156,13 +156,32 @@ html{scroll-padding-top:120px}
   <a class="qb" href="#ask"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>문의</a>
  </div>
 </section>
-<script>(function(){var q=document.querySelector(".quick"),a=[].slice.call(q.querySelectorAll(".qb")),t=a.map(function(x){return document.querySelector(x.getAttribute("href"))}),s=document.createElement("i");q.parentNode.insertBefore(s,q);function f(){var r=s.getBoundingClientRect().top,k=-1,y=window.scrollY+150;q.classList.toggle("stk",r<=64);t.forEach(function(e,i){if(e&&e.getBoundingClientRect().top+window.scrollY<=y)k=i});a.forEach(function(x,i){x.classList.toggle("on",i===k&&q.classList.contains("stk"))})}addEventListener("scroll",f,{passive:true});addEventListener("resize",f);f()})();</script>
+<script>document.addEventListener("DOMContentLoaded",function(){
+var q=document.querySelector(".quick"),a=[].slice.call(q.querySelectorAll(".qb")),s=document.createElement("i"),map={"g-about":"about","g-sermon":"sermon","g-life":"life","ask":"ask"},cur="";
+q.parentNode.insertBefore(s,q);
+/* 묶음 나누기: 제목 줄(.gh) 뒤부터 다음 제목 줄 전까지, 문의 칸은 따로 */
+var hs=[].slice.call(document.querySelectorAll(".gh")),G={};
+hs.forEach(function(g){var k=map[g.id],n=g;while(n){if(n!==g&&(n.classList.contains("gh")||n.id==="ask"))break;if(n.tagName!=="STYLE"&&n.tagName!=="SCRIPT"){n.setAttribute("data-g",k);}n=n.nextElementSibling}});
+var ask=document.getElementById("ask");if(ask)ask.setAttribute("data-g","ask");
+function tabOf(el){var n=el;while(n&&n!==document.body){if(n.getAttribute&&n.getAttribute("data-g"))return n.getAttribute("data-g");n=n.parentNode}return ""}
+function show(k){cur=k;document.body.setAttribute("data-tab",k);a.forEach(function(x){x.classList.toggle("on",map[x.getAttribute("href").slice(1)]===k)})}
+function go(k,el){show(k);var t=(el||document.querySelector('[data-g="'+k+'"]')),y=t.getBoundingClientRect().top+window.scrollY-(q.offsetHeight+70);var top=s.getBoundingClientRect().top+window.scrollY;window.scrollTo(0,Math.max(y,0))}
+a.forEach(function(x){x.addEventListener("click",function(e){var id=x.getAttribute("href").slice(1),k=map[id];e.preventDefault();var t=document.getElementById(id);show(k);setTimeout(function(){var y=t.getBoundingClientRect().top+window.scrollY-(64+54+10);window.scrollTo({top:Math.max(y,0),behavior:"smooth"})},30)})});
+/* 다른 곳에서 온 #링크(예배 시간 등)도 맞는 묶음을 열어 줘요 */
+document.addEventListener("click",function(e){var l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l||l.classList.contains("qb"))return;var id=l.getAttribute("href").slice(1),t=id&&document.getElementById(id);if(!t)return;var k=tabOf(t);if(k&&k!==cur){e.preventDefault();show(k);setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"})},30)}},true);
+function f(){q.classList.toggle("stk",s.getBoundingClientRect().top<=64)}addEventListener("scroll",f,{passive:true});addEventListener("resize",f);f();
+var hk=location.hash&&document.getElementById(location.hash.slice(1));show(hk&&tabOf(hk)||"about");
+if(hk){setTimeout(function(){hk.scrollIntoView()},300)}
+window.__tab=show;
+});</script>
 
 <style>
 .quick{position:relative;z-index:3;margin-top:-56px}
 .qg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .qb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:18px;text-decoration:none;font-weight:700;font-size:15px;min-height:96px;box-shadow:0 4px 14px rgba(20,60,50,.06)}
 .qb .ic{width:26px;height:26px}.qb:hover{border-color:var(--g)}
+body[data-tab="about"] [data-g]:not([data-g="about"]),body[data-tab="sermon"] [data-g]:not([data-g="sermon"]),body[data-tab="life"] [data-g]:not([data-g="life"]),body[data-tab="ask"] [data-g]:not([data-g="ask"]){display:none!important}
+.quick.stk .qb.on{background:var(--g,#1f8a70);color:#fff}.quick.stk .qb.on .ic{stroke:#fff}.qb.on{background:#e9f6f3;border-color:var(--g)}
 .quick{position:sticky;top:64px;z-index:19}.quick.stk{background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 3px 10px rgba(20,60,50,.08);margin-top:0;padding-top:8px;padding-bottom:8px}
 .quick.stk .qb{min-height:44px;flex-direction:row;font-size:14.5px;border-radius:12px;box-shadow:none}.quick.stk .qb .ic{display:none}.qb.on{background:#e9f6f3;border-color:var(--g)}
 @media(max-width:860px){.qg{gap:8px}.qb{min-height:76px;font-size:14.5px;border-radius:14px;gap:4px;padding:0 2px}.qb .ic{width:24px;height:24px}}
