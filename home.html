@@ -144,6 +144,7 @@ fetch("/api/visit?paper=1&probe=1").then(function(r){return r.json()}).then(func
 <style>
 .hero{position:relative;overflow:hidden;min-height:460px;background:var(--sky,#eaf4f1)}
 .hero .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right bottom;transition:opacity .6s}
+@media(min-width:601px){.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(247,252,250,.93) 0,rgba(247,252,250,.82) 32%,rgba(247,252,250,0) 64%)}}
 .hero .txt{position:relative;z-index:2;padding:54px 18px 170px}[hidden]{display:none!important}
 .eyebrow{font-size:12px;letter-spacing:.32em;color:#4f6a62;margin:0 0 12px}
 .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.15;margin:0 0 14px;letter-spacing:-.03em;color:#16302a;max-width:12em;word-break:keep-all}
@@ -158,6 +159,10 @@ fetch("/api/visit?paper=1&probe=1").then(function(r){return r.json()}).then(func
 .fx i:nth-child(n+11){margin-left:5%;animation-duration:1.4s}.fx.snow i:nth-child(n+11){animation-duration:11s;width:5px;height:5px}
 @keyframes rn{to{transform:translate(-16px,620px)}}@keyframes sn{50%{transform:translate(18px,300px)}100%{transform:translate(-8px,620px)}}@keyframes sg{to{opacity:.6}}
 @media(max-width:600px){.hero{min-height:540px}.hero .txt{padding:30px 18px 260px}.hero .art{top:auto;height:320px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22%);mask-image:linear-gradient(to bottom,transparent 0,#000 22%)}.quick{margin-top:-28px}.hero h1{font-size:34px}}
+/* 글씨가 그림 안에 들어 있는 절기 그림(fz): 겹치는 글을 숨기고 그림 전체를 보여요 */
+.hero.fz{min-height:min(56.25vw,700px)}.hero.fz::before{display:none}.hero.fz .art{object-position:center top}
+.hero.fz .txt{position:absolute;left:0;right:0;bottom:78px;padding:0 18px}.hero.fz .txt .eyebrow,.hero.fz .txt h1,.hero.fz .txt .sub{display:none}
+@media(max-width:600px){.hero.fz{min-height:0;display:flex;flex-direction:column}.hero.fz .art{position:relative;inset:auto;top:auto;height:auto;aspect-ratio:16/9;-webkit-mask-image:none;mask-image:none;order:2}.hero.fz .txt{position:relative;bottom:auto;order:1;padding:16px 18px 12px}.hero.fz~.quick{margin-top:12px}}
 </style>
 <section class="hero" id="top">
  <img class="art" id="art" alt="" decoding="async">
@@ -457,7 +462,7 @@ const IMG={spring:'spring',summer:'summer',autumn:'autumn',winter:'winter',xmas:
 const HAVE=['spring','summer','autumn','winter','xmas','easter','thanks','newyear','passion','mak'];/* 추수감사절 그림이 오면 'thanks'를 넣어요 */
 function draw(m,fe){const s=SEASON(m),p=PAL[s];document.querySelector('.hero').style.setProperty('--sky',p.sky);
  const k=fe&&IMG[fe]&&HAVE.includes(IMG[fe])?IMG[fe]:IMG[s];
- const im=$('art'),src='hero/'+k+'.jpg';if(!im.src.endsWith(src)){im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.src=src}
+ document.querySelector('.hero').classList.toggle('fz',['thanks','passion','easter','newyear','mak'].includes(k));const im=$('art'),src='hero/'+k+'.jpg';if(!im.src.endsWith(src)){im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.src=src}
  $('season').textContent=fe?(fe==='newyear'&&new Date().getDate()>3?'🌅 새해 복 많이 받으세요. 새 소망으로 함께 출발해요':FEAST[fe]):p.label}
 /* ---- 날씨 ---- */
 const KIND=c=>c==null?'':c<=1?'sun':c<=3?'cloud':c<=48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'rain':'rain';
