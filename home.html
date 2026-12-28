@@ -395,6 +395,7 @@ body[data-tab="about"] [data-g]:not([data-g="about"]),body[data-tab="sermon"] [d
 #firstRows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:600px){#firstRows{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(min-width:961px){#firstRows{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kr{margin-top:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#fff8ec,#f4faf7);border:1px solid #e3ece6}.kr b{display:block;font-size:15.5px;margin-bottom:4px}.kr b::before{content:'👶 '}.kr p{margin:0;font-size:14.5px;line-height:1.6;color:#3b4d46;word-break:keep-all}.kr img{display:block;width:100%;margin-top:10px;border-radius:12px}
+.hpp{position:fixed;inset:0;z-index:9000;background:rgba(10,20,18,.62);display:flex;align-items:center;justify-content:center;padding:18px}.hpc{width:100%;max-width:420px;max-height:88vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.35)}.hpc img{display:block;width:100%}.hpc .hpb{padding:16px 18px 6px}.hpc h3{margin:0 0 6px;font-size:19px;word-break:keep-all}.hpc p{margin:0;font-size:15px;line-height:1.65;color:#33443f;white-space:pre-line;word-break:keep-all}.hpc .hpa{display:flex;gap:8px;padding:14px 18px 18px}.hpc .hpa a,.hpc .hpa button{flex:1;min-height:46px;border-radius:12px;border:0;font:inherit;font-size:15px;font-weight:700;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}.hpc .hpk{background:var(--g,#0E8F87);color:#fff}.hpc .hpl{background:#eef7f4;color:#0f766e}
 .fr{background:var(--soft);border-radius:14px;padding:14px 10px;text-align:center}.fr .ic{width:28px;height:28px;margin:0 auto 4px;display:block}.fr b{display:block;font-size:15px}.fr span{display:block;font-size:14.5px;color:var(--mute);word-break:keep-all;line-height:1.45;margin-top:2px}
 #moreP{margin:0 0 14px;color:#33443f;word-break:keep-all}
 </style>
@@ -486,6 +487,15 @@ const FIC={dress:'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-2 3-4 3S8 5 8
 /* 목사님 말씀: 4줄까지만 보이고, 더 길면 「더 보기」로 펼쳐요 */
 function pmFit(){const b=$('pmMore'),p=$('pmP'),m=$('pm');if(!b||!p||!m)return;b.onclick=()=>{const o=m.classList.toggle('open');pmFit();if(!o)m.scrollIntoView({block:'nearest'})};const o=m.classList.contains('open');b.textContent=o?'접기 ▴':'더 보기 ▾';if(o){b.hidden=false;return}requestAnimationFrame(()=>{b.hidden=p.scrollHeight<=p.clientHeight+2})}
 (function(){var i=new Image();i.onload=function(){var e=document.getElementById('krPic');if(e){e.src=i.src;e.hidden=false}};i.src='photos/kidsroom.jpg'})();
+/* 팝업 공지(2026-12-29): 앱에서 「교회 전체」로 올린 팝업이 기간 안이면 홈페이지에도 한 번 떠요. 확인을 누르면 그날은 안 떠요 */
+function hpop(L){if(EDIT||!L||!L.length)return;var day=new Date(Date.now()+324e5).toISOString().slice(0,10),seen={};try{seen=JSON.parse(localStorage.getItem('hp-pop')||'{}')}catch(_){}
+ var Q=L.filter(function(x){return seen[x.id]!==day});if(!Q.length)return;
+ (function next(){var x=Q.shift();if(!x)return;if(document.getElementById('inv')&&document.getElementById('inv').className!=='out'){setTimeout(function(){Q.unshift(x);next()},1500);return}
+  var o=document.createElement('div');o.className='hpp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');var c=document.createElement('div');c.className='hpc';
+  if(x.img){var im=document.createElement('img');im.src=x.img;im.alt=x.t||'공지';c.append(im)}
+  if(x.t||x.b){var bd=document.createElement('div');bd.className='hpb';if(x.t){var h=document.createElement('h3');h.textContent=x.t;bd.append(h)}if(x.b){var p=document.createElement('p');p.textContent=x.b;bd.append(p)}c.append(bd)}
+  var ac=document.createElement('div');ac.className='hpa';if(x.l){var a=document.createElement('a');a.className='hpl';a.href=x.l;a.target='_blank';a.rel='noopener';a.textContent='자세히 보기';ac.append(a)}
+  var k=document.createElement('button');k.type='button';k.className='hpk';k.textContent='확인';var done=function(){seen[x.id]=day;try{localStorage.setItem('hp-pop',JSON.stringify(seen))}catch(_){}o.remove();next()};k.onclick=done;o.onclick=function(e){if(e.target===o)done()};ac.append(k);c.append(ac);o.append(c);document.body.appendChild(o)})()}
 function fill(v){invFill(v);$('slogan').innerHTML=T(v,'slogan').split('\n').map(x=>x.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')).join('<br>');
  $('helloT').textContent=T(v,'hello');
  const R=[['옷차림','dress'],['주차','parking'],['아이와 함께','kids'],['점심','lunch']].filter(x=>T(v,x[1]));
@@ -584,7 +594,7 @@ if(EDIT){/* 미리보기 칸: 저장하기 전 글을 앱이 보내 주는 대�
  addEventListener('message',e=>{if(e.origin!==location.origin&&location.protocol!=='file:')return;const d=e.data;if(!d||typeof d!=='object')return;
   if(d.__inv===1){if(!$('inv')||$('inv').className==='out'){window.__inv.open(true);invBy('○○○ 집사님')}}else if(d.__inv===0)window.__inv.close(true);fill(Object.assign({},FALL,d))});
  if(parent!==window)parent.postMessage('visit-ready','*')}
-else{fetch('/api/visit').then(r=>r.json()).then(v=>{fill(Object.assign({},FALL,v));praise(v.praise);SM=v.sm||{};if(LASTV)vids(LASTV);sp(v.sp);hs(v.hs)}).catch(()=>{});
+else{fetch('/api/visit').then(r=>r.json()).then(v=>{fill(Object.assign({},FALL,v));praise(v.praise);SM=v.sm||{};if(LASTV)vids(LASTV);sp(v.sp);hs(v.hs);setTimeout(function(){hpop(v.pop)},800)}).catch(()=>{});
  /* 초대장에 보낸 분 이름: 그 성도가 앱에서 이름을 보이게 둔 때에만 서버가 이름 한 줄을 줘요(없으면 이름 없이 보여요) */
  if($('inv')){const c=(new URLSearchParams(location.search).get('r')||'').toLowerCase();if(/^[a-z0-9]{5,8}$/.test(c))fetch('/api/visit?inv='+c).then(r=>r.json()).then(j=>invBy(j&&j.by)).catch(()=>{})}}
 fetch('/api/videos').then(r=>r.json()).then(d=>{if(d&&d.videos&&d.videos.length)vids(d.videos)}).catch(()=>{});
