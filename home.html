@@ -294,7 +294,8 @@ body[data-tab="about"] [data-g]:not([data-g="about"]),body[data-tab="sermon"] [d
 <div class="w gh" id="g-life"><h2>교회생활</h2><p>처음 오시는 분과 성도를 위한 안내</p></div>
 <section class="w two">
  <div class="card" id="first"><h2><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.8-3.5 3-5.5 6-5.5s5.2 2 6 5.5M15 15c2.5 0 4.5 1.5 5.5 4.5"/></svg>처음 오시는 날, 이렇게 준비하세요</h2>
-  <div id="firstRows"></div></div>
+  <div id="firstRows"></div>
+  <div class="kr" id="kr"><b>아이와 함께 예배드리는 공간이 있어요</b><p>아이와 함께 예배드릴 수 있는 공간이 마련되어 있어요. 아이 걱정 없이 편안한 마음으로 오세요.</p><img id="krPic" alt="아이와 함께 예배드리는 공간" loading="lazy" hidden></div></div>
  <div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg><span id="moreT">새가족 안내</span></h2><p id="moreP"></p><a class="btn l" href="#ask" data-ask="처음 방문·새가족" style="width:100%">새가족 안내 문의</a></div>
 </section>
 <section class="w insta" id="igSec" hidden><div class="card igc"><div class="igt"><h2><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>교회 인스타그램 소식</h2><p>예배와 모임 소식을 인스타그램에 올려요. 사진을 누르면 크게 볼 수 있어요.</p><a class="btn l" id="igMore" href="https://www.instagram.com/" target="_blank" rel="noopener" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg>인스타그램에서 더 보기</a></div>
@@ -393,6 +394,7 @@ body[data-tab="about"] [data-g]:not([data-g="about"]),body[data-tab="sermon"] [d
 .mapart{height:120px;border-radius:12px;margin-bottom:14px;background:#eef4f1}
 #firstRows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:600px){#firstRows{grid-template-columns:repeat(2,minmax(0,1fr))}} @media(min-width:961px){#firstRows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kr{margin-top:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#fff8ec,#f4faf7);border:1px solid #e3ece6}.kr b{display:block;font-size:15.5px;margin-bottom:4px}.kr b::before{content:'👶 '}.kr p{margin:0;font-size:14.5px;line-height:1.6;color:#3b4d46;word-break:keep-all}.kr img{display:block;width:100%;margin-top:10px;border-radius:12px}
 .fr{background:var(--soft);border-radius:14px;padding:14px 10px;text-align:center}.fr .ic{width:28px;height:28px;margin:0 auto 4px;display:block}.fr b{display:block;font-size:15px}.fr span{display:block;font-size:14.5px;color:var(--mute);word-break:keep-all;line-height:1.45;margin-top:2px}
 #moreP{margin:0 0 14px;color:#33443f;word-break:keep-all}
 </style>
@@ -483,6 +485,7 @@ const T=(v,k)=>String(v[k]||'').trim();
 const FIC={dress:'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-2 3-4 3S8 5 8 3Z"/>',parking:'<path d="M5 17V11l2-5h10l2 5v6M5 17h14M5 17v2M19 17v2M7 13h1M16 13h1"/>',kids:'<circle cx="12" cy="9" r="5"/><path d="M10 9h.01M14 9h.01M10 11.5c1 .8 3 .8 4 0M8 20c1-3 2.5-4 4-4s3 1 4 4"/>',lunch:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 6 0 8v10"/>'};
 /* 목사님 말씀: 4줄까지만 보이고, 더 길면 「더 보기」로 펼쳐요 */
 function pmFit(){const b=$('pmMore'),p=$('pmP'),m=$('pm');if(!b||!p||!m)return;b.onclick=()=>{const o=m.classList.toggle('open');pmFit();if(!o)m.scrollIntoView({block:'nearest'})};const o=m.classList.contains('open');b.textContent=o?'접기 ▴':'더 보기 ▾';if(o){b.hidden=false;return}requestAnimationFrame(()=>{b.hidden=p.scrollHeight<=p.clientHeight+2})}
+(function(){var i=new Image();i.onload=function(){var e=document.getElementById('krPic');if(e){e.src=i.src;e.hidden=false}};i.src='photos/kidsroom.jpg'})();
 function fill(v){invFill(v);$('slogan').innerHTML=T(v,'slogan').split('\n').map(x=>x.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')).join('<br>');
  $('helloT').textContent=T(v,'hello');
  const R=[['옷차림','dress'],['주차','parking'],['아이와 함께','kids'],['점심','lunch']].filter(x=>T(v,x[1]));
