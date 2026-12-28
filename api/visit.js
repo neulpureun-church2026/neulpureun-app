@@ -36,7 +36,8 @@ module.exports = async (req, res) => {
       // 열어 두는 시간(한국 시간, 집사님 2026-12-28): 주일·성탄은 오전 10시~오후 2시, 송구영신(12/31)은 저녁 8시~자정. 시간이 지나면 같은 날이어도 닫아요.
       const kn = new Date(Date.now() + 9 * 3600e3), hm = kn.getUTCHours() * 60 + kn.getUTCMinutes();
       const WIN = day.slice(5) === '12-31' ? [1200, 1440, '저녁 8시~자정'] : [600, 840, '오전 10시~오후 2시'];
-      const inWin = hm >= WIN[0] && hm < WIN[1];
+      const svcDay = new Date(day + 'T00:00:00Z').getUTCDay() === 0 || ['12-25', '12-31'].includes(day.slice(5)); // 주일·성탄·송구영신에만 열어요 (집사님 2026-12-28: 평일에는 성도도 안 보이게)
+      const inWin = svcDay && hm >= WIN[0] && hm < WIN[1];
       if (q.probe !== undefined) return res.status(200).json({ open: inWin && (L.some(x => x.d === day) || BL.some(x => x.d === day)), w: WIN[2] });
       const p = inWin ? L.find(x => x.d === day && (!want || want === day)) : null;
       // 사진으로 올린 한 장짜리 주보·순서지(bulPics)도 당일에만 보여요(집사님 2026-12-28).
