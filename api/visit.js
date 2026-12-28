@@ -132,7 +132,7 @@ module.exports = async (req, res) => {
     // 설교 요약 카드: 「홈페이지에도 보이기」가 켜진 것만, 최신 40개(본문·제목·설명) (2026-12-28)
     try {
       const SM = j[0] && j[0].sm && typeof j[0].sm === 'object' ? j[0].sm : {}, c = (t, n) => String(t || '').replace(/[<>]/g, '').slice(0, n);
-      out.sm = Object.keys(SM).filter(k => /^[\w-]{11}$/.test(k) && SM[k] && SM[k].web !== false).sort((a, b) => (SM[b].ts || 0) - (SM[a].ts || 0)).slice(0, 40).reduce((o, k) => { o[k] = { bb: c(SM[k].bb, 40), t: c(SM[k].t, 40), one: c(SM[k].one, 50) }; return o }, {});
+      out.sm = Object.keys(SM).filter(k => /^[\w-]{11}$/.test(k) && SM[k] && SM[k].web !== false).sort((a, b) => (SM[b].ts || 0) - (SM[a].ts || 0)).slice(0, 40).reduce((o, k) => { o[k] = { bb: c(SM[k].bb, 40), t: c(SM[k].t, 40), one: c(SM[k].one, 150) }; return o }, {});
     } catch (e) {}
     TEXT.forEach(k => { if (typeof v[k] === 'string') out[k] = v[k].slice(0, 1500); });
     // 인스타: @아이디 또는 instagram.com 주소만 받아서 아이디만 뽑아 안전한 주소로 다시 만들어요
