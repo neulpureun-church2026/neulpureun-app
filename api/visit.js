@@ -108,7 +108,7 @@ module.exports = async (req, res) => {
     } catch (e) { return res.status(200).json({ error: true }); }
   }
   try {
-    const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=v:data->visit,pm:data->pmsg,pr:data->praise,sp:data->spVids,hs:data->hpSerm', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+    const r = await fetch(SB + '/rest/v1/app_state?id=eq.main&select=v:data->visit,pm:data->pmsg,pr:data->praise,sp:data->spVids,hs:data->hpSerm,sm:data->sumry', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
     const j = await r.json(), v = (j[0] && j[0].v) || {}, out = {};
     // 목사님 말씀: 목사님이 「🌐 홈페이지에도 보이기」를 켠 말씀 중 가장 최근 것 하나만(2026-12-22)
     try { const pm = (Array.isArray(j[0] && j[0].pm) ? j[0].pm : []).find(x => x && x.web === true && x.title); if (pm) out.pm = { title: String(pm.title).slice(0, 80), text: String(pm.body || '').slice(0, 4000), verse: String(pm.verse || '').slice(0, 300), ref: String(pm.refLabel || '').slice(0, 40), date: String(pm.date || '').slice(0, 10) }; } catch (e) {}
@@ -122,11 +122,16 @@ module.exports = async (req, res) => {
     // 특송: 올릴 때 「🌐 홈페이지에도 보이기」를 켠 것만, 최신 30개(유튜브 번호·날짜·예배만, 부른 분 이름은 안 보냄) (2026-12-28)
     try {
       const SPN = { sun: '주일오전예배', sunpm: '주일 오후 다음세대 예배', wed: '수요저녁예배', fri: '금요기도회', dawn: '새벽기도회', xmas: '성탄 예배', eve: '송구영신 예배' };
-      out.sp = (Array.isArray(j[0] && j[0].sp) ? j[0].sp : []).filter(x => x && x.web === true && /^[\w-]{11}$/.test(String(x.id || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 30).map(x => ({ id: x.id, d: x.d, svc: SPN[x.svc] || '' }));
+      out.sp = (Array.isArray(j[0] && j[0].sp) ? j[0].sp : []).filter(x => x && x.web !== false && /^[\w-]{11}$/.test(String(x.id || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 100).map(x => ({ id: x.id, d: x.d, svc: SPN[x.svc] || '' }));
     } catch (e) {}
     // 홈페이지 전용 주일 설교: 집사님·목사님이 붙여 넣은 일부 공개 영상만, 최신 30개(번호·날짜·제목만) (2026-12-28)
     try {
       out.hs = (Array.isArray(j[0] && j[0].hs) ? j[0].hs : []).filter(x => x && /^[\w-]{11}$/.test(String(x.id || '')) && /^\d{4}-\d{2}-\d{2}$/.test(String(x.d || ''))).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0).slice(0, 30).map(x => ({ id: x.id, d: x.d, t: String(x.t || '').replace(/[<>]/g, '').trim().slice(0, 60) }));
+    } catch (e) {}
+    // 설교 요약 카드: 「홈페이지에도 보이기」가 켜진 것만, 최신 40개(본문·제목·설명) (2026-12-28)
+    try {
+      const SM = j[0] && j[0].sm && typeof j[0].sm === 'object' ? j[0].sm : {}, c = (t, n) => String(t || '').replace(/[<>]/g, '').slice(0, n);
+      out.sm = Object.keys(SM).filter(k => /^[\w-]{11}$/.test(k) && SM[k] && SM[k].web !== false).sort((a, b) => (SM[b].ts || 0) - (SM[a].ts || 0)).slice(0, 40).reduce((o, k) => { o[k] = { bb: c(SM[k].bb, 40), t: c(SM[k].t, 40), one: c(SM[k].one, 50) }; return o }, {});
     } catch (e) {}
     TEXT.forEach(k => { if (typeof v[k] === 'string') out[k] = v[k].slice(0, 1500); });
     // 인스타: @아이디 또는 instagram.com 주소만 받아서 아이디만 뽑아 안전한 주소로 다시 만들어요

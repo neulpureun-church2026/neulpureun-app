@@ -35,7 +35,7 @@ body{font-family:system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;backg
  var to=base+'?r='+(code||'1'),done=false,go=function(){if(done)return;done=true;location.replace(to)};
  try{document.getElementById('go').href=to}catch(_){}
  var id='';try{id=localStorage.getItem('npc-vid')||'';if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,16);localStorage.setItem('npc-vid',id)}}catch(_){id=Math.random().toString(36).slice(2,14)}
- var rc=code;try{if(localStorage.getItem('npc-refown')===rc)rc=''}catch(_){rc=''}
+ var rc=code;try{if(localStorage.getItem('npc-refown')===rc)rc=''}catch(_){}
  var mem=false;try{mem=!!(localStorage.getItem('npc-test1')||localStorage.getItem('npc-acct'))}catch(_){}
  if(P.get('m')==='1')mem=true;/* 성도용 주소(?m=1)는 세지 않아요 */
  if(mem){go();return}
