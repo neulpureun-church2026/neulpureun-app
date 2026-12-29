@@ -258,6 +258,16 @@ body[data-tab="about"] [data-g]:not([data-g="about"]),body[data-tab="sermon"] [d
   <div class="pm" id="pm" hidden><small id="pmL">목사님 말씀</small><b id="pmT"></b><div id="pmV" class="pmv" hidden></div><p id="pmP"></p><button type="button" class="pmm" id="pmMore" hidden>더 보기 ▾</button></div>
  </div>
 </section>
+<style>
+#pvSec{margin-top:18px}.pvc{overflow:hidden}.pvc p{margin:0 0 14px}.pvv{position:relative;border-radius:16px;overflow:hidden;background:#10201c;aspect-ratio:1008/600;max-width:860px;margin:0 auto}
+.pvv video{display:block;width:100%;height:100%;object-fit:cover}.pvv button{position:absolute;inset:0;width:100%;border:0;padding:0;background:rgba(0,0,0,.12);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pvv button i{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(0,0,0,.3)}.pvv button svg{width:32px;height:32px;fill:var(--g);margin-left:4px}.pvv button[hidden]{display:none}
+</style>
+<section class="w" id="pvSec"><div class="card pvc"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>우리는 이렇게 찬양해요</h2>
+ <p>늘푸른교회 예배의 찬양이에요. 함께 찬양해요.</p>
+ <div class="pvv"><video id="pvV" src="praise.mp4" poster="praise-poster.jpg" preload="none" playsinline aria-label="늘푸른교회 찬양 영상 (21초)"></video><button type="button" id="pvB" aria-label="찬양 영상 보기 (21초, 소리가 나와요)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></i></button></div>
+</div></section>
+<script>(function(){var v=document.getElementById("pvV"),b=document.getElementById("pvB");b.onclick=function(){b.hidden=true;v.controls=true;var p=v.play();if(p&&p.catch)p.catch(function(){b.hidden=false;v.controls=false})};v.addEventListener("ended",function(){v.controls=false;v.load();b.hidden=false})})();</script>
 <section class="w about" id="about"><div class="card"><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M8 7h8"/><path d="M5 21h14"/></svg>늘푸른교회가 걸어가는 길</h2>
  <p class="ab-sub">한 영혼을 품고, 말씀과 십자가 위에 서서 함께 자라 가는 교회</p>
  <p class="intro">늘푸른교회는 「기독교한국침례회」에 소속된 정통교단으로, 영혼을 구원하여 예수님을 닮은 제자로 자라나도록 함께 동행하는 교회입니다.</p>
