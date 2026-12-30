@@ -2547,7 +2547,7 @@ function bellItems(){const out=[],mid=S.user;const rs=grps().filter(g=>g.cat==='
  if(chAdminOK())(S.chreq||[]).filter(r=>r.status==='대기').forEach(r=>out.push({k:'c|'+r.id,ic:'👤',t:'정보 변경 요청 · '+esc(r.name),d:Object.keys(r.to).map(k=>(CHF.find(x=>x[0]===k)||[k,k])[1]).join(', '),go:'chreq'}));
  if(['pastor'].includes(me().role)||opAdm())(S.feedback||[]).filter(f=>f.status!=='완료').forEach(f=>out.push({k:'f|'+f.id,ic:'💬',t:'앱 의견 · '+esc(f.by),d:f.text,go:'fb'}));
  {const cut=Date.now()-14*864e5,adm=['pastor'].includes(me().role)||opAdm();(S.feedback||[]).forEach(f=>{if(f.uid===S.user){if(f.seen&&f.seen>cut)out.push({k:'fs|'+f.id+'|'+f.seen,ic:'✔',t:'보내신 의견을 확인했어요',d:esc(String(f.text).slice(0,40)),go:'home'});(f.rp||[]).forEach(c=>{if(c.u!==S.user&&c.ts>cut)out.push({k:'fr|'+f.id+'|'+c.id,ic:'💬',t:'보내신 의견에 답변이 왔어요',d:esc(String(c.text).slice(0,40)),go:'home'})})}else if(adm)(f.rp||[]).forEach(c=>{if(c.u===f.uid&&c.ts>cut&&f.status!=='완료')out.push({k:'fr|'+f.id+'|'+c.id,ic:'💬',t:esc(f.by)+'님이 의견에 이어 말했어요',d:esc(String(c.text).slice(0,40)),go:'fb'})})})}
- out.push({k:'nw|'+PATCH[0][0],ic:'✨',t:'새 기능이 추가됐어요',d:PATCH[0][1][0]+' 외',go:'news'});
+ {const p0=PATCH.find(p=>pLines(p).length);if(p0){const l0=pLines(p0);out.push({k:'nw|'+p0[0],ic:'✨',t:'새 기능이 추가됐어요',d:l0[0]+(l0.length>1?' 외':''),go:'news'})}}
  if(mrOK()){const bo=permBoss(),cut=Date.now()-14*864e5;mrItems().forEach(x=>{if(bo&&!x.ok&&x.u!==S.user&&x.n!==myBase())out.push({k:'mr|'+x.id+'|'+(x.ts||0),ic:'📝',t:'사역 보고 · '+esc(x.n),d:x.done||x.pr||x.plan||x.msg||'새 보고가 올라왔어요',go:'mrep:'+x.id});(x.cm||[]).forEach(c=>{if(c.u!==S.user&&c.ts>cut&&(bo||x.u===S.user||x.n===myBase()))out.push({k:'mrc|'+x.id+'|'+c.id,ic:'💬',t:(c.b?'목사님이':esc(c.by)+'님이')+' 사역 보고에 댓글을 달았어요',d:esc(String(c.text).slice(0,40)),go:'mrep:'+x.id})});if(!bo&&x.ok&&(x.u===S.user||x.n===myBase())&&x.ok>cut)out.push({k:'mro|'+x.id+'|'+x.ok,ic:'✔',t:'목사님이 사역 보고를 확인하셨어요',d:mdTxt(x.d)+' 보고',go:'mrep:'+x.id})})}
  return out}
 function bhsh(t){let h=0;t=String(t||'');for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
@@ -2558,12 +2558,13 @@ function bellNew(){const it=bellItems(),seen=bellSeen();if(!seen){bellSave(it.ma
 document.addEventListener('click',e=>{try{if(typeof S==='undefined'||S.view!=='app')return;const a=A();if(!(a.myOpen||a.bellOpen))return;const t=e.target;if(t.closest&&t.closest('.room-sheet,#myRoomBtn,#bellBtn,.modal,#modal'))return;a.myOpen=false;a.bellOpen=false;render()}catch(_){}});
 function bellSheet(){const nw=A().bellList||[];return `<div class="room-sheet" role="menu"><div class="row-between" style="padding:4px 6px 8px"><b>🔔 새 소식</b><span>${nw.length?`<button class="lnk" id="bellAll" style="margin-right:12px">✔ 모두 읽음</button>`:''}<button class="lnk" id="bellClose">닫기</button></span></div>${nw.length?nw.slice(0,20).map(x=>`<button class="room-it bell-it" data-bgo="${x.go}" data-bk="${esc(x.k)}"><span>${x.ic} <b>${x.t}</b><br><span class="tiny">${esc(String(x.d).slice(0,60))}</span></span></button>`).join(''):'<p class="tiny" style="padding:6px">새 소식이 없습니다. 👍</p>'}</div>`}
 const PATCH=[
+['12/31',[['🧾 기부금영수증 신청: 「나의 방」에서 본인과 미성년 가족 것을 신청해요 (1월에는 홈 화면에도 단추가 보여요)','greq']]],
 ['12/22',[['목사님 말씀을 「🌐 홈페이지에도 보이기」로 교회 홈페이지 인사말 아래에 띄워요','pmweb'],'방 「성도 초대」에서 여러 명을 체크해 한꺼번에 초대해요 (이름 찾기 · 모두 고르기)','🔔 새 소식에 「✔ 모두 읽음」 · 나의 방·새 소식 창은 다른 곳을 누르면 저절로 닫혀요','오늘 날씨가 홈 맨 위에 나와요 (비·눈이 오면 우산·미끄럼 안내)','앱을 열면 하루 한 번, 오늘·내일 일정·내 봉사·생일을 모아 보여 줘요',['💌 성도 안부: 입원·출장·여행 중인 성도에게 맞춤 안부를 넣어요','care']]],
 ['12/22',['큐티 본문도 누르면 형광펜 (성경 탭과 같이 보여요)','구절을 꾹 누르면 📝 메모 쓰기 · 📋 복사 (메모는 내 폰에만 저장, 나만 봐요)']],
 ['12/21',['성경 형광펜 5가지 색 (읽기 화면 위쪽 동그라미)','성경·큐티 구절을 꾹 누르면 그 구절이 복사돼요','소통방 글에 링크·PDF·사진 파일 바로 보기','앱 의견에 확인 표시와 답변','찬양 올리기 글칸에서 오타 고칠 때 커서가 튀지 않아요']],
 ['12/20',['다음세대 공간과 챌린지 개선','출석 QR','주보 「＋ 추가」(그림·글 넣기)','소통방 글에 파일(PDF 등) 올리기']]
 ];
-const PVIS={pmweb:()=>me().role==='pastor'||S.user==='u0',care:()=>careOK(),mrep:()=>mrOK()};
+const PVIS={pmweb:()=>me().role==='pastor'||S.user==='u0',care:()=>careOK(),mrep:()=>mrOK(),greq:()=>grUse()&&GR.on===true};
 const pLines=p=>p[1].filter(x=>typeof x==='string'||(PVIS[x[1]]?PVIS[x[1]]():true)).map(x=>typeof x==='string'?x:x[0]);
 function patchTot(){return PATCH.reduce((n,p)=>n+pLines(p).length,0)}
 function patchNew(){let v=null;try{v=localStorage.getItem('npc-patch-seen')}catch(_){}const t=patchTot();const seen=v===null?t-pLines(PATCH[0]).length:Math.min(+v||0,t);return Math.max(0,t-seen)}
