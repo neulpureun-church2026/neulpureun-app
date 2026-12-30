@@ -37,7 +37,7 @@ grant execute on function give_req_mine() to authenticated;
 
 -- 신청하기. 같은 해 신청이 아직 준비 전이면 새 내용으로 바꿔요.
 create or replace function give_req_add(p_year int, p_name text, p_kids jsonb, p_how text, p_note text) returns json language plpgsql security definer set search_path = public as $$
-declare ac text := my_acct(); vn text; nm text; k jsonb; ks jsonb := '[]'::jsonb; nt text := left(btrim(coalesce(p_note, '')), 500);
+declare old bigint; ac text := my_acct(); vn text; nm text; k jsonb; ks jsonb := '[]'::jsonb; nt text := left(btrim(coalesce(p_note, '')), 500);
 begin
   if auth.uid() is null then return json_build_object('ok', false, 'why', 'login'); end if;
   if ac is not null then select vname into vn from device_auth where uid = auth.uid(); end if;
@@ -52,7 +52,11 @@ begin
   end loop;
   if (nm || ' ' || ks::text || ' ' || nt) ~ '[0-9]{6}[^0-9]{0,3}[0-9]{7}' then return json_build_object('ok', false, 'why', 'jumin'); end if;
   if (select count(*) from give_req where uid = auth.uid() and created_at > now() - interval '1 day') >= 10 then return json_build_object('ok', false, 'why', 'many'); end if;
-  delete from give_req where not done and year = p_year and (uid = auth.uid() or (ac is not null and sure and acct = ac));
+  select id into old from give_req where not done and year = p_year and (uid = auth.uid() or (ac is not null and sure and acct = ac)) order by id desc limit 1;
+  if old is not null then
+    update give_req set uid = auth.uid(), acct = ac, name = nm, sure = ac is not null, kids = ks, how = p_how, note = nullif(nt, ''), created_at = now() where id = old;
+    return json_build_object('ok', true);
+  end if;
   insert into give_req(uid, acct, name, sure, year, kids, how, note) values (auth.uid(), ac, nm, ac is not null, p_year, ks, p_how, nullif(nt, ''));
   return json_build_object('ok', true);
 end $$;
