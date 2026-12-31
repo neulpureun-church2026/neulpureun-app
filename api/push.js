@@ -90,6 +90,16 @@ async function runSched(S, P, out) {
     }
   } catch (e) { out.schedErr = String(e && e.message || e); }
 }
+// 새 기계에서 목사님 로그인(비밀번호) → 목사님 폰에 알림. 저장된 로그인 기록에서만 확인(sql/lock6.sql). 표가 없으면 아무것도 안 해요
+async function notifyPwIn(P, out) {
+  try {
+    if (!SK) return;
+    const r = await fetch(SB + '/rest/v1/acct_pw_log?ok=eq.true&at=gte.' + encodeURIComponent(new Date(Date.now() - 20 * 60e3).toISOString()) + '&select=id,acct,ua&order=id.desc&limit=10', { headers: H });
+    if (!r.ok) return; const L = await r.json(); if (!Array.isArray(L)) return;
+    for (const x of L) { const p = P[x.acct], subs = p && p.on !== 0 ? (p.subs || []) : [];
+      if (subs.length && await once(`pwin|${x.id}`)) out.sent.push(await send(subs, { title: '🔑 목사님 로그인이 있었어요', body: `${String(x.ua || '새 기계').slice(0, 40)} · 본인이 아니면 앱 「나의 방 → 목사님 로그인」에서 모두 로그아웃해 주세요.`, tag: 'npc-pwin', url: './index.html#app' })); }
+  } catch (e) { out.pwErr = String(e && e.message || e); }
+}
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8');
   const q = req.query || {}; let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b) } catch (e) { b = {} } }
@@ -102,6 +112,7 @@ module.exports = async (req, res) => {
     if (q.cron) {
       await notifyJoin(S, P, out); // 요청한 폰이 바로 닫혀도 5분 안에는 알림이 가게
       await runSched(S, P, out); // 예약 메시지
+      await notifyPwIn(P, out); // 목사님 로그인 알림(그 기계가 알리지 않아도 5분 안에)
       const cs = curSvc(S, k);
       if (cs) { // 예배 시간대: 유튜브 라이브 자동 감지
         const y = await ytLive(); out.yt = y.live;
@@ -127,6 +138,8 @@ module.exports = async (req, res) => {
       const v = pasted(S, k, cs), L = S.live && S.live.date === k.ds ? S.live : v ? { title: v.t } : null;
       if (!L) return res.status(200).send('{"ok":false,"why":"no live"}');
       if (subs.length && await once(`live|${k.ds}|${cs.id}`)) out.sent.push(await send(subs, liveMsg(L.title)));
+    } else if (b.type === 'pwin') { // 목사님 비밀번호 로그인 알림
+      await notifyPwIn(P, out);
     } else if (b.type === 'join') { // 새 입장 요청
       await notifyJoin(S, P, out);
     } else if (b.type === 'preq' && b.id) { // 기도·심방·상담 요청 → 담임목사님께만. 내용은 잠금 화면에 안 보이게 종류와 보낸 분만 알려 줌
