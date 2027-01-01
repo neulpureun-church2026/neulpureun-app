@@ -3022,7 +3022,7 @@ function cwCard(){if(cwGuest())return '';const L=cwAll(),q=L[0];if(!q)return '';
 function cwLine(ng){if(cwGuest())return '';const q=cwAll()[0];if(!q||cwMine(q.id)||Date.now()-Date.parse(q.d+'T00:00:00')>7*864e5)return '';return `<button class="cwl" data-cwo="${q.id}"><span aria-hidden="true">🧩</span><b>${ng?'성경 낱말 퀴즈도 풀어 볼까요?':'이번 주 성경 낱말 퀴즈가 나왔어요'}</b><span>풀기 ›</span></button>`}
 function cwDraw(){const b=$('cwBox');if(b)b.innerHTML=cwBody();clearTimeout(CW.t);CW.t=setTimeout(save,700)}
 function cwPut(h,hint){const q=cwGet(CW.id),st=cwSt(q.id),v=st.v,M=cwMap(q),W=q.w[CW.w],C=cwCells(W),c=C[CW.i];if(q.w.some(w=>cwOk(q,w,v)&&cwCells(w).includes(c)))h=M[c];v[c]=h;CW.m='';
- if(cwOk(q,W,v)){const n=q.w.findIndex(w=>!cwOk(q,w,v));if(n<0){if(!st.done)st.done=Date.now();if(!cwGuest()&&S.user!=='u8'){S.cwDone=S.cwDone||{};(S.cwDone[q.id]=S.cwDone[q.id]||{})[S.user]=1}cwDraw();return}CW.m='맞았어요! 👏 남은 낱말 '+q.w.filter(w=>!cwOk(q,w,v)).length+'개';cwPick(q,n);cwDraw();return}
+ if(cwOk(q,W,v)){const o=q.w.map((w,z)=>z).filter(z=>!cwOk(q,q.w[z],v)),n=o.length?(o.find(z=>z>CW.w)??o[0]):-1;if(n<0){if(!st.done)st.done=Date.now();if(!cwGuest()&&S.user!=='u8'){S.cwDone=S.cwDone||{};(S.cwDone[q.id]=S.cwDone[q.id]||{})[S.user]=1}cwDraw();return}CW.m='맞았어요! 👏 남은 낱말 '+q.w.filter(w=>!cwOk(q,w,v)).length+'개';cwPick(q,n);cwDraw();return}
  const e=C.findIndex(x=>!v[x]);if(e<0){CW.m='아직 아니에요. 칸을 눌러 바꿔 보세요.';CW.i=(CW.i+1)%C.length}else CW.i=e;cwDraw()}
 /* 직접 쓰기: 낱말을 통째로 쓰고 확인(한글은 한 칸씩 치면 자판이 꼬여서). 맞으면 다음 문제로 넘어가고 자판은 그대로 둬요 */
 function cwFocus(){const n=$('cwIn');if(n)n.focus({preventScroll:true})}
