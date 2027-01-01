@@ -1,4 +1,4 @@
--- 서버 잠금 6단계: 목사님 로그인(이름+비밀번호를 서버가 확인) + 성도 연락처 분리 (2026-12-31, 집사님 요청)
+-- 서버 잠금 6단계: PC 비밀번호 로그인(목사님·여영호 집사님, 서버가 확인) + 성도 연락처 분리 (2026-12-31, 2027-01-01 집사님 요청)
 -- 먼저 실행돼 있어야 하는 것: lock1 · lock2 · lock3. 여러 번 실행해도 돼요.
 -- 실행만 해서는 지금 앱이 안 바뀌어요. 새 앱을 올린 뒤에 켜져요. 예배 시간·새벽 5시는 피하세요.
 -- 맨 아래에 되돌리기가 있어요.
@@ -49,7 +49,16 @@ alter table acct_pw enable row level security;
 alter table acct_pw_log enable row level security;
 revoke all on acct_pw, acct_pw_log from anon, authenticated;
 grant select on acct_pw_log to service_role;   -- 새 기계 로그인 알림(api/push.js)이 읽어요
-insert into acct_pw(acct, name) values ('u1', '이명선') on conflict (acct) do nothing;
+alter table acct_pw add column if not exists title text;
+create unique index if not exists acct_pw_name on acct_pw(name);
+insert into acct_pw(acct, name, title) values ('u1', '이명선', '목사') on conflict (acct) do update set title = excluded.title;
+-- 여영호 집사님: 이미 「승인된」 본인 기계에서 계정 번호를 찾아 넣어요(승인된 기계가 없으면 안 들어가요 → 승인 뒤 이 파일을 다시 실행)
+insert into acct_pw(acct, name, title)
+  select d.vacct, '여영호', '집사' from device_auth d
+  where d.active and d.vlevel = 'staff' and d.vname like '여영호%' and d.vacct in (select acct from acct_staff)
+    and not exists (select 1 from acct_pw where name = '여영호')
+  order by d.seen_at desc limit 1
+  on conflict (acct) do nothing;
 
 create or replace function pw_mix(p text) returns text language sql immutable set search_path = public, extensions as $$
   select encode(extensions.digest(convert_to(coalesce(p, ''), 'UTF8'), 'sha256'), 'hex')
@@ -65,7 +74,7 @@ begin
   if mine is not null then select * into w from acct_pw where acct = mine; end if;
   return json_build_object('ok', true,
     'names', coalesce((select json_agg(json_build_object('n', name, 'has', hash is not null)) from acct_pw), '[]'::json),
-    'me', case when w.acct is not null then mine end,
+    'me', case when w.acct is not null then mine end, 'my', w.name,
     'pw', d.pw_exp is not null and d.pw_exp > now(), 'exp', d.pw_exp,
     'can_set', w.acct is not null and d.vlevel = 'staff' and d.pw_exp is null,
     'set_at', w.set_at,
@@ -74,7 +83,7 @@ begin
       where x.vacct = mine and x.pw_exp > now()), '[]'::json) end);
 end $$;
 
--- 비밀번호 만들기·바꾸기: 이미 「승인된」 본인 기계(목사님 폰)에서만. 바꾸면 비밀번호로 들어온 기계는 모두 로그아웃돼요.
+-- 비밀번호 만들기·바꾸기: 이미 「승인된」 본인 기계(본인 폰)에서만. 바꾸면 비밀번호로 들어온 기계는 모두 로그아웃돼요.
 create or replace function staff_pw_set(p_pw text) returns json language plpgsql security definer set search_path = public, extensions as $$
 declare a text; p text := coalesce(p_pw, ''); ph text;
 begin
@@ -83,8 +92,8 @@ begin
   if a is null then return json_build_object('ok', false, 'why', 'noperm'); end if;
   if length(p) < 12 or length(p) > 200 then return json_build_object('ok', false, 'why', 'short'); end if;
   if p ~ '^[0-9]+$' or (select count(distinct c) from regexp_split_to_table(lower(p), '') c) < 6 then return json_build_object('ok', false, 'why', 'easy'); end if;
-  -- 늘푸른 / 이명선 (한글은 앱이 영어 자판 글자로 바꿔서 보내요) / 안내할 때 쓴 보기
-  if lower(p) ~ '(smfvnfms|dlaudtjs|neulpureun|forevergreen|password|qwerty|12345|dntksrlckrkawk)' then return json_build_object('ok', false, 'why', 'easy'); end if;
+  -- 늘푸른 / 이명선 / 여영호 (한글은 앱이 영어 자판 글자로 바꿔서 보내요) / 안내할 때 쓴 보기
+  if lower(p) ~ '(smfvnfms|dlaudtjs|dududgh|neulpureun|forevergreen|password|qwerty|12345|dntksrlckrkawk)' then return json_build_object('ok', false, 'why', 'easy'); end if;
   select regexp_replace(coalesce(v.phone, ''), '\D', '', 'g') into ph from app_state s, jsonb_array_elements(coalesce(s.data->'members', '[]'::jsonb)) m
     join member_priv v on v.mid = m->>'id' where s.id = 'main' and m->>'name' = (select name from acct_pw where acct = a) limit 1;
   if length(coalesce(ph, '')) >= 8 and position(right(ph, 8) in regexp_replace(p, '\D', '', 'g')) > 0 then return json_build_object('ok', false, 'why', 'easy'); end if;
@@ -119,7 +128,7 @@ begin
   if d.vacct = w.acct and d.vlevel = 'staff' and d.pw_exp is null and d.active then return json_build_object('ok', true, 'acct', w.acct, 'approved', true); end if;
   e := now() + case when p_long then interval '30 days' else interval '12 hours' end;
   perform set_config('app.da_ok', '1', true);
-  update device_auth set vacct = w.acct, vname = w.name || ' 목사', vlevel = 'staff', verified_at = now(), active = true, pw_exp = e where uid = auth.uid();
+  update device_auth set vacct = w.acct, vname = w.name || coalesce(' ' || w.title, ''), vlevel = 'staff', verified_at = now(), active = true, pw_exp = e where uid = auth.uid();
   return json_build_object('ok', true, 'acct', w.acct, 'exp', e);
 end $$;
 
@@ -144,6 +153,14 @@ begin
   update acct_req set status = '승인', decided_by = auth.uid(), decided_at = now() where uid = p_uid;
   return json_build_object('ok', true);
 end $$;
+
+-- 영수증 신청 목록을 보는 분(최용·여영호): 기한이 지난 비밀번호 로그인은 안 돼요 (give_req.sql과 같음 + 기한 확인)
+create or replace function gr_ok() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from device_auth d where d.uid = auth.uid() and d.vacct = my_acct()
+    and (d.vacct = 'u2' or (d.vname like '여영호%' and d.vacct in (select acct from acct_staff))))
+$$;
+revoke all on function gr_ok() from public, anon;
+grant execute on function gr_ok() to authenticated;
 
 -- ========== 2. 성도 연락처는 따로(여기에만) ==========
 create table if not exists member_priv(
@@ -292,8 +309,11 @@ do $$ declare f text; begin
 end $$;
 notify pgrst, 'reload schema';
 
-select '준비 끝' as 결과, (select count(*) from member_priv where phone is not null) as 옮겨진_연락처, (select hash is not null from acct_pw where acct = 'u1') as 목사님_비밀번호_있음;
+-- 확인: 두 분 이름이 나오고, 「승인된_기계」가 1 이상이면 준비 끝
+select w.name as 이름, w.hash is not null as 비밀번호_있음,
+  (select string_agg(left(d.uid::text, 8) || ' (' || to_char(d.seen_at at time zone 'Asia/Seoul', 'MM/DD HH24:MI') || ')', ', ' order by d.seen_at desc) from device_auth d where d.vacct = w.acct and d.active and d.vlevel = 'staff' and d.pw_exp is null) as 승인된_기계
+from acct_pw w order by w.acct;
 
--- [되돌리기] 문제가 생기면 아래 한 줄만 실행해요: 앱이 연락처 분리와 목사님 로그인을 끄고 예전처럼 돌아가요(옮겨진 연락처는 표에 그대로 남아요)
+-- [되돌리기] 문제가 생기면 아래 한 줄만 실행해요: 앱이 연락처 분리와 PC 비밀번호 로그인을 끄고 예전처럼 돌아가요(옮겨진 연락처는 표에 그대로 남아요)
 --   drop function if exists contact_state(); drop function if exists staff_pw_state(); notify pgrst, 'reload schema';
 -- 다시 켜려면 이 파일을 한 번 더 실행하면 돼요.

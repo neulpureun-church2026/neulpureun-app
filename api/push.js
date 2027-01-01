@@ -90,14 +90,14 @@ async function runSched(S, P, out) {
     }
   } catch (e) { out.schedErr = String(e && e.message || e); }
 }
-// 새 기계에서 목사님 로그인(비밀번호) → 목사님 폰에 알림. 저장된 로그인 기록에서만 확인(sql/lock6.sql). 표가 없으면 아무것도 안 해요
+// 새 기계에서 비밀번호 로그인(목사님·여영호 집사님) → 본인 폰에 알림. 저장된 로그인 기록에서만 확인(sql/lock6.sql). 표가 없으면 아무것도 안 해요
 async function notifyPwIn(P, out) {
   try {
     if (!SK) return;
     const r = await fetch(SB + '/rest/v1/acct_pw_log?ok=eq.true&at=gte.' + encodeURIComponent(new Date(Date.now() - 20 * 60e3).toISOString()) + '&select=id,acct,ua&order=id.desc&limit=10', { headers: H });
     if (!r.ok) return; const L = await r.json(); if (!Array.isArray(L)) return;
     for (const x of L) { const p = P[x.acct], subs = p && p.on !== 0 ? (p.subs || []) : [];
-      if (subs.length && await once(`pwin|${x.id}`)) out.sent.push(await send(subs, { title: '🔑 목사님 로그인이 있었어요', body: `${String(x.ua || '새 기계').slice(0, 40)} · 본인이 아니면 앱 「나의 방 → 목사님 로그인」에서 모두 로그아웃해 주세요.`, tag: 'npc-pwin', url: './index.html#app' })); }
+      if (subs.length && await once(`pwin|${x.id}`)) out.sent.push(await send(subs, { title: '🔑 비밀번호로 PC 로그인이 있었어요', body: `${String(x.ua || '새 기계').slice(0, 40)} · 본인이 아니면 앱 「나의 방 → PC 로그인 비밀번호」에서 모두 로그아웃해 주세요.`, tag: 'npc-pwin', url: './index.html#app' })); }
   } catch (e) { out.pwErr = String(e && e.message || e); }
 }
 module.exports = async (req, res) => {
