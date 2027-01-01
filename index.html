@@ -2475,7 +2475,7 @@ document.addEventListener('click',async e=>{try{const t=e.target&&e.target.close
  if(D.dvdays!==undefined){DV.days=+D.dvdays||14;render();return}
  if(D.dvsearch!==undefined){DV.q=(document.getElementById('dvQ').value||'').trim();render();return}
  if(D.dvok!==undefined){const uid=D.dvok,acct=DV.sel[uid]||(document.querySelector('[data-dvsel="'+uid+'"]')||{}).value;if(!acct){alertMsg('누구인지 먼저 골라 주세요.');return}
-  const u=allUsers().find(x=>x.id===acct);if(!u)return;const lv=USERS.some(x=>x.id===acct)?'staff':'member';
+  const u=allUsers().find(x=>x.id===acct);if(!u)return;const lv=USERS.some(x=>x.id===acct)||PLN2.includes(dvBase(u.name))?'staff':'member';
   confirmBox('승인할까요?',`${D.dvnm||'이 기기'} 요청을 「${u.name}」(으)로 연결해요.${lv==='staff'?' 중요 기기로 묶여요.':''}`,async()=>{const r=await dvRpc('approve_claim',{p_uid:uid,p_acct:acct,p_name:u.name,p_level:lv});if(r.error||(r.data&&r.data.ok===false)){alertMsg('승인하지 못했어요.');return}log('기기 승인: '+u.name);DV.rows=null;dvLoad()},'승인');return}
  if(D.dvact!==undefined){const on=D.dvon==='1',ac=D.dvact;if(USERS.some(x=>x.id===ac)){alertMsg('이 계정은 쉬는 분으로 만들 수 없어요.');return}
   confirmBox(on?'다시 사용할까요?':'쉬는 분으로 표시할까요?',on?'이 분의 기기가 다시 로그인돼요.':'이 분의 기기가 서버 로그인에서 막혀요. 기록은 그대로 남아요.',async()=>{const r=await dvRpc('set_active',{p_acct:ac,p_on:on});if(r.error||(r.data&&r.data.ok===false)){alertMsg('바꾸지 못했어요.');return}DV.devs=null;dvLoad()},on?'다시 사용':'쉬는 분으로')}
