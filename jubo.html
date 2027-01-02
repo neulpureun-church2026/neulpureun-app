@@ -19,7 +19,7 @@ textarea{resize:vertical}
 .dg{margin-top:4px}.dg .dr{border:1px solid #bbb;border-radius:8px;padding:6px 8px 8px;margin-top:6px;background:#fafafa}
 .dg .dh{display:flex;gap:6px;align-items:flex-end}.dg .dh>div{width:58px}.dg .dh .sp{flex:1}.dg .dh button{padding:5px 8px;font-size:12px}
 .dg .d2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.dg span.l{display:block;font-size:11px;font-weight:400;color:#666}
-.dg input{margin-top:1px;padding:5px}.dg .sv{background:#0d9488;color:#fff;border:0;border-radius:8px;font-weight:700}.dg .add{margin-top:6px;width:100%;padding:7px}
+.dg input{margin-top:1px;padding:5px}.dg .sg{display:grid;grid-template-columns:34% 1fr;gap:6px;margin-top:3px}.dg .sb{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}.dg .sb button{padding:3px 8px;font-size:12px;margin:0}.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.chips button{padding:4px 9px;font-size:12px;margin:0;border-radius:14px}.dg .sv{background:#0d9488;color:#fff;border:0;border-radius:8px;font-weight:700}.dg .add{margin-top:6px;width:100%;padding:7px}
 details{margin-top:12px;border-top:1px solid #ddd;padding-top:8px}
 summary{font-weight:700;cursor:pointer;font-size:14px}
 button{font:inherit;padding:9px 12px;border:1px solid #0E8F87;background:#fff;color:#0E8F87;border-radius:6px;cursor:pointer;margin:4px 4px 0 0}
@@ -158,8 +158,11 @@ const KEY='npc-jubo-v1';
 let VIEW=new URLSearchParams(location.search).get('view');
 /* 주일이 아닌 특별한 날(성탄절·송구영신)은 「주보」가 아니라 그날 예배 순서지 (index.html의 svcOf와 같아요. 2026-12-25 집사님) */
 const svcOf=d=>{const k=String(d||'').slice(5,10);return k==='12-25'?'성탄 예배':k==='12-31'?'송구영신 예배':''};
+/* 예배 이름(2027-01-02 목사님 요청): 신년감사주일·헌신예배처럼 그날만 다르게 쓰는 제목. 비우면 「주일예배」(성탄·송구영신은 그 이름). 날짜마다 기억해요(D.svcNames). */
+const svcT=()=>String(D.svcnm||'').trim()||svcOf(D.date)||'주일예배';
+const SVCN=['주일예배','신년감사주일','종려주일','부활주일','어린이주일','어버이주일','맥추감사주일','추수감사주일','헌신예배'];
 const docNm=d=>svcOf(d)?svcOf(d)+' 순서지':'주보';
-const DEF={"no": "", "date": "", "time": "오전 10시 50분", "lead": "담임목사", "open": "†참회의 기도", "team": "찬양팀", "songs": "", "prayer": "", "special": "", "page": "", "text": "", "preacher": "", "sermon": "", "resp": "", "bless": "담임목사", "news": "", "family": "", "duty": "", "clean": "", "verse": "\"하나님은 영이시니\n예배하는 자가 영과 진리로\n예배할지니라\"(요4:24)", "motto": "영혼을 구원하여 제자삼는 교회", "offer": "(※ 헌금은 들어오시면서 봉헌함에 넣어주세요.)", "welcome": "좋은 교회를 만나면\n삶이 행복해집니다...\n우리 늘푸른교회는\n당신의 작은 문제에\n관심을 기울이지 못할 만큼\n큰 교회가 아닙니다.\n당신의 큰 문제를\n해결하지 못할 만큼\n작은 교회도 아닙니다.", "join": "늘푸른교회 주일예배는 누구나 참석하실 수 있습니다. 예배와 설교를 충분히 경험하신 후에 교회의 회원으로 등록하기 원하실 경우에 등록카드를 작성하여 주시면, 등록교인이 되실 수 있습니다.", "meet": "주일예배 | 오전 10:50\n†11시에 드리는 예배를 10분 일찍 찬양으로 시작합니다.\n수요저녁예배 | 저녁 8:00\n†성경강해\n목장모임 | 금요일 정한시간\n†금요일(주중 정한시간)에 목장별로 말씀과 함께 살아가는 삶의 이야기를 나누고, 서로를 축복하는 기도를 통해 힘을 얻는 시간입니다.\n금요 목장연합기도회 |\n†매월 첫번째 금요일 저녁 9:00\n†모든 성도가 함께 모여 기도합니다.\n새벽기도회 | 새벽 5:00\n†매일성경 큐티 교재를 통해 말씀을 묵상하며, 하루를 시작합니다.\n(※ 토요일과 월요일 새벽은 쉽니다.)\n어린이주일학교예배 | 주일오후 1:30\n학생부예배 | 주일오후 1:30\n청년부예배 | 주일오후 1:30\n주일오후예배 | 주일오후 1:30\n†모든 성도가 다음세대(학생/청년)와 연합예배로 드립니다.", "servants": "", "addr": "(15202) 경기도 안산시 상록구 수암길 19 (수암동) ☎.031)401-8463", "score": "", "pmode": "score", "stitle": "알림", "other": "", "stext": "", "bday": "", "cover": "", "love": ""};
+const DEF={"no": "", "date": "", "svcnm": "", "time": "오전 10시 50분", "lead": "담임목사", "open": "†참회의 기도", "team": "찬양팀", "songs": "", "prayer": "", "special": "", "page": "", "text": "", "preacher": "", "sermon": "", "resp": "", "bless": "담임목사", "news": "", "family": "", "duty": "", "clean": "", "verse": "\"하나님은 영이시니\n예배하는 자가 영과 진리로\n예배할지니라\"(요4:24)", "motto": "영혼을 구원하여 제자삼는 교회", "offer": "(※ 헌금은 들어오시면서 봉헌함에 넣어주세요.)", "welcome": "좋은 교회를 만나면\n삶이 행복해집니다...\n우리 늘푸른교회는\n당신의 작은 문제에\n관심을 기울이지 못할 만큼\n큰 교회가 아닙니다.\n당신의 큰 문제를\n해결하지 못할 만큼\n작은 교회도 아닙니다.", "join": "늘푸른교회 주일예배는 누구나 참석하실 수 있습니다. 예배와 설교를 충분히 경험하신 후에 교회의 회원으로 등록하기 원하실 경우에 등록카드를 작성하여 주시면, 등록교인이 되실 수 있습니다.", "meet": "주일예배 | 오전 10:50\n†11시에 드리는 예배를 10분 일찍 찬양으로 시작합니다.\n수요저녁예배 | 저녁 8:00\n†성경강해\n목장모임 | 금요일 정한시간\n†금요일(주중 정한시간)에 목장별로 말씀과 함께 살아가는 삶의 이야기를 나누고, 서로를 축복하는 기도를 통해 힘을 얻는 시간입니다.\n금요 목장연합기도회 |\n†매월 첫번째 금요일 저녁 9:00\n†모든 성도가 함께 모여 기도합니다.\n새벽기도회 | 새벽 5:00\n†매일성경 큐티 교재를 통해 말씀을 묵상하며, 하루를 시작합니다.\n(※ 토요일과 월요일 새벽은 쉽니다.)\n어린이주일학교예배 | 주일오후 1:30\n학생부예배 | 주일오후 1:30\n청년부예배 | 주일오후 1:30\n주일오후예배 | 주일오후 1:30\n†모든 성도가 다음세대(학생/청년)와 연합예배로 드립니다.", "servants": "", "addr": "(15202) 경기도 안산시 상록구 수암길 19 (수암동) ☎.031)401-8463", "score": "", "pmode": "score", "stitle": "알림", "other": "", "stext": "", "bday": "", "cover": "", "love": ""};
 let D={...DEF};
 try{D={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(_){}
 if(!D.date){const n=new Date();n.setDate(n.getDate()+(7-n.getDay())%7);D.date=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
@@ -202,7 +205,7 @@ function fromApp(date){
  return {found:!!plan[date],prayer:pr?pr.split(' ').map(title).join(', '):'',special:sp(cur)||old[(day.getMonth()+1)+'-'+day.getDate()]||'',clean:String(cur['교회청소']||'').replace(/\s*\/\s*/g,', '),duty,dutyA,bday:bd.join(', '),sermon:pub.sermon||'',text:pub.text||''};
 }
 /* 섬기는 이들이 비어 있으면, 앱에 올라간 가장 최근 주보의 것을 가져와요(이름은 코드에 없고 앱 자료에서만 읽어요) */
-function fillFixed(){if(D.servants)return;try{const S=JSON.parse(localStorage.getItem(APP_KEY));const p=((S&&S.papers)||[]).find(x=>x&&x.D&&x.D.servants);if(p)D.servants=p.D.servants}catch(_){}}
+function fillFixed(){if(D.servants)return;try{const S=JSON.parse(localStorage.getItem(APP_KEY));const p=((S&&S.papers)||[]).find(x=>x&&x.D&&x.D.servants);if(p){D.servants=p.D.servants;if(D.offer===DEF.offer&&p.D.offer)D.offer=p.D.offer}}catch(_){}}
 function autoFill(force){
  fillFixed();
  if(!/^\d{4}-\d\d-\d\d$/.test(D.date))return;
@@ -217,7 +220,7 @@ function autoFill(force){
  D.auto=Object.fromEntries(AUTO.map(k=>[k,A[k]]));D.dutyA=A.dutyA;D.autoDate=D.date;
  autoMsg=A.found?'✅ 봉사표와 생일에서 가져왔어요.':'봉사표에 이 날짜가 아직 없어요. 일년 일정을 올리면 자동으로 채워져요.';
 }
-function syncInputs(){document.querySelectorAll('[data-k]').forEach(el=>{if(el!==document.activeElement)el.value=D[el.dataset.k]??''});const g=$('dutyGrid');if(g&&!g.contains(document.activeElement))g.innerHTML=dutyRows();const a=$('automsg');if(a)a.textContent=autoMsg}
+function syncInputs(){document.querySelectorAll('[data-k]').forEach(el=>{if(el!==document.activeElement)el.value=D[el.dataset.k]??''});const g=$('dutyGrid');if(g&&!g.contains(document.activeElement))g.innerHTML=dutyRows();const sv=$('servGrid');if(sv&&!sv.contains(document.activeElement))sv.innerHTML=servRows();const a=$('automsg');if(a)a.textContent=autoMsg}
 function save(){if(VIEW)return;const m=$('saved')||{};try{localStorage.setItem(KEY,JSON.stringify(D));m.textContent='자동 저장됨'}catch(_){m.textContent='⚠ 자동 저장이 안 돼요. "파일로 저장"을 눌러 주세요.'}}
 const F=(k,t,rows,hint)=>`<label>${t}${hint?` <small>${hint}</small>`:''}${rows?`<textarea rows="${rows}" data-k="${k}">${esc(D[k])}</textarea>`:`<input data-k="${k}" ${k==='date'?'type="date"':''} value="${esc(D[k])}">`}</label>`;
 const IMG=(k,t)=>`<label>${t}<input type="file" accept="image/*" data-img="${k}"></label>${D[k]?`<button data-del="${k}">그림 빼기</button>`:''}`;
@@ -240,6 +243,24 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.dataset)return;cons
  if(t.dataset.dsave){dutyFromDom();dutyRecord();save();draw();t.textContent='✅ 저장했어요';setTimeout(()=>{t.textContent='💾 섬김이 고친 것 저장'},1500)}
  else if(t.dataset.dadd){dutyFromDom();D.duty=(D.duty?D.duty+'\n':'')+' |  |  |  |  | ';g.innerHTML=dutyRows();save();draw();const f=g.querySelectorAll('.dr');const l=f[f.length-1];if(l)l.querySelector('input').focus()}
  else if(t.dataset.ddel!==undefined){dutyFromDom();const L=lines(D.duty);L.splice(+t.dataset.ddel,1);D.duty=L.join('\n');g.innerHTML=dutyRows();save();draw()}});
+/* 섬기는 이들 칸 나누기(2027-01-02 목사님 요청). 저장되는 모양(D.servants)은 그대로: 「구분 | 이름」 또는 「구분 | 이름 | 구분 | 이름」 */
+const svVal=()=>[...document.querySelectorAll('#servGrid .dr')].map(x=>{const c=['','','',''];x.querySelectorAll('[data-sc]').forEach(el=>{c[+el.dataset.sc]=el.value.replace(/\|/g,'/').trim()});return c});
+const svPut=R=>{D.servants=R.filter(c=>c.some(x=>x)).map(c=>(c[2]||c[3]?c:c.slice(0,2)).join(' | ')).join('\n')};
+function servRows(R){R=R||lines(D.servants).map(cells);return R.map((c,i)=>{const inp=(j,ph)=>`<input data-sr="${i}" data-sc="${j}" value="${esc(c[j]||'')}" placeholder="${ph}">`;
+ return `<div class="dr"><div class="sg">${inp(0,'구분')}${inp(1,'이름')}</div>${c[2]||c[3]||c[4]?`<div class="sg">${inp(2,'구분')}${inp(3,'이름')}</div>`:''}<div class="sb">${i?`<button type="button" data-sup="${i}">▲ 위로</button>`:''}${c[2]||c[3]||c[4]?'':`<button type="button" data-stwo="${i}">＋ 옆 칸</button>`}<button type="button" data-sdel="${i}">✕ 지우기</button></div></div>`}).join('')+'<button type="button" class="add" data-sadd="1">＋ 줄 추가</button>'}
+function servGrid(){return `<label>섬기는 이들 <small>구분과 이름을 칸에 쓰면 바로 바뀌어요</small></label><div class="dg" id="servGrid">${servRows()}</div>`}
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.sc!==undefined){svPut(svVal());save();draw()}});
+document.addEventListener('click',e=>{const t=e.target,d=t.dataset;
+ if(d&&d.svn){D.svcnm=d.svn==='주일예배'?'':d.svn;svKeep();save();syncInputs();draw();return}
+ const g=$('servGrid');if(!g||!d)return;let R;
+ if(d.sadd){R=svVal();R.push(['','','',''])}else if(d.stwo){R=svVal();R[+d.stwo][4]=1}
+ else if(d.sdel){R=svVal();R.splice(+d.sdel,1)}else if(d.sup){R=svVal();const i=+d.sup;[R[i-1],R[i]]=[R[i],R[i-1]]}else return;
+ svPut(R);g.innerHTML=servRows(R);save();draw();
+ const f=d.sadd?g.querySelectorAll(`[data-sr="${R.length-1}"]`)[0]:d.stwo?g.querySelector(`[data-sr="${d.stwo}"][data-sc="2"]`):null;if(f)f.focus()});
+/* 「구분 | 이름」 여러 줄을 복사해서 아무 칸에나 붙여 넣으면 전체가 바뀌어요 */
+document.addEventListener('paste',e=>{if(!(e.target.dataset&&e.target.dataset.sc!==undefined))return;const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';if(!t.includes('|'))return;e.preventDefault();
+ const R=lines(t).map(l=>cells(l.replace(/^\s*•\s*/,'')).slice(0,4));if(D.servants&&!confirm('섬기는 이들을 붙여 넣은 내용으로 모두 바꿀까요?'))return;svPut(R);$('servGrid').innerHTML=servRows();save();draw()});
+const svKeep=()=>{const m=D.svcNames||(D.svcNames={});if(String(D.svcnm||'').trim())m[D.date]=D.svcnm;else delete m[D.date]};
 function form(){$('form').innerHTML=`<a href="./index.html#bulletin">‹ 앱으로 돌아가기</a><h1>🌿 주보 만들기</h1>
 ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내용」 파일을 불러오세요.<input type="file" id="imp" accept=".json"></div>'}
 <div class="pick"><label><input type="radio" name="cm" data-color="0" ${cmode==='0'?'checked':''}> ⚫ 흑백 (기존)</label><label><input type="radio" name="cm" data-color="1" ${cmode==='1'?'checked':''}> 🎨 컬러 (계절)</label><label><input type="radio" name="cm" data-color="2" ${cmode==='2'?'checked':''}> ✝ 컬러 (절기)</label></div><div id="feastinfo" class="tip" style="display:none"></div>
@@ -253,11 +274,12 @@ ${D.servants?'':'<div class="tip"><b>처음 한 번:</b> 받으신 「주보 내
 <label style="display:block;margin:6px 0">📂 파일 불러오기<input type="file" class="imp" accept=".json"></label>
 <div class="tip"><b>인쇄는 이렇게</b><br>1. 위의 <b>인쇄하기</b>를 누릅니다.<br>2. <b>설정 더보기</b>에서 <b>양면 인쇄</b>를 켭니다. (한 번 켜면 보통 다음에도 그대로예요)<br>3. <b>인쇄</b>를 누르고, 나온 종이를 반으로 접습니다.<label class="fliplab"><input type="checkbox" id="flip" ${flip()?'checked':''}> 뒷면이 거꾸로 나왔어요 (체크하고 다시 인쇄)</label></div>
 <div id="warn"></div><div id="saved" style="color:#0E8F87;margin-top:4px"></div>
-<details open><summary>① 이번 주 예배</summary>${F('date','예배 날짜')}<div class="tip" id="svctip" style="display:none"></div><div class="tip"><span id="automsg">${autoMsg}</span><br><button id="refill">↻ 일정에서 다시 채우기</button></div>${F('no','호수')}${F('songs','찬양 곡 (한 줄에 한 곡)',5)}${F('prayer','대표기도')}${F('special','특송')}${F('text','성경 본문')}${F('page','성경 쪽수')}${F('sermon','설교 제목')}${F('resp','결단과 헌신 찬양')}</details>
+<details open><summary>① 이번 주 예배</summary>${F('date','예배 날짜')}${F('svcnm','예배 이름',0,'비워 두면 「주일예배」')}<div class="chips">${SVCN.map(x=>`<button type="button" data-svn="${x}">${x}</button>`).join('')}</div>${F('time','예배 시간')}<div class="tip" id="svctip" style="display:none"></div><div class="tip"><span id="automsg">${autoMsg}</span><br><button id="refill">↻ 일정에서 다시 채우기</button></div>${F('no','호수')}${F('songs','찬양 곡 (한 줄에 한 곡)',5)}${F('prayer','대표기도')}${F('special','특송')}${F('text','성경 본문')}${F('page','성경 쪽수')}${F('sermon','설교 제목')}${F('resp','결단과 헌신 찬양')}</details>
 <details open><summary>② 교회 소식</summary>${F('news','소식',12,'● 로 시작하면 제목')}${F('family','늘푸른 가족',3)}${F('bday','이번 주 생일',2,'자동')}${dutyGrid()}${F('clean','교회청소')}</details>
 <details open><summary>③ 4페이지에 올릴 것</summary><div class="pick"><label><input type="radio" name="pm" data-mode="score" ${D.pmode!=='other'?'checked':''}> 🎵 악보</label><label><input type="radio" name="pm" data-mode="other" ${D.pmode==='other'?'checked':''}> 📄 다른 내용</label></div>
 ${D.pmode==='other'?F('stitle','제목')+F('stext','글',8,'● 로 시작하면 소제목')+IMG('other','사진·포스터 (선택)'):IMG('score','악보 사진이나 그림 파일 (복사한 그림은 Ctrl+V로 붙여 넣어도 돼요)')}</details>
-<details><summary>④ 가끔 바꾸는 내용</summary>${F('time','예배 시간')}${F('lead','인도')}${F('open','묵상기도 옆')}${F('team','찬양 담당')}${F('preacher','설교자')}${F('bless','축복기도')}${F('verse','표지 성구',3)}${F('motto','표어')}${F('offer','봉헌 안내',3)}${F('welcome','환영 글',8)}${F('join','새가족 등록 안내',4)}${F('meet','예배 및 모임',10,'제목 | 시간')}${F('servants','섬기는 이들',6,'구분 | 이름')}${F('addr','주소·전화')}${IMG('cover','표지 그림 (선택)')}${IMG('love','새가족 옆 그림 (선택)')}</details>
+<details open><summary>④ 봉헌 안내(헌금 계좌) · 섬기는 이들</summary>${F('offer','봉헌 안내',4,'헌금 계좌도 여기에')}${servGrid()}</details>
+<details><summary>⑤ 그 밖에 가끔 바꾸는 내용</summary>${F('lead','인도')}${F('open','묵상기도 옆')}${F('team','찬양 담당')}${F('preacher','설교자')}${F('bless','축복기도')}${F('verse','표지 성구',3)}${F('motto','표어')}${F('welcome','환영 글',8)}${F('join','새가족 등록 안내',4)}${F('meet','예배 및 모임',10,'제목 | 시간')}${F('addr','주소·전화')}${IMG('cover','표지 그림 (선택)')}${IMG('love','새가족 옆 그림 (선택)')}</details>
 <details><summary>백업</summary><button id="exp">파일로 저장</button><label>저장한 파일 불러오기<input type="file" class="imp" accept=".json"></label><button id="reset">처음 상태로</button></details>`}
 const fmt=d=>{const p=String(d).split('-');return p.length===3?`${p[0]}년 ${p[1]}월 ${p[2]}일`:d};
 const p4=()=>D.pmode==='other'?(D.stitle||'알림'):'오늘의 찬양';
@@ -283,13 +305,16 @@ function colorCover(){
  return `<div class="half"><div class="fit sv" data-base="10"><div class="top" style="display:flex;justify-content:space-between"><span>${D.no?'제 '+esc(D.no)+'호':esc(svcOf(D.date))}</span><span>${esc(fmt(D.date))}</span></div>
  <div class="svart" data-drop="cover">${D.cover?`<img src="${D.cover}" alt="">`:cmode==='2'?FART[feast().i]:ART[season()]}</div>
  <div class="name"><small>기독교한국침례회</small><h1>늘푸른교회</h1><p>${esc(D.motto)}</p></div>
- <div class="time"><b>${esc(svcOf(D.date)||'주일예배')}</b><span>${esc(D.time)} · 인도 ${esc(D.lead)}</span></div>
+ <div class="time"><b>${esc(svcT())}</b><span>${esc(D.time)} · 인도 ${esc(D.lead)}</span></div>
  <div class="list"><section class="g1">${it('묵상기도',esc(D.open))}${it('경배와 찬양',songs,esc(D.team))}${it('대표기도','',esc(D.prayer))}</section>
  <section class="g2">${it('교회소식')}${it('새가족환영')}${it('특송','',esc(D.special))}${it('봉헌','<small>'+esc(D.offer)+'</small>')}</section>
  <section class="g3">${it('†성경봉독',esc(D.text)+(D.page?' <small>'+esc(D.page)+'</small>':''))}${it('설교','<strong>'+esc(D.sermon)+'</strong>',esc(D.preacher))}</section>
  <section class="g4">${it('결단과 헌신',plain(D.resp))}${it('축복기도','',esc(D.bless))}</section></div>
  <div class="foot">† 표시는 일어서서 진행합니다</div></div></div>`;
 }
+/* 흑백 표지의 예배 이름: 짧으면 전과 같은 크기, 길면 한 줄에 들어가게 줄여요 */
+const svcP=()=>{const t=svcT();return t.replace(/\s/g,'').length>6?t:t.replace(/\s/g,'')};
+const svcSz=()=>{const n=svcP().length;return n<=6?'font-size:1.9em;letter-spacing:.2em':`font-size:${Math.max(.85,Math.min(1.9,12.6/n)).toFixed(2)}em;letter-spacing:.02em`};
 function draw(){
  const meet=lines(D.meet).map(l=>l.includes('|')?`<div class="h"><b>${esc(cells(l)[0])}</b>&nbsp; ${esc(cells(l)[1])}</div>`:`<div class="s">${esc(l)}</div>`).join('');
  const serv=lines(D.servants).map(l=>{const c=cells(l);return c.length>=4?`<tr><td>• ${esc(c[0])}</td><td>${esc(c[1])}</td><td class="k">• ${esc(c[2])}</td><td>${esc(c[3])}</td></tr>`:`<tr><td>• ${esc(c[0])}</td><td colspan="3">${esc(c[1]||'').replace(/ \/\/ /g,'<br>')}</td></tr>`}).join('');
@@ -298,7 +323,7 @@ function draw(){
  <div class="svc"><h2>예배 및 모임</h2>${meet}</div></div>
  <h2 style="margin-top:.5em">섬기는 이들</h2><table class="serv">${serv}</table><div class="addr">${esc(D.addr)}</div></div></div>`;
  const front=`<div class="half"><div class="fit" data-base="11"><div class="top"><span>${D.no?'제'+esc(D.no)+'호':''}</span><span>${esc(fmt(D.date))}</span></div>
- <div class="head"><div><div class="verse pre">${esc(D.verse)}</div><h2 style="font-size:1.9em;letter-spacing:.2em;margin:.4em 0 0;white-space:nowrap">${esc((svcOf(D.date)||'주일예배').replace(/\s/g,''))}</h2></div>
+ <div class="head"><div><div class="verse pre">${esc(D.verse)}</div><h2 style="${svcSz()};margin:.4em 0 0;white-space:nowrap">${esc(svcP())}</h2></div>
  <div class="church"><div class="d">기독교 한국 침례회</div><div class="n">늘푸른교회</div><div class="m">• ${esc(D.motto)} •</div></div></div>
  <div class="order"><div class="row" style="grid-template-columns:51% 1fr"><span style="text-align:left">${esc(D.time)}</span><span>(인도)&nbsp; ${esc(D.lead)}</span></div>
  ${row('묵상기도','',esc(D.open))}${row('경배와 찬양',esc(D.team),esc(D.songs))}
@@ -316,7 +341,7 @@ function draw(){
  const free=other?lines(D.stext).map(l=>l.startsWith('●')?`<b class="h">${esc(l)}</b>`:`<div>${esc(l)}</div>`).join(''):'';
  const pic=img?`<div class="score"><img src="${img}" alt=""></div>`:free?'':`<div class="score"><div class="empty">${other?'사진':'악보 그림'} 파일을 여기로<br>끌어다 놓으세요<br>(복사한 그림은 Ctrl+V로 붙여 넣어도 돼요)</div></div>`;
  const song=`<div class="half" data-drop="score"><div class="fit" data-base="10.5"><div class="bar">${esc(p4())} <i></i></div>${free?`<div class="free">${free}</div>`:''}${pic}</div></div>`;
- document.body.classList.remove('s0','s1','s2','s3','f0','f1','f2','f3','f4','f5','f6');document.body.classList.toggle('color',colorOn);if(colorOn)document.body.classList.add(cmode==='2'?'f'+feast().i:'s'+season());{const e=document.getElementById('svctip'),n=svcOf(D.date);if(e){e.style.display=n?'':'none';if(n)e.innerHTML='📌 이 날짜는 주보가 아니라 <b>「'+n+'」 순서지</b>로 올라가요. 예배 시간이 맞는지도 봐 주세요 (아래 ④ 가끔 바꾸는 내용 → 예배 시간).'}}{const e=document.getElementById('feastinfo');if(e){e.style.display=cmode==='2'?'':'none';if(cmode==='2')e.textContent='다가오는 절기: '+feast().name+' ('+feast().md+')'}}
+ document.body.classList.remove('s0','s1','s2','s3','f0','f1','f2','f3','f4','f5','f6');document.body.classList.toggle('color',colorOn);if(colorOn)document.body.classList.add(cmode==='2'?'f'+feast().i:'s'+season());{const e=document.getElementById('svctip'),n=svcOf(D.date);if(e){e.style.display=n?'':'none';if(n)e.innerHTML='📌 이 날짜는 주보가 아니라 <b>「'+n+'」 순서지</b>로 올라가요. 예배 시간이 맞는지도 봐 주세요 (바로 위 「예배 시간」 칸).'}}{const e=document.getElementById('feastinfo');if(e){e.style.display=cmode==='2'?'':'none';if(cmode==='2')e.textContent='다가오는 절기: '+feast().name+' ('+feast().md+')'}}
  $('s1').innerHTML=back+(colorOn?colorCover():front);$('s2').innerHTML=news+song;drawExtras();
  fit();
 }
@@ -340,7 +365,7 @@ function xImg(file,sid){const r=new FileReader();r.onload=()=>{const i=new Image
   const s=drag.el.style;s.left=x.x+'%';s.top=x.y+'%';s.width=x.w+'%';s.height=x.h+'%'});
  const end=()=>{if(!drag)return;drag=null;save()};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 function row2(t){return `<div style="display:grid;grid-template-columns:53% 1fr"><span style="text-align:right">${t}</span></div>`}
-function fit(){const names=['교회소개','주일예배','교회소식',p4()],over=[];
+function fit(){const names=['교회소개',svcT(),'교회소식',p4()],over=[];
  document.querySelectorAll('.fit').forEach((el,i)=>{let s=Number(el.dataset.base);el.style.fontSize=s+'pt';while(el.scrollHeight>el.clientHeight+1&&s>7.5){s-=.25;el.style.fontSize=s+'pt'}if(el.scrollHeight>el.clientHeight+1)over.push(names[i])});
  const w=$('warn');if(w)w.textContent=over.length?'⚠ 글이 넘쳐요. 줄여 주세요: '+over.join(', '):'';
  scale()}
@@ -351,8 +376,8 @@ function nextWeek(){if(!confirm('날짜를 다음 주일로 넘기고, 본문·�
  D.date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  D.no=D.no.replace(/(\d+)\s*$/,n=>Number(n)+1);
  const hit=lines(D.duty).map(cells).find(c=>Number(c[0])===d.getMonth()+1&&Number(c[1])===d.getDate());
- D.prayer=hit?hit[2]:'';D.special=hit?hit[3]:'';D.text=D.page=D.sermon=D.songs=D.resp=D.score=D.stext=D.other=D.bday='';D.stitle=DEF.stitle;D.pmode='score';D.extras=[];autoFill();save();form();draw()}
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;D[k]=e.target.value;if(k==='date'){autoFill();syncInputs()}save();draw()});
+ D.prayer=hit?hit[2]:'';D.special=hit?hit[3]:'';D.text=D.page=D.sermon=D.songs=D.resp=D.score=D.stext=D.other=D.bday='';D.stitle=DEF.stitle;D.pmode='score';D.extras=[];D.svcnm=(D.svcNames||{})[D.date]||'';autoFill();save();form();draw()}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;D[k]=e.target.value;if(k==='svcnm')svKeep();if(k==='date'){D.svcnm=(D.svcNames||{})[D.date]||'';autoFill();syncInputs()}save();draw()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='flip'){if(!confirm('이 컴퓨터의 뒷면 인쇄 방향을 바꿀까요?\n인쇄해서 접었을 때 바르게 나온다면 「취소」를 누르세요.')){t.checked=!t.checked;return}try{localStorage.setItem('npc-jubo-flip',t.checked?'1':'0')}catch(_){}document.body.classList.toggle('flip',t.checked)}
  if(t.dataset.color){cmode=t.dataset.color;colorOn=cmode!=='0';try{localStorage.setItem('npc-jubo-color',t.dataset.color)}catch(_){}draw()}
  if(t.dataset.mode){D.pmode=t.dataset.mode;save();form();draw()}
@@ -462,7 +487,7 @@ body{background:linear-gradient(160deg,#ffe3ec 0%,#e3efff 50%,#e2f6e6 100%) fixe
   <div class="card mt"><h2>예배 및 모임</h2>${meet}</div>
   <div class="card"><h2>섬기는 이들</h2><div class="srv">${serv}</div></div><div class="addr">${esc(D.addr)}</div>${xs('s1')}`],
  ['예배순서',`<div class="card cover"><div class="no"><span>${D.no?'제 '+esc(D.no)+'호':esc(svcOf(D.date))}</span><span>${esc(fmt(D.date))}</span></div><small>기독교한국침례회</small><h1>늘푸른교회</h1><div class="motto">${esc(D.motto)}</div><div class="verse">${esc(D.verse)}</div></div>
-  <div class="card ord"><div class="t"><b>${esc(svcOf(D.date)||'주일예배')}</b><span>${esc(D.time)} · 인도 ${esc(D.lead)}</span></div>
+  <div class="card ord"><div class="t"><b>${esc(svcT())}</b><span>${esc(D.time)} · 인도 ${esc(D.lead)}</span></div>
   ${it('묵상기도',esc(D.open))}${it('경배와 찬양',songs,esc(D.team))}${it('대표기도','',esc(D.prayer))}${it('교회소식')}${it('새가족환영')}${it('특송','',esc(D.special))}
   ${it('봉헌','<small>'+esc(D.offer)+'</small>')}${it('†성경봉독',esc(D.text)+(D.page?' <small>'+esc(D.page)+'</small>':''))}
   <div class="sermon"><div class="k">오늘의 말씀</div><div class="n">${esc(D.sermon)||'&nbsp;'}</div><div class="w">${esc(D.preacher)}</div></div>
