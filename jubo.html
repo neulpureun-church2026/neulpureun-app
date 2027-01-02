@@ -164,6 +164,7 @@ const SVCN=['주일예배','신년감사주일','종려주일','부활주일','�
 const docNm=d=>svcOf(d)?svcOf(d)+' 순서지':'주보';
 const DEF={"no": "", "date": "", "svcnm": "", "time": "오전 10시 50분", "lead": "담임목사", "open": "†참회의 기도", "team": "찬양팀", "songs": "", "prayer": "", "special": "", "page": "", "text": "", "preacher": "", "sermon": "", "resp": "", "bless": "담임목사", "news": "", "family": "", "duty": "", "clean": "", "verse": "\"하나님은 영이시니\n예배하는 자가 영과 진리로\n예배할지니라\"(요4:24)", "motto": "영혼을 구원하여 제자삼는 교회", "offer": "(※ 헌금은 들어오시면서 봉헌함에 넣어주세요.)", "welcome": "좋은 교회를 만나면\n삶이 행복해집니다...\n우리 늘푸른교회는\n당신의 작은 문제에\n관심을 기울이지 못할 만큼\n큰 교회가 아닙니다.\n당신의 큰 문제를\n해결하지 못할 만큼\n작은 교회도 아닙니다.", "join": "늘푸른교회 주일예배는 누구나 참석하실 수 있습니다. 예배와 설교를 충분히 경험하신 후에 교회의 회원으로 등록하기 원하실 경우에 등록카드를 작성하여 주시면, 등록교인이 되실 수 있습니다.", "meet": "주일예배 | 오전 10:50\n†11시에 드리는 예배를 10분 일찍 찬양으로 시작합니다.\n수요저녁예배 | 저녁 8:00\n†성경강해\n목장모임 | 금요일 정한시간\n†금요일(주중 정한시간)에 목장별로 말씀과 함께 살아가는 삶의 이야기를 나누고, 서로를 축복하는 기도를 통해 힘을 얻는 시간입니다.\n금요 목장연합기도회 |\n†매월 첫번째 금요일 저녁 9:00\n†모든 성도가 함께 모여 기도합니다.\n새벽기도회 | 새벽 5:00\n†매일성경 큐티 교재를 통해 말씀을 묵상하며, 하루를 시작합니다.\n(※ 토요일과 월요일 새벽은 쉽니다.)\n어린이주일학교예배 | 주일오후 1:30\n학생부예배 | 주일오후 1:30\n청년부예배 | 주일오후 1:30\n주일오후예배 | 주일오후 1:30\n†모든 성도가 다음세대(학생/청년)와 연합예배로 드립니다.", "servants": "", "addr": "(15202) 경기도 안산시 상록구 수암길 19 (수암동) ☎.031)401-8463", "score": "", "pmode": "score", "stitle": "알림", "other": "", "stext": "", "bday": "", "cover": "", "love": ""};
 let D={...DEF};
+const hadJubo=(()=>{try{return !!localStorage.getItem(KEY)}catch(_){return false}})();
 try{D={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(_){}
 if(!D.date){const n=new Date();n.setDate(n.getDate()+(7-n.getDay())%7);D.date=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
 const $=id=>document.getElementById(id);
@@ -511,6 +512,17 @@ function viewEnter(){let L=[];try{L=((JSON.parse(localStorage.getItem(APP_KEY))|
  if(P&&P.d)VIEW=P.d;viewMode(P&&P.D?{d:P.d,D:P.D,color:P.color,t:P.t}:undefined)};
  try{fetch('/api/visit?paper=1'+(lat?'':'&d='+encodeURIComponent(VIEW)),{cache:'no-store'}).then(r=>r.json()).then(done,()=>done()).catch(()=>done())}catch(_){done()}}
 if(VIEW)viewEnter();else{document.body.classList.add('edit');autoFill();save();form();draw()}
+/* 한 번 눌러 채우는 주소(#set=…, 2027-01-02 목사님 PC용). 내용(이름·계좌)은 주소에만 있고 코드에는 없어요. 아래 지문값과 똑같은 내용만 받아서, 다른 사람이 만든 주소로는 아무것도 안 바뀌어요. */
+const SETOK=['6a1c1b561aa4a94e2d2626df3f25a0e407f72f83930f8dbe3609c804950f97b4'];
+(async()=>{const m=location.hash.match(/^#set=([\w-]{20,4000})$/);if(VIEW||!m)return;history.replaceState(null,'',location.pathname);
+ try{const hx=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m[1])))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(!SETOK.includes(hx)){alert('주소가 중간에 잘렸거나 맞지 않아요. 바뀐 것은 없어요.\n주소를 처음부터 끝까지 다시 복사해 주세요.');return}
+  if(!hadJubo){alert('이 인터넷 창에는 만들던 주보가 없어요. 바뀐 것은 없어요.\n주보를 만들던 인터넷 창(크롬 등)의 주소칸에 이 주소를 붙여 넣어 주세요.');return}
+  const bin=Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const X=JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+  if(!confirm('주보에서 세 가지를 바꿀까요?\n\n① 예배 이름: '+Object.values(X.nm).join(', ')+'\n② 봉헌 안내에 온라인 헌금 계좌 넣기\n③ 섬기는 이들을 새 명단으로\n\n다른 내용은 그대로 있어요.'))return;
+  D.offer=X.offer;D.servants=X.servants;D.svcNames=Object.assign(D.svcNames||{},X.nm);D.svcnm=D.svcNames[D.date]||'';save();form();draw();alert('✅ 바꿨어요. 오른쪽 주보를 확인해 주세요.')
+ }catch(_){alert('바꾸지 못했어요. 바뀐 것은 없어요. 왼쪽 ①과 ④ 칸에 직접 넣어 주세요.')}})();
 if(!VIEW&&document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}
 </script>
 </body>
